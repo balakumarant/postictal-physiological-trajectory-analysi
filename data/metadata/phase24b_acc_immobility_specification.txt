@@ -1,0 +1,21 @@
+NeuroPulse-AI Phase 24B — Frozen ACC Immobility Policy Specification
+======================================================================
+
+1. Frozen Physical Calibration & Dimensional Exclusion Policy
+-------------------------------------------------------------
+- Units & Rate: 25 Hz calibrated gravitational units (g), physical calibration verified per device.
+- Device Separation: Neck-mounted (EEG SD) and chest-mounted (ECGEMG SD) accelerometers are
+  NEVER pooled together and NEVER treated as sample-synchronized.
+- Primary Immobility Feature (ACC_IMMOBILITY_FRACTION): STRICTLY VM3-ONLY (requires all 3 orthogonal axes).
+  * 1-second non-overlapping epoch ENMO_1s = mean(max(0, sqrt(X^2 + Y^2 + Z^2) - 1.0 g)) over 25 samples.
+  * Immobile epoch indicator = 1 if ENMO_1s < 0.020 g (20 mg threshold), else 0.
+- Planar 2-Axis Units (VM2_ELIGIBLE_2AXIS): STRICTLY EXCLUDED (EXCLUDED_FROM_ACC_IMMOBILITY_FRACTION).
+  * Rationale: Without gravity projection on the missing axis, stationary posture tilt changes planar
+    sqrt(A^2 + B^2) across [0.0, 1.0] g, preventing defensible static 1.0 g gravity subtraction.
+
+2. Synthetic ACC Verification Results
+-------------------------------------
+- vm3_upright_stationary: {'case': 'vm3_upright_stationary', 'eligible': True, 'immobility_fraction': 1.0, 'valid_1s_epochs': 60, 'reason': 'OK_VM3_ENMO_LT_0.020G'}
+- vm3_tilted_stationary: {'case': 'vm3_tilted_stationary', 'eligible': True, 'immobility_fraction': 1.0, 'valid_1s_epochs': 60, 'reason': 'OK_VM3_ENMO_LT_0.020G'}
+- vm3_half_immobile: {'case': 'vm3_half_immobile', 'eligible': True, 'immobility_fraction': 0.5, 'valid_1s_epochs': 60, 'reason': 'OK_VM3_ENMO_LT_0.020G'}
+- vm2_excluded_planar: {'case': 'vm2_excluded_planar', 'eligible': False, 'immobility_fraction': nan, 'valid_1s_epochs': 0, 'reason': 'EXCLUDED_FROM_ACC_IMMOBILITY_FRACTION'}

@@ -1,0 +1,81 @@
+NeuroPulse-AI — Phase 19 Batch 7 Validation & Comparison Report
+====================================================================
+
+1. Scope & Final Cohort Reconciliation
+--------------------------------------
+- Dataset: SeizeIT2 (NEMAR on005873 v1.0.0)
+- Target Event: FBTCS (`sz_foc_f2b`)
+- Final Screening Progress Reconciliation:
+  * Total unique FBTCS runs: 53 across 37 unique participants (55 FBTCS events).
+  * Screened prior to Batch 7: 45 runs across 37/37 unique participants (`169` EDFs under `data/raw/`), leaving exact `8` uninspected runs (`4` from `sub-115` and `4` from `sub-116`).
+  * Added in Phase 19 Batch 7: All `8` remaining runs (`sub-115/run-09`, `run-49`, `run-55`, `run-57` and `sub-116/run-18`, `run-24`, `run-26`, `run-27`; `32` EDFs, `382,502,304` bytes / `364.7826 MiB`).
+  * Cumulative screened after Batch 7: **53/53 runs (100.0%) across 37/37 participants (`201` local EDF files, `4,785,429,424` bytes / `4.4568 GiB`)** — zero uninspected FBTCS runs remaining.
+
+2. Selected Batch 7 Runs & Controlled Download Verification
+---------------------------------------------------------
+Pre-download verification confirmed `285.20 GiB` free disk space, zero file overwrites, and HTTP `200` `HEAD` Content-Length exact matches for all `32` planned EDFs (`phase19_batch07_download_manifest.csv`). All `32/32` downloads completed with HTTP `200`, exact byte counts (`382,502,304` bytes), and verified SHA-256 digests (`phase19_batch07_download_report.txt`):
+
+1. `sub-115/ses-01/run-09`: `4` EDFs (`16` ch: EEG `BTEleft SD + BTEright SD`, ECG, EMG, `12` MOV ch), `65,087,712` B (`62.0725 MiB`), FBTCS onset=`18746.00 s`, dur=`167.00 s`, rec=`20967.00 s` (`5.82 h`), postictal=`2054.00 s`, `asleep`, `un` lat, `un` loc.
+2. `sub-115/ses-01/run-49`: `4` EDFs (`16` ch: EEG `BTEleft SD + BTEright SD`, ECG, EMG, `12` MOV ch), `65,075,296` B (`62.0606 MiB`), FBTCS onset=`20346.00 s`, dur=`77.00 s`, rec=`20963.00 s` (`5.82 h`), postictal=`540.00 s`, `awake`, `un` lat, `un` loc.
+3. `sub-115/ses-01/run-55`: `4` EDFs (`16` ch: EEG `BTEleft SD + BTEright SD`, ECG, EMG, `12` MOV ch), `61,937,152` B (`59.0679 MiB`), FBTCS onset=`19248.00 s`, dur=`116.00 s`, rec=`19952.00 s` (`5.54 h`), postictal=`588.00 s`, `asleep`, `un` lat, `un` loc.
+4. `sub-115/ses-01/run-57`: `4` EDFs (`16` ch: EEG `BTEleft SD + BTEright SD`, ECG, EMG, `12` MOV ch), `40,367,456` B (`38.4974 MiB`), FBTCS onset=`11186.00 s`, dur=`98.00 s`, rec=`13003.00 s` (`3.61 h`), postictal=`1719.00 s`, `asleep`, `un` lat, `un` loc.
+5. `sub-116/ses-01/run-18`: `4` EDFs (`16` ch: EEG `BTEleft SD + CROSStop SD`, ECG, EMG, `12` MOV ch), `58,982,144` B (`56.2498 MiB`), FBTCS onset=`5150.00 s`, dur=`108.00 s`, rec=`19000.00 s` (`5.28 h`), postictal=`13742.00 s` (`3.82 h`), `awake`, `left`, `front_temp`.
+6. `sub-116/ses-01/run-24`: `4` EDFs (`16` ch: EEG `BTEleft SD + CROSStop SD`, ECG, EMG, `12` MOV ch), `21,547,904` B (`20.5497 MiB`), FBTCS onset=`6534.00 s`, dur=`109.00 s`, rec=`6940.00 s` (`1.93 h`), **postictal=`297.00 s` (`99.00%` of 300 s window — minor 3.00 s truncation)**, `awake`, `left`, `front_temp`.
+7. `sub-116/ses-01/run-26`: `4` EDFs (`16` ch: EEG `BTEleft SD + CROSStop SD`, ECG, EMG, `12` MOV ch), `38,402,624` B (`36.6236 MiB`), FBTCS onset=`9057.00 s`, dur=`111.00 s`, rec=`12370.00 s` (`3.44 h`), postictal=`3202.00 s`, `asleep`, `left`, `front_temp`.
+8. `sub-116/ses-01/run-27`: `4` EDFs (`16` ch: EEG `BTEleft SD + CROSStop SD`, ECG, EMG, `12` MOV ch), `31,102,016` B (`29.6612 MiB`), FBTCS onset=`8110.00 s`, dur=`115.00 s`, rec=`10018.00 s` (`2.78 h`), postictal=`1793.00 s`, `asleep`, `left`, `front_temp`.
+
+3. Production QC Summary (Unchanged Phase 18 Config v1.1.0)
+-----------------------------------------------------------
+- Structural Integrity: `32/32` EDFs structurally valid (`structural_ok=True`), `0` NaN/Inf, `0` TAL discontinuities (`EDF+C`), 1-second data records, `256 Hz` EEG/ECG/EMG, `25 Hz` MOV, matching recording durations within every run.
+- Metadata & Safeguards Preserved:
+  * `EDF+C_VS_BIDS_DISCONTINUOUS` in `32/32` EDFs (`8/8` runs).
+  * Electros (`01.01.00 00.00.00`) vs MOV (`20.02.25 19:13:24`..`19:18:59`) header clock mismatch across all `8/8` runs -> `cross_modal_sync_status` = `UNVERIFIED`.
+  * All `48/48` Batch 7 GYR channels retain metadata-only `physical_dimension = g` (`[-1.0, 1.0]`); SpO2 and dedicated respiratory signals are absent.
+
+- Recording-Level Categories (`n = 8` runs):
+  * `PASS`: `0` | **`PASS_WITH_MASKS`: `8`** (`8/8` runs) | `REVIEW_REQUIRED`: `0` | `STRUCTURAL_FAILURE`: `0`.
+  * `sub-115/run-09`: **PASS_WITH_MASKS** (`14` `PASS`, `2` `PASS_WITH_MASKS`: `BTEleft SD` `11` rail blocks / `18.77 s` [`0.0895%`] + `0.1953 s` benign `eeg_sd` EOF pad; `EMG SD` `8` rail blocks / `16.40 s` [`0.0782%`]).
+  * `sub-115/run-49`: **PASS_WITH_MASKS** (`12` `PASS` — all 12 MOV ch, `4` `PASS_WITH_MASKS`: `BTEleft SD` `1` / `55.54 s` [`0.2650%`], `BTEright SD` `4` / `7.37 s`, `ECG SD` `2` / `5.92 s`, `EMG SD` `2` / `7.77 s`; `0` EOF pad).
+  * `sub-115/run-55`: **PASS_WITH_MASKS** (`14` `PASS`, `2` `PASS_WITH_MASKS`: `BTEleft SD` `5` / `8.76 s` [`0.0439%`], `EMG SD` `44` / `235.98 s` [`1.1828%`]; `0` EOF pad).
+  * `sub-115/run-57`: **PASS_WITH_MASKS** (`14` `PASS`, `2` `PASS_WITH_MASKS`: `BTEleft SD` `2` / `5.33 s` [`0.0410%`], `EMG SD` `51` / `146.48 s` [`1.1265%`]; `0` EOF pad).
+  * `sub-116/run-18`: **PASS_WITH_MASKS** (`15` `PASS`, `1` `PASS_WITH_MASKS`: `EMG SD` `1` / `1.16 s` [`0.0061%`]; `0` EOF pad).
+  * `sub-116/run-24`: **PASS_WITH_MASKS** (`13` `PASS`, `3` `PASS_WITH_MASKS`: `BTEleft SD` `3` / `7.42 s`, `CROSStop SD` `4` / `8.46 s`, `EMG SD` `1` / `13.98 s`; `0` EOF pad).
+  * `sub-116/run-26`: **PASS_WITH_MASKS** (`13` `PASS`, `3` `PASS_WITH_MASKS`: `BTEleft SD` `24` / `61.93 s`, `CROSStop SD` `25` / `68.96 s`, `EMG SD` `1` / `2.15 s`; `0` EOF pad).
+  * `sub-116/run-27`: **PASS_WITH_MASKS** (`13` `PASS`, `3` `PASS_WITH_MASKS`: `BTEleft SD` `47` / `150.86 s` [`1.5058%`] + `0.8594 s` `EOF_PHYSICAL_ZERO_PAD LOW`; `CROSStop SD` `81` / `260.48 s` [`2.6001%`] + `0.8594 s` `EOF_PHYSICAL_ZERO_PAD LOW`; `EMG SD` `1` / `1.32 s` + `0.3516 s` `EOF_SHORT_PAD_BENIGN`).
+
+- Channel-Level Categories (`n = 128` channels):
+  * `PASS`: `108` (`96/96` MOV ch, `7/8` ECG ch, `5/16` EEG ch, `0/8` EMG ch) | `PASS_WITH_MASKS`: `20` (`11/16` EEG ch, `8/8` EMG ch, `1/8` ECG ch) | `REVIEW_REQUIRED`: `0` | `CHANNEL_EXCLUSION_RECOMMENDED`: `0` | `STRUCTURAL_FAILURE`: `0`.
+- Interval Flags Total (`n = 339`):
+  * `HW_RAIL_SATURATION_2588UV`: `318` (`265` MODERATE + `53` HIGH).
+  * `EOF_SHORT_PAD_BENIGN`: `19` (`INFO`: `5` ch on `sub-115/run-09` `eeg_sd` at `0.1953–0.2000 s`; `14` ch across staggered `eeg_sd` MOV + `ecgemg_sd` termination on `sub-116/run-27` at `0.3516–0.8800 s`).
+  * `EOF_PHYSICAL_ZERO_PAD`: `2` (`LOW`: `sub-116/run-27` `eeg:BTEleft SD` and `eeg:CROSStop SD`, `10017.1406–10018.0000 s` / `0.8594 s`, promoted from short pad by `preceded_by_rail=True` because rail saturation ended at `10016.5938 s` and `10017.0039 s`).
+  * `NEAR_BOUND_PINNING = 0`, `STUCK_QUANTIZED_CHANNEL = 0`, `MID_RUN_EXACT_FLATLINE = 0`, `DEFECTIVE_PHYS_BOUNDS = 0`.
+- Event-Window Usability (`n = 384` window-channel pairs across 8 events):
+  * **`sub-116/run-24` Postictal Truncation:** `early_postictal_300s` has **`99.00%` structural availability** (`297.00 s` of `300.00 s` observed; `76,032` 256 Hz samples / `7,425` 25 Hz samples; `3.00 s` missing/unobserved — preserved as truncated rather than zero-padded or imputed). Within that available `297.00 s`, all `16/16` channels are `99.00%` usable (i.e. `100%` of observed postictal samples pass masking).
+  * **`sub-115/run-55` EMG Saturation Overlap:** `EMG SD` signal-quality usability is **`76.66%`** during `ictal` and **`79.33%`** during `early_postictal_300s` (structural availability `100.00%`); `sub-116/run-26` `EMG SD` ictal usability is **`98.06%`**. All other `381/384` window-channel pairs across Batch 7 retain `100.00%` signal-quality usability within structurally available bounds.
+
+4. Intra-Subject Replication Findings (`sub-115` & `sub-116`)
+------------------------------------------------------------
+1. **`sub-115` (`run-12`, `run-52`, and Batch 7 `run-09/49/55/57` — all `6` runs now screened):**
+   - The extreme **`1.00 s` (`0.33%`) postictal truncation in `sub-115/run-52` is isolated**: none of the other `5` `sub-115` runs truncate postictal windows (`run-12`: `2,415 s`; `run-09`: `2,054 s`; `run-49`: `540 s`; `run-55`: `588 s`; `run-57`: `1,719 s`).
+   - All `5` four-modality `sub-115` runs show recurrent intermittent `EMG SD` amplifier-rail bursts (`0.04%–1.18%` of recording) and recurrent `BTEleft SD` short rail bursts (`0.04%–0.27%`), while all `72` MOV channels across `sub-115`'s 6 runs (`9` in `run-12`, `12×5=60`... exact: `9 + 12*5 = 69` MOV ch total) pass without defective bounds, near-bound pinning, or quantized sticking.
+2. **`sub-116` (`run-19` and Batch 7 `run-18/24/26/27` — all `5` runs now screened):**
+   - Clean overall channel integrity (`100%` `PASS`/`PASS_WITH_MASKS`, zero `REVIEW_REQUIRED`, zero defective bounds, zero stuck channels, zero mid-run exact flatlines).
+   - Recurrent EEG rail saturation increases cleanly in sleep/later runs (`run-26`: `61.93/68.96 s`; `run-27`: `150.86/260.48 s`), culminating in `run-27` with terminal EEG rail saturation immediately preceding a `0.8594 s` coordinated `eeg_sd` physical-zero EOF pad, staggered ~0.50 s ahead of the `0.3516 s` `ecgemg_sd` termination.
+   - `sub-116/run-24` adds a minor (`3.00 s`, `99.00%` available) postictal truncation.
+
+5. Separate Exploratory ACC Impulse Analysis (Task 5 — Experimental R3, Unmasked)
+---------------------------------------------------------------------------------
+Computed strictly separately in [phase19_batch07_acc_impulse_exploration.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase19_batch07_acc_impulse_exploration.csv) without altering Phase 18 configuration:
+- **Strong Device-Locked `25*k` Integer-Second `~0.1x` Attenuation Signatures:**
+  * `sub-115/run-09`: Neck `EEG SD` (`675 / 2900` samples = `27 / 116 s`, `R3 = 176 / 22 / 107` across `X/Y/Z`, `med_ratio=0.1245–0.2577`, `2-samp sum=0.9999–1.0061`), vs near-zero chest `ECGEMG SD` R3 (`5 / 3 / 0`).
+  * `sub-115/run-55`: **Dual-device** independent periods — neck `EEG SD` (`2925 / 2725` samples = `117 / 109 s`, `R3 = 43 / 104 / 53`, `med_ratio=0.1185–0.2071`, `2-samp sum=0.9999–1.0000`) and chest `ECGEMG SD` locked on **`200` samples (`8.0 s`)** (`R3 = 23 / 85 / 45`, `mod25=60.0%–88.24%`, `2-samp sum=0.9997–1.0000`).
+  * `sub-116/run-18`: Neck `EEG SD` locked on **`675 / 2900` samples (`27 / 116 s`)** (`R3 = 137 / 35 / 57`, `twd0=98.31%–100%`, `2-samp sum=0.9999–1.0000`, `mod25=81.03%–87.41%`), vs chest `ECGEMG SD` (`1 / 0 / 0` R3).
+  * `sub-116/run-24`, `run-26`, `run-27`: **Chest-only (`ECGEMG SD`) `200`-sample (`8.0 s`) lock** (`run-24`: `28 / 6 / 42` R3; `run-26`: `25 / 33 / 56` R3; `run-27`: `13 / 49 / 25` R3; `2-samp sum ~1.000`), while neck `EEG SD` stays near zero (`0 / 0 / 0`, `1 / 2 / 0`, `1 / 1 / 0` R3).
+- **Non-`25*k` Integer Period (`sub-115/run-49`) & Motion-Only (`sub-115/run-57`):**
+  * `sub-115/run-49` `EEG SD ACC X/Z` show alternating non-integer-second periods `2926 / 3126` (`119` R3, `med_ratio=0.2231`, `2-samp sum=0.9999`) and `6051 / 5851` (`41` R3, `med_ratio=0.1001`, `2-samp sum=1.0001`), demonstrating (alongside `sub-015`'s `82/91`) that the attenuation period is not always a multiple of `25` samples.
+  * `sub-115/run-57` has minimal R3 hits (`10 / 4 / 4` neck; `25 / 17 / 13` chest) overwhelmingly overlapping ictal movement (`100%` of chest R3 hits inside ictal window), reinforcing why R3 must not be masked blindly during active movement.
+
+6. Automated Regression Tests
+-----------------------------
+Executed `.venv\Scripts\python.exe -m pytest -v tests\test_qc_pipeline.py` after completion (see final verification record below and [phase19_final_cohort_screening_report.txt](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase19_final_cohort_screening_report.txt)). All Phase 18 unit/regression checks remain untouched.

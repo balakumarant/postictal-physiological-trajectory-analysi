@@ -1,0 +1,5 @@
+test_case,passed,expected_segments,actual_segments,details
+EEG_MASK_FLATLINE_RAIL_EOF_SHORT_GAP,True,2,2,"seg0=[1024,4608), seg1=[6144,10112), short_rej=1"
+ECG_NO_GAP_BRIDGING_BOUNDARIES,True,2,2,gap_bridging_prohibited=True
+EMG_MASK_FIRST_SHORT_REJECT_AND_TRIM,True,2,2,max_amp=28.62uV (<2588)
+ACC_VM2_VS_VM3_EXCLUSION_AND_R3_INDEPENDENCE,True,2,2,"neck=(2, 1500) VM2=0.9716g; chest=(3, 1500) VM3=0.9962g; R3=[250,500] preserved"

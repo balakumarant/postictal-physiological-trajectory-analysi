@@ -1,0 +1,48 @@
+NeuroPulse-AI — Phase 19D Scientific Validation Report
+======================================================
+
+1. Scope & Strict Constraint Compliance
+---------------------------------------
+- Inspected 6 downloaded recordings read-only (sub-015/run-04, sub-017/run-01, sub-027/run-07, sub-019/run-07, sub-069/run-33, sub-080/run-15).
+- Zero new EDF downloads (129 local EDFs unchanged), zero modifications to original EDFs or Phase 18 config,
+  zero alterations to Batch 3 / Batch 4 QC outputs, and no production impulse detector added.
+
+2. Case 5 — Event-Window Impact Summary
+---------------------------------------
+- Total channel-window pairs audited: 162 (9 annotated seizure events x 3 windows x 6 ACC channels).
+- Non-seizure annotations noted separately: sub-019/run-07 contains 2 'impd' events (36071 s dur=253 s; 78819 s dur=378 s).
+- Structural availability: 100.00% across all preictal_60s, ictal, and early_postictal_300s windows (0 EOF samples inside event windows; 0 postictal truncation).
+- Contamination at exploratory >=0.05 g |res3| level: 76/162 pairs contain >=1 hit.
+- Maximum single-window raw `|res3| >= 0.05 g` excursion rate across all 162 pairs: `sub-017/run-01 ECGEMG SD ACC X` during `ictal` = `17.97%` (`602/3350` samples; `82.03%` unaffected) — elevated largely by rapid convulsive/motor ictal peaks plus periodic ticks, whereas `preictal_60s` periodic rate is `1.60%` (`24/1500` samples; `98.40%` unaffected) and `early_postictal_300s` is `6.95%` (`521/7500` samples; `93.05%` unaffected).
+- Per-run maximum `|res3| >= 0.05 g` contamination across seizure windows (note unresolved overlap between rapid motor activity and true periodic ticks during awake ictal windows):
+  * `sub-015/run-04` (3 events): preictal max `1.13%` (`17/1500`), ictal max `1.68%` (`8/475`), postictal max `1.17%` (`88/7500`) on `EEG SD ACC X` (`98.32%–98.87%` unaffected).
+  * `sub-017/run-01` (1 FBTCS): preictal max `1.60%` (`24/1500`), ictal max `17.97%` (`602/3350` — motor + artifact mix), postictal max `6.95%` (`521/7500`) on `ECGEMG SD ACC X` (`EEG SD ACC X` `ictal` has `187` `>=0.05 g` events, only `35` meeting attenuation ratio `<0.45`).
+  * `sub-027/run-07` (1 FBTCS): preictal max `0.20%` (`3/1500`), ictal max `0.22%` (`3/1375`), postictal max `0.05%` (`4/7500`) on `ECGEMG SD ACC Z` (`99.78%–99.95%` unaffected).
+  * `sub-019/run-07` (1 FBTCS): preictal max `0.07%` (`1/1500`), ictal max `0.16%` (`6/3850`) on `ECGEMG SD ACC Z`, postictal max `0.01%` (`1/7500`) on `EEG SD ACC Z` (`99.84%–99.99%` unaffected).
+  * `sub-069/run-33` (1 FBTCS): preictal max `0.00%` (`0/1500`), ictal max `4.64%` (`131/2825` motor + tick mix on `ECGEMG SD ACC Z`), postictal max `0.04%` (`3/7500` on `EEG SD ACC Y`).
+  * `sub-080/run-15` (2 seizure events): preictal max `0.13%` (`2/1500`), ictal max `1.03%` (`51/4975` on `ECGEMG SD ACC X`), postictal max `0.04%` (`3/7500` on `EEG SD ACC X`).
+
+3. Case 6 — Scientific Conclusion
+---------------------------------
+- Selected Interpretation: **A (Primary periodic phenomenon with variable device-specific period sets), overlaid with C
+  (minor admixture of genuine rapid movement in secondary/active waking epochs at low threshold >=0.05 g)**.
+  Specifically:
+  * All six recordings share a distinct, stereotyped single-sample (40 ms) baseline-attenuation morphology (~74-100% moving
+    toward 0.000 g with median |excursion|/|baseline| = 0.09-0.37 and 2-sample integral conservation ~1.0x baseline), which
+    appears either as high-rate non-integer-second alternating periods (82/91, 91/73, 55/73) or lower-rate exact 25 Hz
+    integer-second periods (200, 325, 475, 675, 850, 1500, 3275 samples) on one or both SensorDot devices.
+  * In secondary active recordings (e.g., sub-069 ECGEMG SD), unfiltered >=0.05 g hits mix periodic ticks (e.g., 200-sample)
+    with ordinary waking/postictal bursts, illustrating why any future detector must combine baseline-attenuation ratio and
+    isolation/periodicity criteria.
+  * Unresolved limitation: Without vendor SensorDot firmware, internal buffering, or ADC multiplexing documentation, we cannot
+    attribute a specific firmware/hardware root cause.
+
+4. Deliverables Generated
+-------------------------
+  1. data/metadata/phase19d_cross_participant_acc_inventory.csv
+  2. data/metadata/phase19d_periodicity_analysis.csv
+  3. data/metadata/phase19d_cross_axis_comparison.csv
+  4. data/metadata/phase19d_event_window_impact.csv
+  5. data/metadata/phase19d_impulse_morphology_report.txt
+  6. data/metadata/phase19d_future_detector_assessment.txt
+  7. data/metadata/phase19d_validation_report.txt

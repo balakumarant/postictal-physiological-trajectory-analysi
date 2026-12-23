@@ -1,0 +1,128 @@
+NeuroPulse-AI — Phase 21A Feature Specification Methodological Refinements
+===========================================================================
+
+Purpose & Non-Destructive Traceability
+--------------------------------------
+This document specifies six targeted methodological refinements and a complete literature-evidence classification auditing Phase 21 ([phase21_feature_specification_matrix.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase21_feature_specification_matrix.csv), [phase21_feature_methodology_report.txt](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase21_feature_methodology_report.txt), [phase21_windowing_strategy.txt](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase21_windowing_strategy.txt)).
+
+- **Original Phase 21 Deliverables Preserved:** All five Phase 21 files remain unmodified on disk for full scientific audit traceability.
+- **Refined Matrix Deliverable:** [phase21a_feature_specification_matrix.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase21a_feature_specification_matrix.csv) preserves all `35` original `feature_id` rows (`implementation_status = not implemented`), isolates 2-axis planar accelerometry into `ACC_VM2_MEAN_STD_G` (`36` rows total), and adds `8` explicit governance columns (`25` columns total).
+- **Execution Discipline:** Zero signal preprocessing, filtering, resampling, feature extraction, or ML training has been executed; cross-device synchronization remains `UNVERIFIED` (`53/53` runs); original `201` EDF files remain unaltered.
+
+---
+
+1. Refinement 1 — EEG Welch Spectral Estimation (`4 s` vs `8 s` at `256 Hz`)
+---------------------------------------------------------------------------
+### 1.1 Exact Parameters of the `4 s` Primary Estimator (`fs = 256 Hz`)
+- **Window Length & Samples:** `4.0 s` (`N = 1,024` samples per segment).
+- **Window Function:** Hann window (equivalent noise bandwidth `ENBW = 1.50 * df = 0.375 Hz`, first side-lobe `-31.5 dB`, spectral leakage roll-off `18 dB/octave`).
+- **Frequency Resolution:** Nominal FFT bin spacing `df = 256 / 1024 = 0.25 Hz`.
+- **Segment Overlap & Stride:** `50%` overlap (`512` samples = `2.0 s` stride). Over an unmasked `30 s` bin (`7,680` samples), this yields `floor((7680 - 1024) / 512) + 1 = 14` overlapping sub-segments (`~7` non-overlapping degrees of freedom); over an unmasked `60 s` bin (`15,360` samples), `29` sub-segments.
+- **Aggregation & Incomplete Segment Rule:**
+  * Periodograms of valid segments are combined via **arithmetic mean (classic Welch averaging)** (`Welch 1967`).
+  * Any `4 s` candidate sub-segment overlapping EVEN 1 sample of a Phase 20 mask (`HW_RAIL_SATURATION_2588UV`, `EOF_*`, `MID_RUN_EXACT_FLATLINE`) or an incomplete partial edge `< 1,024` samples is **strictly discarded** — never zero-padded or interpolated across mask boundaries.
+- **Revised Minimum Valid Segment Count (Tightened from Phase 21):**
+  * Increased from `>= 3` segments (`8 s`) to **`>= 5` complete unmasked `4 s` segments** (`>= 12 s` covered) inside `30 s` postictal sub-bins, and **`>= 10` segments** in `60 s+` bins, accompanied by `>= 70%` total unmasked sample coverage inside the target bin. If fewer valid segments survive masks, the spectral bin is set to `NaN` (`INSUFFICIENT_DATA`).
+
+### 1.2 Methodological Comparison: `4 s` vs `8 s` Hann Welch Candidates
+| Criterion | `4 s` Hann (`N = 1,024`, 50% overlap) | `8 s` Hann (`N = 2,048`, 50% overlap) |
+|---|---|---|
+| Bin spacing `df` / `ENBW` | `0.25 Hz` / `0.375 Hz` | `0.125 Hz` / `0.1875 Hz` |
+| Discrete bins in Primary Delta `[1.0, 4.0] Hz` (Exploratory Sub-Delta `[0.5, 1.0) Hz`: `2`–`3` bins) | `13` bins (`[1.0, 4.0] Hz`) | `25` bins (`[1.0, 4.0] Hz`) |
+| Effective `0.5 Hz` main-lobe extent (`±2 df`) | `[0.00, 1.00] Hz` (touches DC) | `[0.25, 0.75] Hz` (narrower separation from DC) |
+| Unmasked segments per `30 s` bin | `14` (`~7` independent DOF) | `6` (`~3` independent DOF — ~2x higher variance) |
+| Resilience to `1–2 s` brief rail bursts | High (loses only local 4 s windows) | Lower (a mid-bin mask discards `12–16 s` around burst) |
+| Quasi-stationarity in `0–30 s` transitions | Stronger (`4 s` tracks fast PGES-to-delta transitions) | Weak (smears abrupt early suppression -> slowing) |
+
+### 1.3 Implications Around `0.5 Hz` Delta Estimation & Protocol Decision
+- With a `4 s` Hann window, energy centered at `0.50 Hz` spreads into `[0.25, 0.75] Hz` (and slightly down toward `0.00 Hz` at `-6 dB`), directly overlapping the transition skirt of the `0.5 Hz` zero-phase Butterworth high-pass filter (`-6.021 dB` / `25.00%` PSD power at `0.50 Hz` vs `88.58%` at `1.00 Hz`) and potential sub-`0.5 Hz` residual electrode drift.
+- Per **Phase 22B/22C integration**, while keeping the EEG `0.5–45.0 Hz` filter unchanged, **Primary Delta (`EEG_REL_DELTA`) is explicitly defined as `[1.0, 4.0] Hz`**, and **`[0.5, 1.0) Hz` is separated as Exploratory Sub-Delta (`EEG_REL_SUBDELTA_05_1`)** with its `-6.02 dB` attenuation limitation recorded.
+- **`4 s` Hann Welch (`df = 0.25 Hz`, `>= 5` clean segments in `30 s`, `>= 10` in `60 s+`) is retained as the PRIMARY estimator** strictly for temporal resolution, variance control, and mask survivability across `30 s` bins (NOT based on downstream model metrics), while **`8 s` Hann Welch (`df = 0.125 Hz`) is defined purely as an exploratory sensitivity candidate** restricted to `>= 60 s` / `120 s` / `300 s` bins having long uninterrupted clean stretches (`>= 6` clean `8 s` segments).
+
+---
+
+2. Refinement 2 — ECG HRV Restrictions (`RMSSD`, `SDNN`, `LF/HF`, Clean RR & SQI)
+---------------------------------------------------------------------------------
+### 2.1 Frequency-Domain HRV (`ECG_HRV_FREQ_HF_LF`) Tightening
+- **Preferred Conventional Standard:** **`5-minute` (`300 s`) stationary segments** per Task Force (1996) & Shaffer & Ginsberg (2017) (`preictal_60s` is strictly INELIGIBLE).
+- **Why `180 s` Is Not Automatically Sufficient:** At `0.04 Hz` (lower bound of `LF`: `0.04–0.15 Hz`), a full `25 s` oscillation requires `250 s` (`~10` full cycles) for conventional resolution (`180 s` provides only `7.2` lowest-frequency cycles). Furthermore, post-FBTCS chronotropic deceleration (`0–180 s`) induces strong monotonic non-stationarity that invalidates Fourier/Welch/Lomb LF spectral estimates even when `180 s` is structurally available.
+- **Refined Eligibility Rule:** `ECG_HRV_FREQ_HF_LF` is strictly **`exploratory`**:
+  * Conventional reference = **`300 s` (`5 min`) quasi-stationary unmasked segment** (`<= 5%` rejected/missing beats + non-trending HR stationarity check).
+  * Segments `>= 180 s` and `< 300 s` (never `< 180 s`) are allowed ONLY as flagged exploratory sensitivity runs when HR slope stabilizes, and **`LF/HF` MUST NOT be interpreted as sympathetic-parasympathetic autonomic balance** (`LF` mixes sympathetic, vagal, and baroreflex mechanisms; absent respiratory rate prevents verifying RSA bounds).
+
+### 2.2 Resolution of Phase 21 `SDNN` 60-Second Inconsistency
+- **Catch Corrected:** Phase 21's original CSV inconsistently wrote `"60 (pre); 120-180..."` alongside `">=120 s clean duration"` for `ECG_HRV_SDNN`.
+- **Refined Rule:** Per Munoz et al. (2015) and Shaffer & Ginsberg (2017), `ECG_HRV_SDNN` is now explicitly **`DISALLOWED` in `preictal_60s`, `ictal`, `0–30 s`, `30–60 s`, and `60–120 s`**; eligible only as **`secondary`** in `120–180 s` / `180–300 s` and `primary_with_trend_caveat` in `300 s` pooled postictal windows (`>= 120 s` clean minimum, `180–300 s` preferred).
+- `ECG_HRV_RMSSD` remains **`primary`** in `>= 60 s` bins (`preictal_60s`, `60–120`, `120–180`, `180–300`, `300 s`) and **`secondary` ultra-short** in `30 s` bins (`0–30`, `30–60 s`) with an explicit non-stationarity deceleration warning.
+
+### 2.3 Clean RR Interval & Beat-Detection Confidence Criteria (`ECG_SQI_CONFIDENCE`)
+- Physiological RR/NN bounds: `300 ms <= NN_i <= 2,000 ms` (`30–200 bpm`).
+- QC-mask boundary rejection: reject any R-peak within `±0.25 s` of any `HW_RAIL_SATURATION_2588UV`, `MID_RUN_EXACT_FLATLINE`, or `EOF_*` mask.
+- Local beat regularity outlier check: flag any interval deviating `> 20–25%` from the rolling median of adjacent 5 valid beats without gap-interpolation.
+- Strictly zero gap-bridging: for `RMSSD`, use ONLY strictly consecutive `(NN_i, NN_{i+1})` pairs having zero rejected beats or masked samples between them.
+- Window acceptance thresholds: `>= 70%` unmasked sample duration, **`beat_acceptance_ratio >= 0.80`**, plus `>= 10` valid NN intervals for `HR`, `>= 15` consecutive valid NN pairs for `30 s` secondary `RMSSD`, and `>= 20` pairs for `60 s+` primary `RMSSD`.
+
+---
+
+3. Refinement 3 — ACC Dimensional Consistency & Strict 2-Axis vs 3-Axis Separation
+----------------------------------------------------------------------------------
+Phase 20 established that `45/50` neck `EEG SD` runs and `43/46` chest `ECGEMG SD` runs retain all 3 calibrated orthogonal `ACC` axes (`X, Y, Z`), whereas `5` neck groups (`sub-068/run-05`, `093/63`, `096/30`, `125/21`, `125/37`) and `3` chest groups (`sub-068/05`, `125/21`, `125/37`) lose 1 axis due to hardware/calibration faults.
+
+Explicit Dimensional Hierarchy (Never Pool Incommensurable Metrics):
+1. **`ACC_AXIS_MEAN_STD_G` (Per-Axis Statistics, `280/288` calibrated channels):** Preserves single-axis identity (`X`, `Y`, `Z`) and device location (`EEG SD` neck vs `ECGEMG SD` chest). Mean captures resting gravitational tilt; SD captures axis-aligned movement variation. Valid individually even when 1 sibling axis is defective.
+2. **`ACC_VM_MEAN_STD_G` (Strict Three-Axis Vector Magnitude `VM3 = sqrt(x^2+y^2+z^2)`):** Orientation-invariant 3D total acceleration (`~1.0 g` static baseline + motion). Strictly **RESTRICTED to intact calibrated 3-axis units (`45` neck / `43` chest runs)**; **DISALLOWED** when any axis is excluded or uncalibrated.
+3. **`ACC_VM2_MEAN_STD_G` (NEW Separated Two-Axis Planar Vector Magnitude `VM2 = sqrt(a_1^2+a_2^2)`):** Physically equals an in-plane projection (`<= 1.0 g`) whose static gravity term shifts with unmeasured tilt along the missing 3rd axis. Kept strictly as an **`exploratory` fallback for the 5 degraded 2-axis runs (`sub-068/05`, `093/63`, `096/30`, `125/21`, `125/37`)**, matched by exact active axis pair (`XY` vs `YZ`), and **MUST NEVER be pooled with 3-axis `VM3`**.
+4. **`ACC_DYNAMIC_ENMO_G` (`max(0, VM3 - 1.0 g)`):** Strictly requires **calibrated 3-axis orthogonality** + stationary `VM3` gravity baseline near `1.00 ± 0.05 g` (sensitive to static gain/offset tolerances & clips downward `R3` ticks below `1.0 g`); strictly **DISALLOWED** on 2-axis degraded devices.
+5. **`ACC_HP_DYN_VAR_G2` (`0.25–10 Hz` High-Pass Dynamic Variance per Active Axis):** Removes static gravity offset per axis independently BEFORE squaring (with a `2 s` filter-edge trim on `>= 10 s` contiguous segments). Although compatible across all `50/50` MOV runs (`K=3` vs `K=2`), `2`-axis planar energy underestimates 3D energy if movement aligns along the missing axis; therefore, **`K=3` (`XYZ`) vs `K=2` (`XY`/`YZ`) MUST remain stratified** rather than naively pooled! Neck (`EEG SD`) and chest (`ECGEMG SD`) devices are NEVER combined.
+
+---
+
+4. Refinement 4 — `EEG_LOW_VOLT_PGES_PROXY` Terminology & Non-PGES Distinction
+------------------------------------------------------------------------------
+- **Feature ID Preserved (`EEG_LOW_VOLT_PGES_PROXY`), Name & Claim Refined:** Relabeled **"Exploratory Wearable Low-Voltage EEG Fraction (<10 uV Peak-to-Peak) [Non-PGES Indicator]"** (`exploratory`).
+- **Distinction Between Wearable Low-Voltage EEG and Confirmed Clinical PGES:**
+  * **Confirmed PGES (`Lhatoo 2010`; `Surges 2011`):** Requires full-scalp international `10–20` video-EEG coverage, standardized multi-region longitudinal bipolar distances (~`3–6+ cm`), visual adjudication excluding movement/EMG contamination and slow ocular/electrode drift, and generalized suppression `< 10 uV` across all cortical regions emerging within `<= 30 s` post-seizure.
+  * **SeizeIT2 Wearable `< 10 uV` Fraction:** Measured only across 2 local behind-the-ear / cross-head channels (`26` `BTEleft+CROSStop`, `16` `BTEright+CROSStop`, `11` `BTEleft+BTEright`), where shorter dipole spacing yields lower absolute peak-to-peak voltages (`Vandecasteele 2020`, `Bhagubai 2025`), spatial coverage is unilateral or local temporal-central, and distant occipital/frontal activity is unrecorded.
+- **Hard Rule:** An automated `< 10 uV` amplitude threshold on 2-channel behind-the-ear EEG **MUST NOT be equated to clinical PGES or used for clinical prognosis**.
+
+---
+
+5. Refinement 5 — EMG Filtering (`20–120 Hz` Bandpass & Conditional `50 Hz` Notch)
+-----------------------------------------------------------------------------------
+- **Zero Execution Now:** Filter design specified only; zero filtering code executed in Phase 21A.
+- **Conditional (Not Blind) Mains Notch Selection:**
+  * SeizeIT2 spans five **European centers** (`50 Hz` AC mains; `Bhagubai 2025`), NOT `60 Hz`. Applying a blind permanent `50 Hz` notch destroys genuine broad-band `48–52 Hz` myogenic power even in battery-isolated ambulatory recordings without mains hum.
+  * **Selection Rule:** Estimate clean Welch PSD inside each valid `>= 3 s` unmasked block; trigger a zero-phase IIR notch (`Q = 30–35` at `50.0 Hz`, plus `100.0 Hz` harmonic check) **conditionally ONLY if narrowband `50 ± 1 Hz` power exceeds the median of flanking bands (`45–48 Hz`, `52–55 Hz`) by `>= 4x`** (plus verify `60 Hz` check returns negative). Log `notch_applied` (`True`/`False`) transparently.
+- **Required Processing Order (Preventing Saturation Ringing Across Masks):**
+  1. **Apply Phase 20 Masks FIRST:** Exclude all ±2587.95 µV rail bursts (`HW_RAIL_SATURATION_2588UV`), mid-run flatlines (`sub-098/run-03`), and EOF physical-zero pads **before** any linear filter touches the data (`filtfilt`/`sosfiltfilt` across a ±2588 µV step transient creates ringing artifacts several seconds wide!).
+  2. **Contiguous Block Filtering:** Partition into contiguous clean intervals `>= 3.0 s`; apply 4th-order zero-phase `20–120 Hz` Butterworth bandpass (+ conditional `50 Hz` notch) strictly per block using internal edge reflection; **trim `0.5 s` boundary margins** from both ends of each filtered block before computing RMS, MAV, WL, ZCR, or PSD.
+- **Passband / Nyquist Effect (`256 Hz` -> `128 Hz` Nyquist):** Bandpass `20–120 Hz` removes `< 20 Hz` motion artifact cleanly while avoiding Nyquist aliasing near `128 Hz`, but truncates physiological sEMG spectrum above `120 Hz` — so `EMG_MEDIAN_FREQ_HZ` strictly measures **`[20, 120] Hz` relative spectral shifts** (`secondary`), not full `[20, 450] Hz` clinical sEMG median frequency (`Conradsen 2011`). Saturated samples are NEVER included or treated as physiological contractions.
+
+---
+
+6. Refinement 6 — Recovery Trajectory Definitions (`TRAJ_*`)
+------------------------------------------------------------
+- **Baseline Location, Spread & Normalization (`TRAJ_DELTA_PREICTAL_BASELINE`):**
+  * Compute target primary metric over valid `preictal_60s` (`F_pre_loc`, `>= 42 s` clean) AND partition `preictal_60s` into four non-overlapping `15 s` sub-epochs to estimate baseline variability (`SD_pre_sub`, `IQR_pre_sub`, requiring `>= 3` clean `15 s` sub-epochs).
+  * Specify exact normalization per feature scale: arithmetic difference `F(w_k) - F_pre_loc` for bounded/linear metrics (`HR bpm`, `Relative Power`, `Spectral Entropy`), `log10(F(w_k)/max(F_pre_loc, eps))` for skewed strictly positive amplitude/power metrics (`Hjorth Activity`, `EMG RMS`, `ACC ENMO/DynVar`), and baseline-standardized deviation `(F(w_k) - F_pre_mean) / max(SD_pre_sub, eps_floor)` as secondary scale-free sensitivity check.
+- **Non-Monotonicity Handling (`TRAJ_POSTICTAL_SLOPE`):**
+  * Postictal recovery is frequently non-monotonic (suppression -> delta rebound -> normalization; tachycardia surge -> vagal overshoot; immobility -> postictal agitation).
+  * `TRAJ_POSTICTAL_SLOPE` (`Theil-Sen` median slope across `>= 3` valid observed bins spanning `>= 120 s` within `[0, 300 s]`) is restricted strictly to `secondary` descriptive trend summary paired with binwise residuals / Spearman monotonicity indicator and never extrapolated past observed time.
+- **Return-to-Baseline Persistence, Tolerance & Censoring (`TRAJ_TIME_TO_BASELINE_CENSORED`):**
+  * Explicitly defined as **statistical return toward an individual's preictal envelope**, NOT clinical recovery, awakening, or safety clearance.
+  * **Statistical Tolerance Rule:** `|F(w_k) - F_pre_loc| <= max(k_tol * IQR_pre_sub, eps_floor)` (`k_tol = 1.5` statistical envelope, with `±20%` relative tolerance evaluated only as sensitivity when `IQR_pre_sub` degenerates). Zero invented clinical cutoffs.
+  * **Persistence Requirement (`>= 2` Consecutive Bins):** Requires at least **two consecutive eligible postictal bins** inside tolerance (`event = 1` at midpoint of first bin of the pair) so single-bin noisy crossings or rebound transients are not misclassified as sustained return. Terminal-bin single crossings (`180–300 s` only) cannot satisfy 2-bin persistence and remain censored/unconfirmed.
+  * **Right-Censoring:** All `6` truncated runs (`sub-115/52` `1.00 s`, `sub-125/37` `10.00 s`, `sub-093/63` `49.00 s`, `sub-025/04` `277.00 s`, `sub-116/24` `297.00 s`, `sub-121/80` `299.00 s`) plus unrecovered full `300 s` runs are strictly right-censored at `min(300.0, postictal_available_s)` without zero-fill or extrapolation.
+
+---
+
+7. Section 8 Audit — Literature Evidence Tier Classification (`22` References Verified)
+----------------------------------------------------------------------------------------
+Audit of all `22` existing verified references in [phase21_literature_evidence_matrix.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase21_literature_evidence_matrix.csv) confirms zero invented citations and assigns each claim to its exact evidentiary tier (zero overclaiming):
+
+| Evidentiary Tier | Verified References | Exact What It Supports vs. What Cannot Be Claimed |
+|---|---|---|
+| **1. Direct Evidence (SeizeIT2 / Wearable GTCS Physiology)** | `REF_BHAGUBAI2025` (SeizeIT2, *Sci Data* 2025), `REF_VANDECASTEELE2020` (BTE EEG, *Epilepsia* 2020), `REF_CONRADSEN2011`, `REF_BENICZKY2014`, `REF_BENICZKY2016` (GTCS sEMG), `REF_BENICZKY2013` (wrist ACC), `REF_BRUNO2020` (postictal ACC silence, *Epilepsia* 2020), `REF_ARBUNE2020` & `REF_JEPPESEN2015/2020` (peri-ictal HRV), `REF_BATEMAN2008` (peri-ictal hypoxemia confounder) | Directly supports sensor modalities, BTE EEG feasibility, peri-ictal HR/HRV shifts, GTCS sEMG time-frequency mobilization/termination, postictal ACC immobility quantification, and unmeasured hypoxemia risk (`Bateman 2008`). Does **NOT** prove `GYR` unit calibration, `R3` attenuation mechanism, cross-device clock synchronization, or 2-ch wearable equivalence to 10–20 PGES. |
+| **2. General Signal-Processing & Statistical Methodology** | `REF_WELCH1967` (Welch PSD), `REF_HJORTH1970` (Hjorth time descriptors), `REF_INOUYE1991` (Spectral Entropy), `REF_HUDGINS1993` (MAV/WL/ZCR), `REF_TASKFORCE1996` (HRV standards), `REF_SHAFFER2017` (HRV window norms), `REF_MUNOZ2015` (ultra-short RMSSD), `REF_VANHEES2013` (ENMO & HPF gravity separation), `REF_BENJAMINI1995` (BH FDR) | Directly establishes mathematical definitions, Hann Welch variance reduction, HRV window-length rules (`300 s` short-term LF/HF, `>= 120 s` SDNN, `10–30 s` stationary RMSSD), and FDR control. Does **NOT** prove stationarity during acute FBTCS transitions without window-specific stationarity checks. |
+| **3. Proposed Adaptation to SeizeIT2 Cohort** | Welch `4 s` (`>= 5` segments) & contiguous-block filtering (`0.5 s`/`2 s` edge trims) around Phase 20 rail/EOF/flatline masks; conditional European `50 Hz` mains notch; `256 Hz`-limited `20–120 Hz` sEMG passband; stratified `K=3` vs `K=2` dynamic ACC variance; intra-event `preictal_60s` baseline delta & right-censored `0–300 s` binning | Methodologically adapted cleanly to SeizeIT2 sample rates (`256 Hz`/`25 Hz`), European EMU context, and Phase 20 hardware constraints; awaits empirical validation on downstream clean counts without circular model tuning. |
+| **4. Exploratory Research Hypotheses** | `EEG_LOW_VOLT_PGES_PROXY` (`Lhatoo 2010`/`Surges 2011` `10–20` `<10 uV` adaptation to BTE wearables), `EEG_MONTAGE_INTERCH_RATIO`, `ECG_HRV_FREQ_HF_LF` (`180–299 s` postictal segments), `ACC_VM2_MEAN_STD_G`, `ACC_R3_DENSITY_AND_DELTA`, `GYR_RELATIVE_VARIANCE_EXCLUDED_PHYS`, `TRAJ_TIME_TO_BASELINE_CENSORED` | Strictly exploratory descriptors lacking direct SeizeIT2 wearable clinical validation or physical calibration (`GYR`); explicitly separated from primary features and prohibited from driving confirmatory clinical claims. |

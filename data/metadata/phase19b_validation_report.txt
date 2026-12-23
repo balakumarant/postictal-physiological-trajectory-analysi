@@ -1,0 +1,26 @@
+NeuroPulse-AI — Phase 19B Targeted Investigation Summary & Validation Report
+===========================================================================
+
+1. Scope & Strict Compliance
+----------------------------
+- Targeted Batch 2 investigation completed read-only on existing local EDFs; 0 downloads, 0 EDF modifications, 0 changes to Phase 18 thresholds or Batch 2 QC classifications.
+
+2. Summary Conclusions
+----------------------
+- **Case 1 (`sub-098/run-03` ECG/EMG Mid-Run Flatlines):** Confirmed 3 exact sample-and-hold plateaus at mid-range non-zero integers (ECG `4958.06-4959.08 s` & `6673.30-6674.47 s` at `dig=8154/+421.95 uV`; EMG `20826.16-20829.18 s` at `dig=7061/+402.95 uV`), NOT record-boundary aligned, NOT rail saturation, and NOT simultaneous across any other chest or neck SensorDot channel. Physiology resumes immediately after each plateau (100.00% event-window usability). Retain `REVIEW_REQUIRED` (`MID_RUN_EXACT_FLATLINE`) and mask only the 3 intervals.
+- **Case 2 (`sub-096/run-30` `EEG SD ACC X`):** Independently confirmed `[-1.0, 0.0]` header scaling (`gain=1.5259e-5 g/LSB`, `dig=+32767 -> 0.000000 g`), identical to the `sub-093/run-63` defect. Active raw digital body retains 184 unique levels and surges during `ICTAL_45S` (correlating with `ACC Y` r=0.155). Quantitative physical-unit (`g`) use is NOT defensible without vendor calibration; retain `REVIEW_REQUIRED`.
+- **Case 3 (`sub-103/run-07` Terminal Rail & EOF):** Verified `BTEright SD` (466.28 s rail; 344.37 s overlapping BIDS `impd`) and `CROSStop SD` (302.44 s rail; 195.66 s overlapping BIDS `impd`) both terminate synchronously at exact sample `6,399,883` (`24999.5430 s`, `0.4570 s` genuine physical-zero pad), `0.0391 s` and `0.4883 s` after their last rail saturation blocks (whereas `ECG`/`EMG` exited their final `>= 1.0 s` rail blocks `8.96-9.05 s` earlier). Confirmed the `5.0 s` lookback threshold behaves appropriately; retain unchanged.
+
+3. Automated Regression Validation
+----------------------------------
+- Executed `.venv\Scripts\python.exe -m pytest -v tests\test_qc_pipeline.py` (no thresholds or Batch 2 labels altered): 8/8 passed in 0.79 s (0 failures, 0 skipped).
+
+4. Deliverables
+---------------
+- data/metadata/phase19b_sub098_flatline_investigation.csv
+- data/metadata/phase19b_sub098_flatline_report.txt
+- data/metadata/phase19b_sub096_accx_investigation.csv
+- data/metadata/phase19b_sub096_accx_report.txt
+- data/metadata/phase19b_sub103_terminal_rail_investigation.csv
+- data/metadata/phase19b_sub103_terminal_rail_report.txt
+- data/metadata/phase19b_validation_report.txt

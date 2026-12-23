@@ -1,0 +1,90 @@
+NeuroPulse-AI — Phase 22C: Production Integration Validation Report
+=====================================================================
+
+1. Objective & Scope Guardrails
+-------------------------------
+Phase 22C integrated all approved Phase 22B methodological decisions into the modular production
+preprocessing pipeline (`src/preprocessing/`), updated the active feature specification documents, and
+verified determinism, provenance consistency, and regression stability without advancing to Phase 23:
+- Remaining un-preprocessed runs: 46 FBTCS runs remain untouched (not processed).
+- Research features extracted: 0 (no Welch PSD features, HRV, EMG features, or ACC features calculated).
+- Machine-learning models trained: 0.
+- Raw EDF immutability: All 201 raw EDF files (4,785,429,424 B) verified SHA-256 unchanged pre/post run.
+- Original Phase 22 pilot immutability: All 152 files under data/processed/phase22/ and
+  data/metadata/phase22_processing_manifest.csv verified SHA-256 unchanged (temporary directories used).
+
+2. Implementation Changes Integrated
+------------------------------------
+A. Frozen Canonical Configuration & Provenance Helper (`src/preprocessing/config.py`):
+- PIPELINE_CONFIG_VERSION = "phase22c_frozen_v1.0"
+- Explicit EEG definitions: primary_delta_hz = [1.0, 4.0], exploratory_sub_delta_hz = [0.5, 1.0],
+  bandpass_hz = [0.5, 45.0] unchanged, plus explicit -6.021 dB 0.50 Hz HPF attenuation caveat.
+- Explicit notch detector placement: "pre_low_pass_post_high_pass" with ratio_thresh = 4.0, Q = 35.0.
+- Explicit ACC dynamic HPF & boundary jump params: [0.25, 10.0] Hz, min >= 10.0 s, 2.0 s edge trim
+  preserved, boundary_edge_window_s = 1.0, boundary_jump_thresh_g = 0.25, non_destructive = True.
+- `summarize_mask_provenance(...)` & `get_pipeline_config_provenance()` attached across all bundles.
+
+B. Feature Specification Updates (Task 1):
+- Updated `phase21a_feature_specification_matrix.csv`: redefined `EEG_REL_DELTA` as Primary
+  `1.0-4.0 Hz` (`priority=primary`), inserted `EEG_REL_SUBDELTA_05_1` (`0.5-1.0 Hz`, `priority=exploratory`,
+  explicitly documenting -6.021 dB 0.5 Hz HPF attenuation and 4 s Hann drift overlap), retained `0.5-45 Hz`.
+- Qualified `phase21_feature_specification_matrix.csv`, `phase21_feature_methodology_report.txt`, and
+  `phase21a_methodological_refinements.txt` so zero feature specification files describe 0.5-4.0 Hz
+  as an unqualified primary delta feature (verified by regex scan across all `phase21*` specs).
+
+C. Pre-Low-Pass Conditional 50 Hz Detection (`src/preprocessing/filters.py`, `eeg.py`, `ecg.py`, `emg.py`):
+- Added shared `bandpass_with_conditional_pre_lpf_notch(...)` evaluating `detect_50hz_line_interference`
+  strictly after high-pass filtering (`high_hz=None`) and BEFORE low-pass filtering (`0.5-45 Hz` EEG,
+  `0.5-40 Hz` ECG, `20-120 Hz` EMG), preserving conditional `>= 4.0x` triggering (never blind notching).
+- Recorded per-segment `notch_50hz_ratio`, `notch_decision`, `notch_detector_placement`, `notch_ratio_thresh`,
+  `notch_applied` (plus `100 Hz` harmonic handling in EEG/EMG and `60 Hz` diagnostic check).
+
+D. Non-Destructive ACC Boundary-Jump Diagnostics (`src/preprocessing/acc.py`, `__init__.py`):
+- Integrated `evaluate_acc_boundary_jump(...)` inside `preprocess_acc_device_group(...)`.
+- Evaluates untrimmed `>= 10.0 s` HPF segments across separate leading and trailing `1.0 s` windows (`|dx| >= 0.25 g`).
+- Records `leading_flag`, `trailing_flag`, `leading_jump_g`, `trailing_jump_g`, exact EDF sample pairs
+  and window indices per segment plus per-axis summaries without removing any flagged segments or samples.
+- Preserves `2.0 s` edge trimming, `VM2` vs `VM3` separation, neck (`EEG SD`) vs chest (`ECGEMG SD`) separation,
+  read-only experimental R3 indices, and unfiltered raw `int16` GYR preservation.
+
+E. Isolated CLI Support (`scripts/run_phase22_preprocessing.py`):
+- Added `--output-root` and `--manifest-out` flags (preserving existing defaults) so verification runs write
+  exclusively into isolated temporary directories without touching the original 152 Phase 22 pilot files.
+
+3. Empirical Validation Findings (Pilot & Synthetic)
+----------------------------------------------------
+- Notch Placement Audit (`phase22c_notch_integration_report.txt`):
+  * All 7 synthetic regression categories passed exact expectations (clean EEG/ECG un-notched; strong 50 Hz
+    triggered; strong 45-48 Hz & 52-55 Hz zero false positives; mixed HF+50 Hz triggered matching exact
+    pre-LPF ratio; weak 5 uV 50 Hz masked by 15 uV 45-48 Hz burst [2.8285x < 4.0x] retained un-notched under
+    preserved threshold; EMG 50 Hz trigger retained).
+  * Across real 7-run pilot clean blocks (85 EEG, 9 ECG, 22 EMG): pre-LPF shifted 3 EEG decisions relative
+    to legacy post-BP by eliminating 45 Hz LPF attenuation/tilt (`sub-125/run-37 CROSStop seg_0001`: 4.7648x
+    True vs 3.7183x False; `sub-116/run-27 BTEleft seg_0014`: 5.4992x True vs 3.3685x False;
+    `sub-116/run-27 CROSStop seg_0035`: 3.3333x False vs 4.4685x True). All 9 ECG and 22 EMG (5/9 in
+    `sub-121/run-64`) decisions matched cleanly with max ECG post-BP flank delta +0.1428x removed.
+- ACC Boundary Audit (`phase22c_acc_boundary_integration_report.txt`):
+  * Synthetic 0.25, 0.50, 1.00, 2.00 g steps accurately distinguished leading-only, trailing-only, and
+    dual-edge jumps while stationary 1.0 g and smooth 1.5 Hz 0.30 g oscillations remained unflagged.
+  * Across 12 real ACC device-group bundles (33 HP segments >= 10 s): 0 leading flags, 0 trailing flags,
+    max observed edge step = 0.1360 g (`sub-093/run-63 ECGEMG SD ACC Z`), 0 segments dropped, all 111 ACC
+    arrays bit-identical to original Phase 22 baseline.
+- Provenance & Determinism (`phase22c_provenance_validation.csv`, `phase22c_determinism_report.txt`):
+  * Dual temporary runs (`runA` vs `runB`, 76 bundles = 262 `.npz` arrays each): 262 / 262 arrays bit-equal
+    (`max_abs_diff = 0.0`), 76 / 76 normalized `_meta.json` files exact match, 76 / 76 bundles passed all
+    12 provenance requirements (`cross_device_sync_status = UNVERIFIED` everywhere).
+
+4. Automated Test & Hash Integrity Summary
+------------------------------------------
+- Command: `.venv\Scripts\python.exe -m pytest -v tests\test_qc_pipeline.py tests\test_phase20_consolidation.py tests\test_phase22_preprocessing.py`
+- Result: 24 / 24 passed in 2.34 s (0 failed, 0 skipped; includes 4 new Phase 22C integration tests).
+- Known Limitations Preserved Explicitly:
+  1. Cross-device synchronization remains UNVERIFIED across all 53 FBTCS runs.
+  2. Weak 5 uV 50 Hz hum buried in intense flanking 45-48 Hz activity stays un-notched at threshold 4.0x.
+  3. Sub-delta [0.5, 1.0) Hz remains -6.02 dB attenuated at 0.50 Hz and strictly exploratory.
+  4. Gyroscope channels remain uncalibrated raw int16 only; R3 remains read-only; 6 truncated runs remain
+     right-censored without imputation.
+
+5. Readiness Gate
+-----------------
+Phase 22C integration is verified and stable. Stopping here as instructed before Phase 23 full-cohort scaling.

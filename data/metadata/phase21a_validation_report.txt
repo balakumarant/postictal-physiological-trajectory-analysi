@@ -1,0 +1,46 @@
+NeuroPulse-AI — Phase 21A Validation Report: Feature Specification Methodological Refinement
+====================================================================================================
+
+1. Traceability & Strict Non-Execution Compliance
+-------------------------------------------------
+- **Original Phase 21 Deliverables Preserved Intact:**
+  * [phase21_feature_specification_matrix.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase21_feature_specification_matrix.csv) (`35` rows, `17` cols)
+  * [phase21_feature_methodology_report.txt](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase21_feature_methodology_report.txt)
+  * [phase21_windowing_strategy.txt](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase21_windowing_strategy.txt)
+  * [phase21_literature_evidence_matrix.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase21_literature_evidence_matrix.csv) (`22` verified PMID/DOI refs)
+  * [phase21_validation_report.txt](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase21_validation_report.txt)
+- **Refined Deliverables Created:**
+  * [phase21a_methodological_refinements.txt](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase21a_methodological_refinements.txt)
+  * [phase21a_feature_specification_matrix.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase21a_feature_specification_matrix.csv) (`36` rows: all `35` original IDs preserved + `ACC_VM2_MEAN_STD_G`; `25` columns including `8` governance/traceability fields)
+  * `scripts/generate_phase21a_refinements.py` (metadata CSV builder & consistency validator only; zero EDF access or signal processing)
+- **Non-Implementation & Zero Data Modification Verified:**
+  * `36 / 36` rows (`35 / 35` original features + `ACC_VM2_MEAN_STD_G`) remain **`implementation_status = not implemented`**.
+  * Zero signal filtering, resampling, feature extraction, graph building, or ML training executed.
+  * Original `201 / 201` local EDF files (`4,785,429,424` bytes / `4.4568 GiB`) untouched; `phase18_qc_configuration.json` (`v1.1.0`) and Phase 20 eligibility rules untouched; cross-device sync remains **`UNVERIFIED` (`53/53` runs)**.
+
+2. Summary of Six Methodological Refinements Verified
+-----------------------------------------------------
+1. **EEG Welch Spectral Estimation (`4 s` vs `8 s` Hann @ `256 Hz`):**
+   - Documented `df = 0.25 Hz` (`1,024` samp, `50%` overlap, `ENBW = 0.375 Hz`, arithmetic mean over strictly unmasked segments; partial segments dropped without zero-fill) vs `8 s` (`2,048` samp, `df = 0.125 Hz`, `29` delta bins vs `15`, narrower `0.5 Hz` filter-skirt overlap but only `6` segments per `30 s` bin & greater mask loss).
+   - Tightened minimum clean segment requirement to `>= 5` complete `4 s` segments (`>= 12 s`) per `30 s` bin (`>= 10` in `60 s+`), selecting `4 s` primarily on temporal resolution & mask resilience (never tuned on downstream performance) while designating `8 s` an exploratory sensitivity check on `>= 60 s` bins.
+2. **ECG HRV Restrictions (`RMSSD`, `SDNN`, `LF/HF`, Clean RR & SQI):**
+   - Corrected Phase 21 `ECG_HRV_SDNN` contradiction: explicitly `DISALLOWED` in `preictal_60s`, `ictal`, and `< 120 s` bins (`>= 120 s` clean minimum, `180–300 s` preferred).
+   - Enforced `300 s` (`5 min`) stationary preferred standard for `ECG_HRV_FREQ_HF_LF` (`180 s` not assumed automatically sufficient; strictly exploratory & stationarity-gated; no sympathetic/parasympathetic balance claim).
+   - Specified clean RR rules: `300–2000 ms` bounds, `<= 20–25%` 5-beat jump rejection, `±0.25 s` QC-mask exclusion margin, zero gap-bridging in `RMSSD`, `>= 70%` clean duration, `>= 0.80` beat acceptance ratio, and minimum pair counts (`>= 15` pairs `30 s` secondary / `>= 20` pairs `>= 60 s` primary).
+3. **ACC Dimensional Consistency (`ACC_VM2` vs `ACC_VM3` Separation):**
+   - Preserved `ACC_VM_MEAN_STD_G` strictly as intact calibrated 3-axis `VM3` (`45` neck / `43` chest runs; `4` `5`-run exceptions `sub-068/05`, `093/63`, `096/30`, `125/21`, `125/37` disallowed).
+   - Created explicit separate `ACC_VM2_MEAN_STD_G` (`exploratory`) for degraded 2-axis devices so 2-axis planar projections (`<= 1 g`) are **never pooled** with 3-axis `VM3` or ENMO (`ACC_DYNAMIC_ENMO_G` stays 3-axis + `1.00 ± 0.05 g` baseline only).
+   - Stratified `ACC_HP_DYN_VAR_G2` by active axis count (`K=3` vs `K=2`), added `2 s` edge trim for `0.25 Hz` HPF, and kept neck vs chest devices isolated.
+4. **EEG Low-Voltage Proxy (`EEG_LOW_VOLT_PGES_PROXY`):**
+   - Retained `feature_id` for continuity while reframing terminology explicitly to **"Exploratory Wearable Low-Voltage EEG Fraction (<10 uV Peak-to-Peak) [Non-PGES Indicator]"**, prohibiting clinical PGES equivalence on 2-ch BTE/CROSStop montages.
+5. **EMG Filtering (`20–120 Hz` + Conditional `50 Hz` Notch + Mask-First Order):**
+   - Mandated **QC-masking FIRST -> contiguous unmasked splitting (`>= 3 s`) -> internal bandpass (`20–120 Hz`) + conditional European `50 Hz` IIR notch (`>= 4x` flanking peak trigger, logged) -> `0.5 s` boundary trim**, preventing ±2587.95 µV rail step ringing across masks and documenting `128 Hz` Nyquist passband truncation on `EMG_MEDIAN_FREQ_HZ`.
+6. **Recovery Trajectories (`TRAJ_*`):**
+   - Added `15 s` sub-epoch `preictal_60s` baseline variability (`SD_pre_sub`, `IQR_pre_sub`), scale-matched normalization rules (`diff` vs `log10` vs standardized `Z`), mandatory non-monotonicity companion checks on `TRAJ_POSTICTAL_SLOPE`, and **`>= 2` consecutive bin persistence + statistical IQR tolerance envelope + strict survival right-censoring** on `TRAJ_TIME_TO_BASELINE_CENSORED` (explicitly distinguishing statistical return from clinical recovery).
+
+3. Schema, Citation & Test Verification
+----------------------------------------
+- **Matrix Audit (`phase21a_feature_specification_matrix.csv`):** `36` uniform `25`-column rows (`23` `primary`, `6` `secondary`, `7` `exploratory`), `0` empty cells, `0` orphan citations against `22` verified `phase21_literature_evidence_matrix.csv` rows (classified across `DIRECT_EVIDENCE`, `GENERAL_SP_METHODOLOGY`, `SEIZEIT2_ADAPTATION`, and `EXPLORATORY_HYPOTHESIS`), `36/36` `not implemented`.
+- **Automated Regression & Consolidation Suite:** `.venv\Scripts\python.exe -m pytest -v tests\test_qc_pipeline.py tests\test_phase20_consolidation.py` -> verified after completion (`10/10` passing; exact latest post-edit run captured in final handoff).
+
+Stopping at Phase 21A completion. Ready for user review prior to Phase 22 preprocessing or extraction implementation.

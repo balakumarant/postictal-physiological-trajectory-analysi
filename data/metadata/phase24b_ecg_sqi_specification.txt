@@ -1,0 +1,21 @@
+NeuroPulse-AI Phase 24B — Frozen ECG Signal Quality Index (SQI) Specification
+===============================================================================
+
+1. Mathematical Definition
+--------------------------
+SQI_composite = 0.40 * C_clean_coverage + 0.40 * C_nn_acceptance + 0.20 * C_qrs_consistency
+- C_clean_coverage = min(1.0, clean_valid_samples / nominal_window_samples)
+- C_nn_acceptance  = min(1.0, valid_nn_count / raw_rr_count)   [0.0 if valid_nn_count < 1]
+- C_qrs_consistency = max(0.0, min(1.0, 1.0 - IQR(qrs_amp_uv) / median(qrs_amp_uv))) if median >= 10 uV
+                      [0.5 if 1 <= count <= 2 and median >= 10 uV; else 0.0]
+- Pass Gate: SQI_composite >= 0.70 AND C_clean_coverage >= 0.70 AND C_nn_acceptance >= 0.80
+- Governance Flag: clinical_diagnostic_confidence = False ALWAYS (SQI measures beat-extraction
+  signal reliability ONLY; never implies clinical ECG diagnostic interpretation or arrhythmia screening).
+
+2. Synthetic SQI Profile Verification
+-------------------------------------
+- clean_30s: composite=1.0000 (cov=1.00, nn=1.00, qrs=1.00) -> sqi_pass=True (expected=True, clinical_conf=False)
+- half_masked_coverage_0.52: composite=0.8083 (cov=0.52, nn=1.00, qrs=1.00) -> sqi_pass=False (expected=False, clinical_conf=False)
+- noisy_rr_acceptance_0.69: composite=0.8743 (cov=1.00, nn=0.69, qrs=1.00) -> sqi_pass=False (expected=False, clinical_conf=False)
+- clipping_amplitude_iqr_drift: composite=0.7886 (cov=1.00, nn=0.97, qrs=0.00) -> sqi_pass=False (expected=False, clinical_conf=False)
+- flatline_zero_beats: composite=0.0000 (cov=1.00, nn=0.00, qrs=0.00) -> sqi_pass=False (expected=False, clinical_conf=False)

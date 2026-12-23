@@ -1,0 +1,77 @@
+participant_id,session_id,run_id,modality,channel_name,delta_definitions_recorded,eeg_params_recorded,ecg_params_recorded,emg_params_recorded,notch_placement_and_thresh_recorded,notch_decision_and_applied_recorded,acc_filter_and_trim_recorded,acc_boundary_diag_recorded,mask_and_segment_indices_recorded,qc_eligibility_recorded,source_edf_sha256,cross_device_sync_status,all_provenance_checks_passed
+sub-085,ses-01,run-42,eeg,BTEright SD,True,True,True,True,True,True,True,True,True,True,a0269f0ea7a0a5c7cf79bedb395a3dfdb078eb5f1c08110f291298c858764883,UNVERIFIED,True
+sub-085,ses-01,run-42,eeg,CROSStop SD,True,True,True,True,True,True,True,True,True,True,a0269f0ea7a0a5c7cf79bedb395a3dfdb078eb5f1c08110f291298c858764883,UNVERIFIED,True
+sub-085,ses-01,run-42,ecg,ECG SD,True,True,True,True,True,True,True,True,True,True,63b272730a12708e39878d049944605e8af2fdff224c3fb93bab7defc993901b,UNVERIFIED,True
+sub-085,ses-01,run-42,emg,EMG SD,True,True,True,True,True,True,True,True,True,True,ea35ce65cac5bcfa0e70d693f98113707b203bdfb5234241ec9ebe4cd726f25a,UNVERIFIED,True
+sub-085,ses-01,run-42,acc,"EEG SD ACC [X,Y,Z]",True,True,True,True,True,True,True,True,True,True,6f3b3ec1789960158045957910d4a4a7a3d6e896eb12643fee3b4b87b8753afc,UNVERIFIED,True
+sub-085,ses-01,run-42,acc,"ECGEMG SD ACC [X,Y,Z]",True,True,True,True,True,True,True,True,True,True,6f3b3ec1789960158045957910d4a4a7a3d6e896eb12643fee3b4b87b8753afc,UNVERIFIED,True
+sub-085,ses-01,run-42,gyr,ECGEMG SD GYR A,True,True,True,True,True,True,True,True,True,True,6f3b3ec1789960158045957910d4a4a7a3d6e896eb12643fee3b4b87b8753afc,UNVERIFIED,True
+sub-085,ses-01,run-42,gyr,ECGEMG SD GYR B,True,True,True,True,True,True,True,True,True,True,6f3b3ec1789960158045957910d4a4a7a3d6e896eb12643fee3b4b87b8753afc,UNVERIFIED,True
+sub-085,ses-01,run-42,gyr,ECGEMG SD GYR C,True,True,True,True,True,True,True,True,True,True,6f3b3ec1789960158045957910d4a4a7a3d6e896eb12643fee3b4b87b8753afc,UNVERIFIED,True
+sub-085,ses-01,run-42,gyr,EEG SD GYR A,True,True,True,True,True,True,True,True,True,True,6f3b3ec1789960158045957910d4a4a7a3d6e896eb12643fee3b4b87b8753afc,UNVERIFIED,True
+sub-085,ses-01,run-42,gyr,EEG SD GYR B,True,True,True,True,True,True,True,True,True,True,6f3b3ec1789960158045957910d4a4a7a3d6e896eb12643fee3b4b87b8753afc,UNVERIFIED,True
+sub-085,ses-01,run-42,gyr,EEG SD GYR C,True,True,True,True,True,True,True,True,True,True,6f3b3ec1789960158045957910d4a4a7a3d6e896eb12643fee3b4b87b8753afc,UNVERIFIED,True
+sub-093,ses-01,run-63,eeg,BTEleft SD,True,True,True,True,True,True,True,True,True,True,b7ba99966417f40906b8e2af89ff6cda62727fd3289886213e9e3181f458e610,UNVERIFIED,True
+sub-093,ses-01,run-63,eeg,CROSStop SD,True,True,True,True,True,True,True,True,True,True,b7ba99966417f40906b8e2af89ff6cda62727fd3289886213e9e3181f458e610,UNVERIFIED,True
+sub-093,ses-01,run-63,ecg,ECG SD,True,True,True,True,True,True,True,True,True,True,f4eaa7a9a2853e65072811f512122bf5944c1bff6bba9356702081f4c81a5828,UNVERIFIED,True
+sub-093,ses-01,run-63,emg,EMG SD,True,True,True,True,True,True,True,True,True,True,ec2d9bcefa6195286a52f76feed0f3156d952b7b813063723dcd4a1639fe30d9,UNVERIFIED,True
+sub-093,ses-01,run-63,acc,"EEG SD ACC [Y,Z]",True,True,True,True,True,True,True,True,True,True,9732d33c4bb819054432ed60c17566a6c6d01cb7fcc077610782e36fe8c9950b,UNVERIFIED,True
+sub-093,ses-01,run-63,acc,"ECGEMG SD ACC [X,Y,Z]",True,True,True,True,True,True,True,True,True,True,9732d33c4bb819054432ed60c17566a6c6d01cb7fcc077610782e36fe8c9950b,UNVERIFIED,True
+sub-093,ses-01,run-63,gyr,ECGEMG SD GYR A,True,True,True,True,True,True,True,True,True,True,9732d33c4bb819054432ed60c17566a6c6d01cb7fcc077610782e36fe8c9950b,UNVERIFIED,True
+sub-093,ses-01,run-63,gyr,ECGEMG SD GYR B,True,True,True,True,True,True,True,True,True,True,9732d33c4bb819054432ed60c17566a6c6d01cb7fcc077610782e36fe8c9950b,UNVERIFIED,True
+sub-093,ses-01,run-63,gyr,ECGEMG SD GYR C,True,True,True,True,True,True,True,True,True,True,9732d33c4bb819054432ed60c17566a6c6d01cb7fcc077610782e36fe8c9950b,UNVERIFIED,True
+sub-093,ses-01,run-63,gyr,EEG SD GYR A,True,True,True,True,True,True,True,True,True,True,9732d33c4bb819054432ed60c17566a6c6d01cb7fcc077610782e36fe8c9950b,UNVERIFIED,True
+sub-093,ses-01,run-63,gyr,EEG SD GYR B,True,True,True,True,True,True,True,True,True,True,9732d33c4bb819054432ed60c17566a6c6d01cb7fcc077610782e36fe8c9950b,UNVERIFIED,True
+sub-093,ses-01,run-63,gyr,EEG SD GYR C,True,True,True,True,True,True,True,True,True,True,9732d33c4bb819054432ed60c17566a6c6d01cb7fcc077610782e36fe8c9950b,UNVERIFIED,True
+sub-125,ses-01,run-37,eeg,BTEright SD,True,True,True,True,True,True,True,True,True,True,bf21ef84e76ceb3ab0c601a70c6967f064600ef8d4c5fe0b9fe5cf4130e19838,UNVERIFIED,True
+sub-125,ses-01,run-37,eeg,CROSStop SD,True,True,True,True,True,True,True,True,True,True,bf21ef84e76ceb3ab0c601a70c6967f064600ef8d4c5fe0b9fe5cf4130e19838,UNVERIFIED,True
+sub-125,ses-01,run-37,ecg,ECG SD,True,True,True,True,True,True,True,True,True,True,fce3870b2b8e01c83236d5228ecbacddea69c1acdf3ff6a79a523e1d7e329bfc,UNVERIFIED,True
+sub-125,ses-01,run-37,emg,EMG SD,True,True,True,True,True,True,True,True,True,True,3d3c527d988e800f575a556d6b5ff9dec4a0f9f00d35e38462d945fa76d8584c,UNVERIFIED,True
+sub-125,ses-01,run-37,acc,"EEG SD ACC [X,Y]",True,True,True,True,True,True,True,True,True,True,ec39157683751ab5eeb05362e3007e626c1b396e53e5a40a41d9e26b9fa29a62,UNVERIFIED,True
+sub-125,ses-01,run-37,acc,"ECGEMG SD ACC [X,Y]",True,True,True,True,True,True,True,True,True,True,ec39157683751ab5eeb05362e3007e626c1b396e53e5a40a41d9e26b9fa29a62,UNVERIFIED,True
+sub-125,ses-01,run-37,gyr,ECGEMG SD GYR A,True,True,True,True,True,True,True,True,True,True,ec39157683751ab5eeb05362e3007e626c1b396e53e5a40a41d9e26b9fa29a62,UNVERIFIED,True
+sub-125,ses-01,run-37,gyr,ECGEMG SD GYR B,True,True,True,True,True,True,True,True,True,True,ec39157683751ab5eeb05362e3007e626c1b396e53e5a40a41d9e26b9fa29a62,UNVERIFIED,True
+sub-125,ses-01,run-37,gyr,ECGEMG SD GYR C,True,True,True,True,True,True,True,True,True,True,ec39157683751ab5eeb05362e3007e626c1b396e53e5a40a41d9e26b9fa29a62,UNVERIFIED,True
+sub-125,ses-01,run-37,gyr,EEG SD GYR A,True,True,True,True,True,True,True,True,True,True,ec39157683751ab5eeb05362e3007e626c1b396e53e5a40a41d9e26b9fa29a62,UNVERIFIED,True
+sub-125,ses-01,run-37,gyr,EEG SD GYR B,True,True,True,True,True,True,True,True,True,True,ec39157683751ab5eeb05362e3007e626c1b396e53e5a40a41d9e26b9fa29a62,UNVERIFIED,True
+sub-125,ses-01,run-37,gyr,EEG SD GYR C,True,True,True,True,True,True,True,True,True,True,ec39157683751ab5eeb05362e3007e626c1b396e53e5a40a41d9e26b9fa29a62,UNVERIFIED,True
+sub-124,ses-01,run-47,eeg,BTEleft SD,True,True,True,True,True,True,True,True,True,True,db4c4f939da8d8b081d0d562bf573180a221e96ba42b5fd977f84e30024aab1f,UNVERIFIED,True
+sub-124,ses-01,run-47,eeg,BTEright SD,True,True,True,True,True,True,True,True,True,True,db4c4f939da8d8b081d0d562bf573180a221e96ba42b5fd977f84e30024aab1f,UNVERIFIED,True
+sub-124,ses-01,run-47,ecg,ECG SD,True,True,True,True,True,True,True,True,True,True,f9dd803af8121ecd2a0eff694c6ebc1d6c3459f6384cdf9e66fcd2ec6906ecfb,UNVERIFIED,True
+sub-124,ses-01,run-47,emg,EMG SD,True,True,True,True,True,True,True,True,True,True,09488ef472ea90fb22082e816d01ffd3512ebfd48b30d8ae16038a7cdeb0d87b,UNVERIFIED,True
+sub-124,ses-01,run-47,acc,"EEG SD ACC [X,Y,Z]",True,True,True,True,True,True,True,True,True,True,7d3ab00399127f08a86d10caf4852e3aa69834e7cb82a6a49f98d4a1a7dd91bc,UNVERIFIED,True
+sub-124,ses-01,run-47,acc,"ECGEMG SD ACC [X,Y,Z]",True,True,True,True,True,True,True,True,True,True,7d3ab00399127f08a86d10caf4852e3aa69834e7cb82a6a49f98d4a1a7dd91bc,UNVERIFIED,True
+sub-124,ses-01,run-47,gyr,ECGEMG SD GYR A,True,True,True,True,True,True,True,True,True,True,7d3ab00399127f08a86d10caf4852e3aa69834e7cb82a6a49f98d4a1a7dd91bc,UNVERIFIED,True
+sub-124,ses-01,run-47,gyr,ECGEMG SD GYR B,True,True,True,True,True,True,True,True,True,True,7d3ab00399127f08a86d10caf4852e3aa69834e7cb82a6a49f98d4a1a7dd91bc,UNVERIFIED,True
+sub-124,ses-01,run-47,gyr,ECGEMG SD GYR C,True,True,True,True,True,True,True,True,True,True,7d3ab00399127f08a86d10caf4852e3aa69834e7cb82a6a49f98d4a1a7dd91bc,UNVERIFIED,True
+sub-124,ses-01,run-47,gyr,EEG SD GYR A,True,True,True,True,True,True,True,True,True,True,7d3ab00399127f08a86d10caf4852e3aa69834e7cb82a6a49f98d4a1a7dd91bc,UNVERIFIED,True
+sub-124,ses-01,run-47,gyr,EEG SD GYR B,True,True,True,True,True,True,True,True,True,True,7d3ab00399127f08a86d10caf4852e3aa69834e7cb82a6a49f98d4a1a7dd91bc,UNVERIFIED,True
+sub-124,ses-01,run-47,gyr,EEG SD GYR C,True,True,True,True,True,True,True,True,True,True,7d3ab00399127f08a86d10caf4852e3aa69834e7cb82a6a49f98d4a1a7dd91bc,UNVERIFIED,True
+sub-070,ses-01,run-12,eeg,BTEright SD,True,True,True,True,True,True,True,True,True,True,06ac940a27173af31ca03b61edc40011d60c6b0125b9b350b6cb03d23a83da88,UNVERIFIED,True
+sub-070,ses-01,run-12,eeg,CROSStop SD,True,True,True,True,True,True,True,True,True,True,06ac940a27173af31ca03b61edc40011d60c6b0125b9b350b6cb03d23a83da88,UNVERIFIED,True
+sub-070,ses-01,run-12,ecg,ECG SD,True,True,True,True,True,True,True,True,True,True,2e5cd9fb4e6ad6dd2edd1bf9389f2b9213033743b88ca7b62e9d784a055142a6,UNVERIFIED,True
+sub-070,ses-01,run-12,emg,EMG SD,True,True,True,True,True,True,True,True,True,True,36877220f8ea161865e29248b56b65f3ef23a15007375248211f27bdd1258409,UNVERIFIED,True
+sub-070,ses-01,run-12,acc,"EEG SD ACC [X,Y,Z]",True,True,True,True,True,True,True,True,True,True,8afefd2a0b8d9de94c847d57898468bc993ff1b9ad36455bf12dd0177e68ea97,UNVERIFIED,True
+sub-070,ses-01,run-12,acc,"ECGEMG SD ACC [X,Y,Z]",True,True,True,True,True,True,True,True,True,True,8afefd2a0b8d9de94c847d57898468bc993ff1b9ad36455bf12dd0177e68ea97,UNVERIFIED,True
+sub-070,ses-01,run-12,gyr,ECGEMG SD GYR A,True,True,True,True,True,True,True,True,True,True,8afefd2a0b8d9de94c847d57898468bc993ff1b9ad36455bf12dd0177e68ea97,UNVERIFIED,True
+sub-070,ses-01,run-12,gyr,ECGEMG SD GYR B,True,True,True,True,True,True,True,True,True,True,8afefd2a0b8d9de94c847d57898468bc993ff1b9ad36455bf12dd0177e68ea97,UNVERIFIED,True
+sub-070,ses-01,run-12,gyr,ECGEMG SD GYR C,True,True,True,True,True,True,True,True,True,True,8afefd2a0b8d9de94c847d57898468bc993ff1b9ad36455bf12dd0177e68ea97,UNVERIFIED,True
+sub-070,ses-01,run-12,gyr,EEG SD GYR A,True,True,True,True,True,True,True,True,True,True,8afefd2a0b8d9de94c847d57898468bc993ff1b9ad36455bf12dd0177e68ea97,UNVERIFIED,True
+sub-070,ses-01,run-12,gyr,EEG SD GYR B,True,True,True,True,True,True,True,True,True,True,8afefd2a0b8d9de94c847d57898468bc993ff1b9ad36455bf12dd0177e68ea97,UNVERIFIED,True
+sub-070,ses-01,run-12,gyr,EEG SD GYR C,True,True,True,True,True,True,True,True,True,True,8afefd2a0b8d9de94c847d57898468bc993ff1b9ad36455bf12dd0177e68ea97,UNVERIFIED,True
+sub-116,ses-01,run-27,eeg,BTEleft SD,True,True,True,True,True,True,True,True,True,True,db030c1aeb129ca40630f7c122d81b1d0dd0c4ed1f65a54dd9b94339ccc6210d,UNVERIFIED,True
+sub-116,ses-01,run-27,eeg,CROSStop SD,True,True,True,True,True,True,True,True,True,True,db030c1aeb129ca40630f7c122d81b1d0dd0c4ed1f65a54dd9b94339ccc6210d,UNVERIFIED,True
+sub-116,ses-01,run-27,ecg,ECG SD,True,True,True,True,True,True,True,True,True,True,78c0b92d5e13a623e8dd110d5376d4d6e4e8b954a76c77ce1845b86fc236fe87,UNVERIFIED,True
+sub-116,ses-01,run-27,emg,EMG SD,True,True,True,True,True,True,True,True,True,True,e07f01b628a4360006e291c9ce06facfc5dd63390bb4e3025b5eb0ce85e73d53,UNVERIFIED,True
+sub-116,ses-01,run-27,acc,"EEG SD ACC [X,Y,Z]",True,True,True,True,True,True,True,True,True,True,8ae77a5f5a28131e9616d87e8b5f3844ca645774a78b36066462b6e21c5a59d3,UNVERIFIED,True
+sub-116,ses-01,run-27,acc,"ECGEMG SD ACC [X,Y,Z]",True,True,True,True,True,True,True,True,True,True,8ae77a5f5a28131e9616d87e8b5f3844ca645774a78b36066462b6e21c5a59d3,UNVERIFIED,True
+sub-116,ses-01,run-27,gyr,ECGEMG SD GYR A,True,True,True,True,True,True,True,True,True,True,8ae77a5f5a28131e9616d87e8b5f3844ca645774a78b36066462b6e21c5a59d3,UNVERIFIED,True
+sub-116,ses-01,run-27,gyr,ECGEMG SD GYR B,True,True,True,True,True,True,True,True,True,True,8ae77a5f5a28131e9616d87e8b5f3844ca645774a78b36066462b6e21c5a59d3,UNVERIFIED,True
+sub-116,ses-01,run-27,gyr,ECGEMG SD GYR C,True,True,True,True,True,True,True,True,True,True,8ae77a5f5a28131e9616d87e8b5f3844ca645774a78b36066462b6e21c5a59d3,UNVERIFIED,True
+sub-116,ses-01,run-27,gyr,EEG SD GYR A,True,True,True,True,True,True,True,True,True,True,8ae77a5f5a28131e9616d87e8b5f3844ca645774a78b36066462b6e21c5a59d3,UNVERIFIED,True
+sub-116,ses-01,run-27,gyr,EEG SD GYR B,True,True,True,True,True,True,True,True,True,True,8ae77a5f5a28131e9616d87e8b5f3844ca645774a78b36066462b6e21c5a59d3,UNVERIFIED,True
+sub-116,ses-01,run-27,gyr,EEG SD GYR C,True,True,True,True,True,True,True,True,True,True,8ae77a5f5a28131e9616d87e8b5f3844ca645774a78b36066462b6e21c5a59d3,UNVERIFIED,True
+sub-121,ses-01,run-64,eeg,BTEleft SD,True,True,True,True,True,True,True,True,True,True,3802867644e7bb73cf4a0a035c8a4b3a29f5fcd40d12bafdb369cd53c5555ccd,UNVERIFIED,True
+sub-121,ses-01,run-64,eeg,CROSStop SD,True,True,True,True,True,True,True,True,True,True,3802867644e7bb73cf4a0a035c8a4b3a29f5fcd40d12bafdb369cd53c5555ccd,UNVERIFIED,True
+sub-121,ses-01,run-64,ecg,ECG SD,True,True,True,True,True,True,True,True,True,True,81559149e9d493165c56db2c4cab7205077981cd14a7962a720bed11342eae2d,UNVERIFIED,True
+sub-121,ses-01,run-64,emg,EMG SD,True,True,True,True,True,True,True,True,True,True,b1941de41134d13359ca0c0c338df160dd9d28c4e344a085e04ad959e4bc4bac,UNVERIFIED,True

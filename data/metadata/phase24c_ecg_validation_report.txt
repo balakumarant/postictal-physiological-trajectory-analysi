@@ -1,0 +1,7 @@
+NeuroPulse-AI Phase 24C — ECG Feature Implementation & Validation Report (6 Features)
+====================================================================================
+- Module: src/features/ecg_features.py
+- Deterministic PT QRS (5-15Hz, 150ms MWI, 200ms refrac, +/-75ms R refinement, 0.25s mask guard, 5-beat 20% NN):
+  * 300s Stationary RSA (~75 bpm): HR=75.29 bpm, RR=798.58 ms, RMSSD=26.20 ms, SDNN=36.54 ms, SQI=0.9981 (clinical_conf=False)
+  * Exploratory LF/HF: ratio=3.2546, tier=EXPLORATORY_300S_CONVENTIONAL, sympathovagal_prohibited=True
+  * Pre-60s SDNN gate: status=INSUFFICIENT_DURATION, reason=DISALLOWED_WINDOW_LT_120S

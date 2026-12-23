@@ -1,0 +1,36 @@
+NeuroPulse-AI — Phase 19 Batch 4 Controlled Download Report
+=============================================================
+Source Dataset : SeizeIT2 (NEMAR on005873 v1.0.0)
+Target Runs    : 5 runs (20 EDF files expected)
+Downloaded OK  : 20/20 files
+Expected Bytes : 647,349,236 bytes (617.3603 MiB)
+Actual Bytes   : 647,349,236 bytes (617.3603 MiB)
+
+Per-Run Summary:
+- sub-017/ses-01/run-01 (Batch04_4Mod_12Mov_Awake_LeftPar_Post625s): 4/4 files | 68,377,952/68,377,952 bytes (65.21 MiB) | Unrepresented participant with awake left-parietal FBTCS (only parietal localization in remaining pool), 4 modalities (12 MOV ch), 22,027 s (6.12 h) recording, 134.00 s seizure, and 625.00 s (10.42 min) postictal span.
+- sub-019/ses-01/run-07 (Batch04_4Mod_9Mov_Awake_BiCenPar_LongPost): 4/4 files | 233,968,084/233,968,084 bytes (223.13 MiB) | Unrepresented participant with awake bilateral central-parietal FBTCS, 9-channel MOV layout contrast, 79,202 s (22.00 h) overnight recording, 154.00 s seizure, and longest 45,283.00 s (12.58 h) postictal observation.
+- sub-027/ses-01/run-07 (Batch04_4Mod_12Mov_Asleep_LeftTemp_Short55s): 4/4 files | 218,968,512/218,968,512 bytes (208.82 MiB) | Unrepresented participant with asleep left-temporal FBTCS, shortest 55.00 s seizure among unrepresented runs, 4 modalities (12 MOV ch), 70,542 s (19.59 h) overnight recording, and 11,081.00 s postictal window.
+- sub-069/ses-01/run-33 (Batch04_4Mod_12Mov_Asleep_RightFront): 4/4 files | 60,968,704/60,968,704 bytes (58.14 MiB) | Unrepresented participant with asleep right-frontal FBTCS, compact 19,640 s (5.46 h) recording duration, 113.00 s seizure, 1,759.00 s (29.32 min) postictal window, and 4 modalities (12 MOV ch).
+- sub-080/ses-01/run-15 (Batch04_4Mod_12Mov_Awake_RightTemp_Long199s): 4/4 files | 65,065,984/65,065,984 bytes (62.05 MiB) | Unrepresented participant with awake right-temporal FBTCS, longest 199.00 s seizure among unrepresented runs, 4 modalities (12 MOV ch), 20,960 s (5.82 h) recording, and 7,517.00 s (2.09 h) postictal observation.
+
+File Verification Details:
+  * data/raw/sub-017/ses-01/run-01/sub-017_ses-01_task-szMonitoring_run-01_eeg.edf | HTTP=200 | 25067750/25067750 B | size_match=True | sha256=2774272bed359d40fe8573bec9db987f649015c6710913d48b19f8cfab68021a
+  * data/raw/sub-017/ses-01/run-01/sub-017_ses-01_task-szMonitoring_run-01_ecg.edf | HTTP=200 | 13789670/13789670 B | size_match=True | sha256=ebf13eed5bfb52a3125db844f5d7a62fe8f4b1a1aeb0e277689361d6862b44e7
+  * data/raw/sub-017/ses-01/run-01/sub-017_ses-01_task-szMonitoring_run-01_emg.edf | HTTP=200 | 13789670/13789670 B | size_match=True | sha256=502ef9449b89fb438ac53e39a8ae2ad62c4f853e7b21c2d4dc7c028c7195fa97
+  * data/raw/sub-017/ses-01/run-01/sub-017_ses-01_task-szMonitoring_run-01_mov.edf | HTTP=200 | 15730862/15730862 B | size_match=True | sha256=35d230f0628357df6314c9113888e92b82ce3512ddc307eb732615e716e62a74
+  * data/raw/sub-019/ses-01/run-07/sub-019_ses-01_task-szMonitoring_run-07_eeg.edf | HTTP=200 | 90132900/90132900 B | size_match=True | sha256=2425d4019b717bae0c6a50131d388eb97f63d7650b2211786aa4f409f7920a32
+  * data/raw/sub-019/ses-01/run-07/sub-019_ses-01_task-szMonitoring_run-07_ecg.edf | HTTP=200 | 49581220/49581220 B | size_match=True | sha256=159c8f24b003fd5a34454d471affbebdd550083878a1f2cf4967d8df0a8f07b9
+  * data/raw/sub-019/ses-01/run-07/sub-019_ses-01_task-szMonitoring_run-07_emg.edf | HTTP=200 | 49581220/49581220 B | size_match=True | sha256=17bd30a3bba01c6200752042fc250f5b3501b98ecadacedf8e3c0421686ce807
+  * data/raw/sub-019/ses-01/run-07/sub-019_ses-01_task-szMonitoring_run-07_mov.edf | HTTP=200 | 44672744/44672744 B | size_match=True | sha256=7a64d6bd9c6b21ada80e971120bc25d2b860e0d4a6e207818144a6a17fe537fe
+  * data/raw/sub-027/ses-01/run-07/sub-027_ses-01_task-szMonitoring_run-07_eeg.edf | HTTP=200 | 80277820/80277820 B | size_match=True | sha256=7974350113d7fb7dc4ca05b061d269b23fdcce09e7fe369995b54f55cb45fc32
+  * data/raw/sub-027/ses-01/run-07/sub-027_ses-01_task-szMonitoring_run-07_ecg.edf | HTTP=200 | 44160060/44160060 B | size_match=True | sha256=34e2e433340315b09ca19532b66bcbcfbc2938173e998bcee6686a5dac3df57e
+  * data/raw/sub-027/ses-01/run-07/sub-027_ses-01_task-szMonitoring_run-07_emg.edf | HTTP=200 | 44160060/44160060 B | size_match=True | sha256=0a48d89e584b1522f8738ee902b5250dc1aad4f5a0535343e75502771e54fe20
+  * data/raw/sub-027/ses-01/run-07/sub-027_ses-01_task-szMonitoring_run-07_mov.edf | HTTP=200 | 50370572/50370572 B | size_match=True | sha256=f4786d769520568129d6e1705cc176c88b096a5f84cd536d59bc41a8fbf39442
+  * data/raw/sub-069/ses-01/run-33/sub-069_ses-01_task-szMonitoring_run-33_eeg.edf | HTTP=200 | 22351344/22351344 B | size_match=True | sha256=aec14926e7fe743e44c0bd30276aa41a3fd2fb92ee60765f485fea03aba8a8a8
+  * data/raw/sub-069/ses-01/run-33/sub-069_ses-01_task-szMonitoring_run-33_ecg.edf | HTTP=200 | 12295408/12295408 B | size_match=True | sha256=186677d5de7aeee18aa6535f70eeed01b6e8a489137e7d306f0f2fc43c2e5ee6
+  * data/raw/sub-069/ses-01/run-33/sub-069_ses-01_task-szMonitoring_run-33_emg.edf | HTTP=200 | 12295408/12295408 B | size_match=True | sha256=5e74f13d6ecd4b4cf1f63b765cef40ccd6a512758819f337a26b83919e4d6409
+  * data/raw/sub-069/ses-01/run-33/sub-069_ses-01_task-szMonitoring_run-33_mov.edf | HTTP=200 | 14026544/14026544 B | size_match=True | sha256=371a81cc9b3ab65fba510327845e17ffb59915a2ab2e6442e9a0b6716a7f0c9d
+  * data/raw/sub-080/ses-01/run-15/sub-080_ses-01_task-szMonitoring_run-15_eeg.edf | HTTP=200 | 23853504/23853504 B | size_match=True | sha256=9c5ece2d082d9800e6dc2f44d64237386f1b6a48c691f1775e9730f4ade2a66d
+  * data/raw/sub-080/ses-01/run-15/sub-080_ses-01_task-szMonitoring_run-15_ecg.edf | HTTP=200 | 13121728/13121728 B | size_match=True | sha256=d19f000d758fb6be0a14e665854a21dedcf198160a24923b5e7c1e5c26f37bf4
+  * data/raw/sub-080/ses-01/run-15/sub-080_ses-01_task-szMonitoring_run-15_emg.edf | HTTP=200 | 13121728/13121728 B | size_match=True | sha256=6c6d630fa96de258a1c4689348e61f868ea2a1a85f9e7ad688105e6daf5c7530
+  * data/raw/sub-080/ses-01/run-15/sub-080_ses-01_task-szMonitoring_run-15_mov.edf | HTTP=200 | 14969024/14969024 B | size_match=True | sha256=ade0066a2996c5ccdf5c38a127b6ea0c31ce74577a2707fdbd4356d928057024

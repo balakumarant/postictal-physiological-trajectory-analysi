@@ -1,0 +1,49 @@
+NeuroPulse-AI Phase 25A — Preictal Statistical Baseline Methodology
+=====================================================================
+
+1. Conceptual Definition (Strict Non-Clinical Reference)
+--------------------------------------------------------
+- The baseline represents an EVENT-SPECIFIC STATISTICAL REFERENCE computed strictly within
+  the 60-second preictal window [t_onset - 60.0 s, t_onset) of the same channel/device.
+- It MUST NEVER be termed or interpreted as a clinical normal range, resting wakefulness,
+  or interictal seizure-free normative baseline (preictal agitation or sleep posture applies).
+
+2. Four 15-Second Preictal Sub-Epochs
+-------------------------------------
+- Partition pre_60s into 4 non-overlapping 15.0 s blocks: [0-15s, 15-30s, 30-45s, 45-60s].
+- Each sub-epoch reuses the exact Phase 24C mask-first extractor and trim rules cleanly.
+- Minimum coverage per 15 s sub-epoch inherits the modality's bin threshold (>=70% EEG/ECG,
+  >=60% EMG amplitude/ZCR, >=80% calibrated ACC; complete Welch/1s epochs without padding).
+- Sub-epoch feasibility restrictions (strict Phase 24B duration & edge-trim audit):
+  1) ECG_HRV_RMSSD: REQUIRES >=30.0 s minimum window (>=15 consecutive NN pairs secondary,
+     >=20 pairs primary). A 15.0 s sub-epoch CANNOT satisfy >=30.0 s and is STRUCTURALLY INELIGIBLE
+     (baseline_status=INELIGIBLE, NaN; aggregate pre_60s=46/55 MUST NEVER substitute).
+  2) ECG_HRV_SDNN (>=120 s) & ECG_HRV_FREQ_HF_LF (>=180 s): STRUCTURALLY INELIGIBLE in 15 s / 60 s.
+  3) EEG_HJORTH_ACTIVITY, EEG_HJORTH_MOBILITY, EEG_AMP_IQR_UV: Phase 24B/24C requires >=15.0 s
+     clean post-trim duration (40 Hz LPF + 0.25 s/end trim leaves <=14.5 s per standalone 15 s
+     sub-epoch, or at most 2/4 pre-filtered inner sub-epochs >=15.0 s -> <3/4 required). Strictly
+     INELIGIBLE (0/55) under frozen Phase 24B >=15.0 s clean floor.
+  4) EEG_LOW_VOLT_PGES_PROXY (postictal sub-bins only) & GYR_RELATIVE_VARIANCE_EXCLUDED_PHYS: 0/55.
+  5) Supported at 15.0 s (>=3/4 required, checked per individual sub-epoch at extraction): EEG Welch
+     spectral (4 s Hann, 50% overlap -> 6 >= 5 segs), ECG_MEAN_MEDIAN_HR / ECG_RR_MEAN_STD
+     (>=15 s allowed when >=10 valid NN & SQI pass; drops if bradycardic <44 bpm), EMG
+     RMS/MAV/IEMG/WL/ZCR/MF (>=10 s clean <= 15 s), and Neck/Chest ACC (via Phase 23 HPF/raw).
+
+3. Estimators & Baseline Stability Gate
+---------------------------------------
+- Minimum valid baseline requirement: full pre_60s ELIGIBLE AND feature supported at 15.0 s
+  AND n_valid_subepochs >= 3 of 4.
+- Baseline location F_pre_loc = median({F_sub_1, ..., F_sub_m}) (robust to single-subepoch spike).
+- Baseline spread SD_pre_sub = sample std(F_sub, ddof=1) across valid sub-epochs (n>=3).
+- Baseline IQR IQR_pre_sub = Q75(F_sub) - Q25(F_sub) across valid sub-epochs.
+- Stability gate: mark trajectory INELIGIBLE (BASELINE_UNSTABLE, NaN) if IQR_pre_sub exceeds
+  modality instability cap (e.g., >0.25 relative power/entropy, >20 bpm HR range, >8x EMG jump)
+  rather than substituting an arbitrary cohort or normative reference.
+
+[PROPOSED ALTERNATIVE METHODOLOGICAL CHANGE — NOT IMPLEMENTED / NOT FROZEN]
+---------------------------------------------------------------------------
+- For ECG_HRV_RMSSD (30 s min) and EEG_HJORTH_*/AMP_IQR (15 s min post-trim), future review
+  could evaluate either: (a) 3 overlapping 30.0 s pre_60s windows ([0-30], [15-45], [30-60] s;
+  satisfying RMSSD 30 s & >=21 s Hjorth floor, at the cost of overlapping sample correlation),
+  OR (b) non-overlapping 4x30 s over pre_120s where available (risking EDF-start truncation).
+- This alternative is DOCUMENTED ONLY and STRICTLY NOT IMPLEMENTED in frozen Phase 25A.

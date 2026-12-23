@@ -1,0 +1,8 @@
+NeuroPulse-AI Phase 24C — EEG Feature Implementation & Validation Report (12 Features)
+=====================================================================================
+- Module: src/features/eeg_features.py
+- 60s Multi-Tone Spectral (4s Hann periodic=True, 50% overlap): Delta=0.9239, SubDelta=0.0000, Theta=0.0093, Alpha=0.0580, Beta=0.0088, Entropy=0.2492
+- Sub-Delta flags enforced: ('EEG_0.5HZ_HPF_ATTENUATION_CAVEAT_EXPLORATORY',)
+- 40Hz Secondary LPF + 0.25s Trim Hjorth/IQR (10Hz): Activity=309.89 uV^2, Mobility=62.659 s^-1 (22Hz=136.487 s^-1), Complexity=1.0004, IQR=35.20 uV
+- 30Hz Secondary LPF + 0.25s Trim Non-PGES Low-Voltage: val=1.0000, confirmed_pges=False, flags=('NON_PGES_WEARABLE_BTE_INDICATOR_ONLY', 'MONTAGE_BTEleft SD + CROSStop SD')
+- Montage Asymmetry Ratio (20uV vs 10uV): log_var_ratio=1.3863 (log(4)=1.3863), pearson_r=1.000

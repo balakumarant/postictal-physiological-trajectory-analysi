@@ -1,0 +1,100 @@
+NeuroPulse-AI — Phase 13 Targeted Signal Anomaly Investigation Report
+======================================================================
+
+1. Existing Evidence & Methodology Audit
+----------------------------------------
+- Flatline detection in inspect_sub085_run42_signals.py / validate_phase12_cohort.py:
+  Contiguous runs of identical int16 digital values with length >= samples_per_record (256 samples = 1.0 s at 256 Hz).
+- Clipping run detection:
+  Contiguous runs of digital values <= dig_min or >= dig_max with length >= max(2, round(0.1 * fs)) (26 samples at 256 Hz; 2 samples at 25 Hz).
+- Physical scaling formula:
+  gain = (phys_max - phys_min) / (dig_max - dig_min); phys = phys_min + (dig - dig_min) * gain.
+
+2. Task 2 — Forensic Investigation: sub-121 / ses-01 / run-64 Simultaneous Flatline
+-----------------------------------------------------------------------------------
+- Recording total length: 1,843 1.0-second EDF+C data records = 471,808 samples/channel (1,843.0000 s @ 256 Hz).
+- EDF+ TAL timeline: {'eeg': {'present': True, 'records_parsed': 1843, 'first_record_onset_s': 0.0, 'last_record_onset_s': 1842.0, 'discontinuity_count': 0, 'discontinuities': [], 'annotation_entries_count': 0, 'annotation_entries_sample': []}, 'ecg': {'present': True, 'records_parsed': 1843, 'first_record_onset_s': 0.0, 'last_record_onset_s': 1842.0, 'discontinuity_count': 0, 'discontinuities': [], 'annotation_entries_count': 0, 'annotation_entries_sample': []}, 'emg': {'present': True, 'records_parsed': 1843, 'first_record_onset_s': 0.0, 'last_record_onset_s': 1842.0, 'discontinuity_count': 0, 'discontinuities': [], 'annotation_entries_count': 0, 'annotation_entries_sample': []}}
+- [EEG] BTEleft SD:
+    * Exact flatline indices: [471473, 471808) (335 samples = 1.308594 s)
+    * Exact flatline time: 1841.691406 s to 1843.000000 s (recording ends at 1843.000000 s)
+    * EDF record span: record 1841 through final record 1842 (crosses boundary at record 1842 = 1842.0 s)
+    * Held constant value: digital=-11651 (identical throughout), physical=0.003204 uV (identical throughout)
+    * Surrounding 5s pre-flatline variation: std=12.5664 uV, dig range=[-11599, -5981]
+    * Other constant runs >= 10 samples (39-66 ms): 0 runs []
+- [EEG] CROSStop SD:
+    * Exact flatline indices: [471472, 471808) (336 samples = 1.312500 s)
+    * Exact flatline time: 1841.687500 s to 1843.000000 s (recording ends at 1843.000000 s)
+    * EDF record span: record 1841 through final record 1842 (crosses boundary at record 1842 = 1842.0 s)
+    * Held constant value: digital=412 (identical throughout), physical=-0.011673 uV (identical throughout)
+    * Surrounding 5s pre-flatline variation: std=13.4898 uV, dig range=[3166, 6745]
+    * Other constant runs >= 10 samples (39-66 ms): 0 runs []
+- [ECG] ECG SD:
+    * Exact flatline indices: [471472, 471808) (336 samples = 1.312500 s)
+    * Exact flatline time: 1841.687500 s to 1843.000000 s (recording ends at 1843.000000 s)
+    * EDF record span: record 1841 through final record 1842 (crosses boundary at record 1842 = 1842.0 s)
+    * Held constant value: digital=792 (identical throughout), physical=-0.064317 uV (identical throughout)
+    * Surrounding 5s pre-flatline variation: std=96.8521 uV, dig range=[-1570, 4708]
+    * Other constant runs >= 10 samples (39-66 ms): 632 runs [{'start_sample': 307483, 'end_sample': 307495, 'length_samples': 12, 'digital_value': 21942}, {'start_sample': 307521, 'end_sample': 307537, 'length_samples': 16, 'digital_value': 21942}, {'start_sample': 307564, 'end_sample': 307580, 'length_samples': 16, 'digital_value': 21942}, {'start_sample': 307606, 'end_sample': 307623, 'length_samples': 17, 'digital_value': 21942}, {'start_sample': 307649, 'end_sample': 307665, 'length_samples': 16, 'digital_value': 21942}]
+- [EMG] EMG SD:
+    * Exact flatline indices: [471472, 471808) (336 samples = 1.312500 s)
+    * Exact flatline time: 1841.687500 s to 1843.000000 s (recording ends at 1843.000000 s)
+    * EDF record span: record 1841 through final record 1842 (crosses boundary at record 1842 = 1842.0 s)
+    * Held constant value: digital=1837 (identical throughout), physical=-0.027466 uV (identical throughout)
+    * Surrounding 5s pre-flatline variation: std=41.8736 uV, dig range=[-346, 4487]
+    * Other constant runs >= 10 samples (39-66 ms): 521 runs [{'start_sample': 293446, 'end_sample': 293458, 'length_samples': 12, 'digital_value': -16447}, {'start_sample': 293484, 'end_sample': 293500, 'length_samples': 16, 'digital_value': -16447}, {'start_sample': 293527, 'end_sample': 293543, 'length_samples': 16, 'digital_value': -16447}, {'start_sample': 293569, 'end_sample': 293586, 'length_samples': 17, 'digital_value': -16447}, {'start_sample': 293868, 'end_sample': 293884, 'length_samples': 16, 'digital_value': 20122}]
+- Interpretation of sub-121 flatline:
+  * All 4 channels transition abruptly at sample 471,472 (1,841.6875 s; BTEleft SD passes through 1.003 uV at 471,472 to 0.0032 uV at 471,473) from normal physiological voltages (+82 to +106 uV EEG, -55 uV ECG/EMG) directly to physical ~0.0 uV (within half an LSB: +0.0032, -0.0117, -0.0643, -0.0275 uV) through the final sample 471,808 (1,843.0000 s).
+  * Those physical ~0.0 uV values encode to non-zero digital integers (-11651, 412, 792, 1837) solely because each channel's EDF physical bounds [phys_min, phys_max] are asymmetric.
+  * Therefore, the ~1.31 s tail flatline is physical zero-padding (acquisition ended at ~1,841.69 s and the EDF+C exporter padded physical zeros out to integer second 1,843.0 s), NOT a mid-recording interruption or parser bug.
+  * Separately, ECG SD and EMG SD contain hundreds of brief (12-17 sample = 47-66 ms) constant plateaus around samples 293,446-293,884 (~1,146 s) and 307,483-307,665 (~1,201 s) inside the ictal window (1,056-1,224 s), warranting future inspection.
+
+3. Task 3 — Forensic Investigation: sub-124 / ses-01 / run-47 EEG SD GYR B
+--------------------------------------------------------------------------
+- MOV sidecar JSON: SamplingFrequency=25, MOVChannelCount=12, MOVReference='n/a' (no unit or range documentation).
+- Comparison across all 6 GYR channels in sub-124 / run-47:
+  * EEG SD GYR A: hdr_phys=[-1.0, 1.0], hdr_dig=[-32768, 32767], gain=3.05180438e-05, dim='g', unique_dig=306, obs_dig=[-10486, 8093], obs_phys=[-0.319997, 0.246998], mean=0.013664, std=0.010255, at_dig_min=0, at_dig_max=0
+  * EEG SD GYR B: hdr_phys=[-1.0, 0.0], hdr_dig=[-32768, 32767], gain=1.52590219e-05, dim='g', unique_dig=9, obs_dig=[28441, 32767], obs_phys=[-0.066011, 0.000000], mean=-0.063140, std=0.000910, at_dig_min=0, at_dig_max=2
+  * EEG SD GYR C: hdr_phys=[-1.0, 1.0], hdr_dig=[-32768, 32767], gain=3.05180438e-05, dim='g', unique_dig=210, obs_dig=[-5439, 6225], obs_phys=[-0.165972, 0.189990], mean=0.020870, std=0.006682, at_dig_min=0, at_dig_max=0
+  * ECGEMG SD GYR A: hdr_phys=[-1.0, 1.0], hdr_dig=[-32768, 32767], gain=3.05180438e-05, dim='g', unique_dig=266, obs_dig=[-7471, 6651], obs_phys=[-0.227985, 0.202991], mean=0.000023, std=0.009062, at_dig_min=0, at_dig_max=0
+  * ECGEMG SD GYR B: hdr_phys=[-1.0, 1.0], hdr_dig=[-32768, 32767], gain=3.05180438e-05, dim='g', unique_dig=221, obs_dig=[-4424, 5832], obs_phys=[-0.134997, 0.177996], mean=-0.000158, std=0.006928, at_dig_min=0, at_dig_max=0
+  * ECGEMG SD GYR C: hdr_phys=[-1.0, 1.0], hdr_dig=[-32768, 32767], gain=3.05180438e-05, dim='g', unique_dig=180, obs_dig=[-4522, 3505], obs_phys=[-0.137987, 0.106981], mean=0.000079, std=0.004669, at_dig_min=0, at_dig_max=0
+- EEG SD GYR B exact unique digital/physical value distribution (74,975 samples total):
+  * dig= 28638 -> phys=-0.063005 (nominal 'g'): count=34403 (45.8860%)
+  * dig= 28572 -> phys=-0.064012 (nominal 'g'): count=21628 (28.8469%)
+  * dig= 28703 -> phys=-0.062013 (nominal 'g'): count=14243 (18.9970%)
+  * dig= 28507 -> phys=-0.065003 (nominal 'g'): count= 2897 (3.8640%)
+  * dig= 28769 -> phys=-0.061006 (nominal 'g'): count= 1646 (2.1954%)
+  * dig= 28441 -> phys=-0.066011 (nominal 'g'): count=   96 (0.1280%)
+  * dig= 28834 -> phys=-0.060014 (nominal 'g'): count=   59 (0.0787%)
+  * dig= 32767 -> phys=+0.000000 (nominal 'g'): count=    2 (0.0027%)
+  * dig= 28900 -> phys=-0.059007 (nominal 'g'): count=    1 (0.0013%)
+- Clipping run at dig_max=32767: indices=[74973, 74974], time=2998.92s to 2999.00s (final 2 samples of recording!).
+- Variation outside those final 2 samples: std=0.000850 across only 8 quantized digital levels (28441..28900, spaced by ~65-66 digital counts).
+- Interpretation of sub-124 EEG SD GYR B:
+  * Combines (a) an anomalous EDF physical range [-1.0, 0.0] (instead of [-1.0, 1.0] seen in all other GYR channels), (b) a severely quantized, stuck/offset signal (~ -0.063 nominal 'g', 8 levels across 2,999 s despite a 438 s FBTCS event), and (c) 2 end-of-file samples (indices 74973-74974) padded to physical 0.0, which maps to dig_max=32767 because phys_max=0.0.
+
+4. Task 4 — Independent Pure-Python struct.unpack EDF Validation
+----------------------------------------------------------------
+- sub-121_ses-01_task-szMonitoring_run-64_eeg.edf: records=1843, signals=3, size=2098358 B, max_dig_diff=0, max_phys_diff=0.0, exact_match=True
+- sub-121_ses-01_task-szMonitoring_run-64_ecg.edf: records=1843, signals=2, size=1154486 B, max_dig_diff=0, max_phys_diff=0.0, exact_match=True
+- sub-121_ses-01_task-szMonitoring_run-64_emg.edf: records=1843, signals=2, size=1154486 B, max_dig_diff=0, max_phys_diff=0.0, exact_match=True
+- sub-124_ses-01_task-szMonitoring_run-47_mov.edf: records=2999, signals=13, size=2144870 B, max_dig_diff=0, max_phys_diff=0.0, exact_match=True
+- sub-085_ses-01_task-szMonitoring_run-42_mov.edf: records=3529, signals=13, size=2523290 B, max_dig_diff=0, max_phys_diff=0.0, exact_match=True
+- sub-115_ses-01_task-szMonitoring_run-12_mov.edf: records=20986, signals=10, size=11838920 B, max_dig_diff=0, max_phys_diff=0.0, exact_match=True
+- Result: ZERO parser or physical-scaling discrepancies found; NumPy and independent struct.unpack decoders match bit-for-bit.
+
+5. Task 5 — Comparison Against Unaffected Recordings (sub-085 & sub-115)
+------------------------------------------------------------------------
+- sub-085 / run-42:
+    * Trailing constant lengths (samples, s): {'eeg:BTEright SD': (135, 0.52734375), 'eeg:CROSStop SD': (139, 0.54296875), 'ecg:ECG SD': (222, 0.8671875), 'emg:EMG SD': (210, 0.8203125), 'mov:EEG SD ACC X': (17, 0.68), 'mov:EEG SD ACC Y': (17, 0.68), 'mov:EEG SD ACC Z': (15, 0.6), 'mov:EEG SD GYR A': (32, 1.28), 'mov:EEG SD GYR B': (55, 2.2), 'mov:EEG SD GYR C': (841, 33.64), 'mov:ECGEMG SD ACC X': (23, 0.92), 'mov:ECGEMG SD ACC Y': (23, 0.92), 'mov:ECGEMG SD ACC Z': (20, 0.8), 'mov:ECGEMG SD GYR A': (169, 6.76), 'mov:ECGEMG SD GYR B': (399, 15.96), 'mov:ECGEMG SD GYR C': (4350, 174.0)}
+    * GYR B channels: [{'label': 'EEG SD GYR B', 'phys_min': -1.0, 'phys_max': 1.0, 'unique_dig_count': 178, 'obs_dig_min': -5276, 'obs_dig_max': 4947}, {'label': 'ECGEMG SD GYR B', 'phys_min': -1.0, 'phys_max': 1.0, 'unique_dig_count': 255, 'obs_dig_min': -12648, 'obs_dig_max': 6159}]
+- sub-115 / run-12:
+    * Trailing constant lengths (samples, s): {'eeg:BTEleft SD': (1, 0.00390625), 'eeg:BTEright SD': (1, 0.00390625), 'mov:EEG SD ACC X': (7, 0.28), 'mov:EEG SD ACC Y': (7, 0.28), 'mov:EEG SD ACC Z': (9, 0.36), 'mov:EEG SD GYR A': (8, 0.32), 'mov:EEG SD GYR B': (15, 0.6), 'mov:EEG SD GYR C': (5, 0.2), 'mov:ECGEMG SD GYR A': (2, 0.08), 'mov:ECGEMG SD GYR B': (22, 0.88), 'mov:ECGEMG SD GYR C': (22, 0.88)}
+    * GYR B channels: [{'label': 'EEG SD GYR B', 'phys_min': -1.0, 'phys_max': 1.0, 'unique_dig_count': 332, 'obs_dig_min': -7078, 'obs_dig_max': 7765}, {'label': 'ECGEMG SD GYR B', 'phys_min': -1.0, 'phys_max': 1.0, 'unique_dig_count': 387, 'obs_dig_min': -26083, 'obs_dig_max': 19692}]
+
+6. Generated Outputs
+--------------------
+- data/metadata/phase13_anomaly_sample_details.csv
+- data/metadata/phase13_anomaly_investigation_report.txt
+- results/phase13_anomalies/sub121_run64_tail_flatline_4ch.svg
+- results/phase13_anomalies/sub124_run47_gyr_comparison.svg

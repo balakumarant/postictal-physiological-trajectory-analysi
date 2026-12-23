@@ -1,0 +1,87 @@
+NeuroPulse-AI — Phase 19D Future Impulse Detector Assessment & Movement Context Comparison
+=========================================================================================
+IMPORTANT: Diagnostic evaluation only. No production detector or universal threshold implemented.
+
+1. Case 4 — Morphology Comparison Across Sleep, Ordinary Movement, Seizure, Postictal & Recovery
+-----------------------------------------------------------------------------------------------
+
+[sub-015/run-04] Channel=EEG SD ACC Z (movement activity proxy=EEG SD GYR A)
+  - Early_Baseline_300s     [    60.0-   360.0s] acc_std=0.0893g gyr_std=0.0456 | ev>=0.05g= 79 (1samp= 79, multi= 0, 1samp+ratio<0.45= 44, rate= 948.0/hr)
+  - Preictal_60s            [ 52413.0- 52473.0s] acc_std=0.0200g gyr_std=0.0028 | ev>=0.05g=  1 (1samp=  1, multi= 0, 1samp+ratio<0.45=  0, rate=  60.0/hr)
+  - Ictal_FBTCS             [ 52473.0- 52503.0s] acc_std=0.0733g gyr_std=0.0568 | ev>=0.05g=  6 (1samp=  6, multi= 0, 1samp+ratio<0.45=  0, rate= 720.0/hr)
+  - Early_Postictal_300s    [ 52503.0- 52803.0s] acc_std=0.0339g gyr_std=0.0110 | ev>=0.05g= 87 (1samp= 87, multi= 0, 1samp+ratio<0.45= 75, rate=1044.0/hr)
+  - Late_Recovery_300s      [ 72257.3- 72557.3s] acc_std=0.0555g gyr_std=0.0332 | ev>=0.05g= 90 (1samp= 90, multi= 0, 1samp+ratio<0.45= 57, rate=1080.0/hr)
+  - Peak_Active_Motion_300s [ 30750.0- 31050.0s] acc_std=0.1212g gyr_std=0.0651 | ev>=0.05g= 41 (1samp= 41, multi= 0, 1samp+ratio<0.45=  6, rate= 492.0/hr)
+
+[sub-017/run-01] Channel=EEG SD ACC X (movement activity proxy=EEG SD GYR A)
+  - Early_Baseline_300s     [    60.0-   360.0s] acc_std=0.1618g gyr_std=0.0707 | ev>=0.05g= 58 (1samp= 56, multi= 2, 1samp+ratio<0.45= 14, rate= 672.0/hr)
+  - Preictal_60s            [ 21208.0- 21268.0s] acc_std=0.0386g gyr_std=0.0041 | ev>=0.05g= 17 (1samp= 17, multi= 0, 1samp+ratio<0.45= 17, rate=1020.0/hr)
+  - Ictal_FBTCS             [ 21268.0- 21402.0s] acc_std=0.0984g gyr_std=0.1045 | ev>=0.05g=187 (1samp=154, multi=33, 1samp+ratio<0.45= 35, rate=4137.3/hr)
+  - Early_Postictal_300s    [ 21402.0- 21702.0s] acc_std=0.1443g gyr_std=0.1373 | ev>=0.05g=149 (1samp=137, multi=12, 1samp+ratio<0.45= 55, rate=1644.0/hr)
+  - Late_Recovery_300s      [ 21666.1- 21966.1s] acc_std=0.2108g gyr_std=0.3933 | ev>=0.05g=190 (1samp=170, multi=20, 1samp+ratio<0.45= 15, rate=2040.0/hr)
+  - Peak_Active_Motion_300s [ 21600.0- 21900.0s] acc_std=0.2532g gyr_std=0.3788 | ev>=0.05g=210 (1samp=188, multi=22, 1samp+ratio<0.45= 16, rate=2256.0/hr)
+
+[sub-027/run-07] Channel=ECGEMG SD ACC Z (movement activity proxy=EEG SD GYR A)
+  - Early_Baseline_300s     [    60.0-   360.0s] acc_std=0.0529g gyr_std=0.0191 | ev>=0.05g=  3 (1samp=  3, multi= 0, 1samp+ratio<0.45=  3, rate=  36.0/hr)
+  - Preictal_60s            [ 59346.0- 59406.0s] acc_std=0.0090g gyr_std=0.0024 | ev>=0.05g=  3 (1samp=  3, multi= 0, 1samp+ratio<0.45=  3, rate= 180.0/hr)
+  - Ictal_FBTCS             [ 59406.0- 59461.0s] acc_std=0.0145g gyr_std=0.0127 | ev>=0.05g=  3 (1samp=  3, multi= 0, 1samp+ratio<0.45=  2, rate= 196.4/hr)
+  - Early_Postictal_300s    [ 59461.0- 59761.0s] acc_std=0.0061g gyr_std=0.0026 | ev>=0.05g=  4 (1samp=  4, multi= 0, 1samp+ratio<0.45=  4, rate=  48.0/hr)
+  - Late_Recovery_300s      [ 70182.0- 70482.0s] acc_std=0.0486g gyr_std=0.0157 | ev>=0.05g=  2 (1samp=  2, multi= 0, 1samp+ratio<0.45=  2, rate=  24.0/hr)
+  - Peak_Active_Motion_300s [ 21300.0- 21600.0s] acc_std=0.0420g gyr_std=0.0212 | ev>=0.05g=  0 (1samp=  0, multi= 0, 1samp+ratio<0.45=  0, rate=   0.0/hr)
+
+[sub-019/run-07] Channel=ECGEMG SD ACC Z (movement activity proxy=ECGEMG SD GYR A)
+  - Early_Baseline_300s     [    60.0-   360.0s] acc_std=0.0056g gyr_std=0.0034 | ev>=0.05g=  1 (1samp=  1, multi= 0, 1samp+ratio<0.45=  1, rate=  12.0/hr)
+  - Preictal_60s            [ 33705.0- 33765.0s] acc_std=0.0039g gyr_std=0.0028 | ev>=0.05g=  1 (1samp=  1, multi= 0, 1samp+ratio<0.45=  1, rate=  60.0/hr)
+  - Ictal_FBTCS             [ 33765.0- 33919.0s] acc_std=0.0143g gyr_std=0.0256 | ev>=0.05g=  6 (1samp=  6, multi= 0, 1samp+ratio<0.45=  1, rate= 140.3/hr)
+  - Early_Postictal_300s    [ 33919.0- 34219.0s] acc_std=0.0155g gyr_std=0.0051 | ev>=0.05g=  1 (1samp=  1, multi= 0, 1samp+ratio<0.45=  1, rate=  12.0/hr)
+  - Late_Recovery_300s      [ 78840.9- 79140.9s] acc_std=0.0189g gyr_std=0.0125 | ev>=0.05g=  0 (1samp=  0, multi= 0, 1samp+ratio<0.45=  0, rate=   0.0/hr)
+  - Peak_Active_Motion_300s [ 26850.0- 27150.0s] acc_std=0.0609g gyr_std=0.0367 | ev>=0.05g=  0 (1samp=  0, multi= 0, 1samp+ratio<0.45=  0, rate=   0.0/hr)
+
+[sub-069/run-33] Channel=EEG SD ACC X (movement activity proxy=EEG SD GYR A)
+  - Early_Baseline_300s     [    60.0-   360.0s] acc_std=0.0284g gyr_std=0.0033 | ev>=0.05g=  5 (1samp=  5, multi= 0, 1samp+ratio<0.45=  5, rate=  60.0/hr)
+  - Preictal_60s            [ 17708.0- 17768.0s] acc_std=0.0003g gyr_std=0.0004 | ev>=0.05g=  0 (1samp=  0, multi= 0, 1samp+ratio<0.45=  0, rate=   0.0/hr)
+  - Ictal_FBTCS             [ 17768.0- 17881.0s] acc_std=0.0232g gyr_std=0.0158 | ev>=0.05g=  1 (1samp=  1, multi= 0, 1samp+ratio<0.45=  0, rate=  31.9/hr)
+  - Early_Postictal_300s    [ 17881.0- 18181.0s] acc_std=0.0165g gyr_std=0.0038 | ev>=0.05g=  0 (1samp=  0, multi= 0, 1samp+ratio<0.45=  0, rate=   0.0/hr)
+  - Late_Recovery_300s      [ 19280.0- 19580.0s] acc_std=0.0172g gyr_std=0.0052 | ev>=0.05g=  5 (1samp=  5, multi= 0, 1samp+ratio<0.45=  5, rate=  60.0/hr)
+  - Peak_Active_Motion_300s [ 13950.0- 14250.0s] acc_std=0.0579g gyr_std=0.0157 | ev>=0.05g=  0 (1samp=  0, multi= 0, 1samp+ratio<0.45=  0, rate=   0.0/hr)
+
+[sub-080/run-15] Channel=EEG SD ACC X (movement activity proxy=EEG SD GYR A)
+  - Early_Baseline_300s     [    60.0-   360.0s] acc_std=0.0440g gyr_std=0.0050 | ev>=0.05g=  4 (1samp=  4, multi= 0, 1samp+ratio<0.45=  4, rate=  48.0/hr)
+  - Preictal_60s            [ 13184.0- 13244.0s] acc_std=0.0060g gyr_std=0.0040 | ev>=0.05g=  0 (1samp=  0, multi= 0, 1samp+ratio<0.45=  0, rate=   0.0/hr)
+  - Ictal_FBTCS             [ 13244.0- 13443.0s] acc_std=0.0476g gyr_std=0.0199 | ev>=0.05g=  0 (1samp=  0, multi= 0, 1samp+ratio<0.45=  0, rate=   0.0/hr)
+  - Early_Postictal_300s    [ 13443.0- 13743.0s] acc_std=0.0246g gyr_std=0.0066 | ev>=0.05g=  3 (1samp=  3, multi= 0, 1samp+ratio<0.45=  3, rate=  36.0/hr)
+  - Late_Recovery_300s      [ 20600.0- 20900.0s] acc_std=0.0048g gyr_std=0.0054 | ev>=0.05g=  3 (1samp=  3, multi= 0, 1samp+ratio<0.45=  3, rate=  36.0/hr)
+  - Peak_Active_Motion_300s [ 12600.0- 12900.0s] acc_std=0.0568g gyr_std=0.0265 | ev>=0.05g=  0 (1samp=  0, multi= 0, 1samp+ratio<0.45=  0, rate=   0.0/hr)
+
+2. Case 7 — Evaluation of Prototype Detector Rules (No Thresholds Implemented)
+------------------------------------------------------------------------------
+Evaluated across all 6 target runs combining 36 ACC channels (~990 hours channel-time):
+  * Heavy_Periodic_Primary   (sub-015/run-04 EEG SD ACC Z   ): R1(|res3|>=0.05g)=17811 | R2(strict 1s)=17780 | R3(+ratio<=0.45)=13059 | R4(+quiescent context)= 6396 | R3_period_locked=13038/13059 (99.8%, top2=[82, 91])
+  * Heavy_Periodic_WideSpan  (sub-017/run-01 EEG SD ACC X   ): R1(|res3|>=0.05g)= 5932 | R2(strict 1s)= 5656 | R3(+ratio<=0.45)= 3764 | R4(+quiescent context)= 1622 | R3_period_locked=3704/3764 (98.4%, top2=[91, 73])
+  * IntegerSec_Periodic      (sub-027/run-07 ECGEMG SD ACC Z): R1(|res3|>=0.05g)=  491 | R2(strict 1s)=  491 | R3(+ratio<=0.45)=  473 | R4(+quiescent context)=  473 | R3_period_locked=470/473 (99.4%, top2=[475, 5425])
+  * Secondary_Sparse         (sub-019/run-07 ECGEMG SD ACC Z): R1(|res3|>=0.05g)=  184 | R2(strict 1s)=  184 | R3(+ratio<=0.45)=  166 | R4(+quiescent context)=  166 | R3_period_locked=97/166 (58.4%, top2=[1500, 3325])
+  * Secondary_MixedMotion    (sub-069/run-33 EEG SD ACC X   ): R1(|res3|>=0.05g)=  142 | R2(strict 1s)=  142 | R3(+ratio<=0.45)=  136 | R4(+quiescent context)=  136 | R3_period_locked=129/136 (94.9%, top2=[675, 2500])
+  * Unaffected_Ref_Sister    (sub-015/run-04 ECGEMG SD ACC X): R1(|res3|>=0.05g)=  221 | R2(strict 1s)=  191 | R3(+ratio<=0.45)=    7 | R4(+quiescent context)=    2 | R3_period_locked=3/7 (42.9%, top2=[144009, 232320])
+
+3. False-Positive & False-Negative Risk Summary Across Candidate Features
+-------------------------------------------------------------------------
+  - Raw |res3| >= 0.05 g (R1) alone: High FP rate during ictal tonic-clonic convulsion and energetic waking
+    movement (e.g., Unaffected Sister ECGEMG SD ACC X in sub-015 gets 221 hits vs 4 after ratio+isolation filter!).
+  - Header-normalized % of span steps (e.g., >25% span): Severe FN rate whenever EDF physical bounds span
+    3.66-4.00 g (e.g., sub-017/run-01 EEG SD ACC X has 3,161 real events >=3000 LSB vs 0 exceeding >25% span!).
+  - Strict 1-sample isolation + baseline attenuation ratio (|x| <= 0.45*|med3|, |med3|>=0.04g) [R3]:
+    Eliminates >98% of multi-sample waking/ictal sharp peaks where magnitude increases AWAY from zero or stays
+    multi-sample wide, while preserving 85-99% of true periodic attenuation ticks. Remaining FNs occur when posture
+    places an axis near 0.0 g (|med3| < 0.04 g -> contrast shrinks) or during a 2-sample split excursion.
+  - Local quiescent return context (R4: |post - pre| < 0.05 g): Too restrictive in moving/tremulous epochs;
+    sub-015/run-04 alone showed 80 ms background return median 0.071 g, dropping ~30-60% of genuine spikes.
+  - Inter-event periodicity gating: Powerful FP suppression (true periodic artifacts lock 84-97% onto 1-2 exact
+    integer periods or integer-second multiples on the same SensorDot unit), EXCEPT low-incidence secondary cases
+    (e.g., 50-100 hits over 22 h, or wide gaps when posture approaches 0 g) can miss intermediate ticks unless
+    integer-multiple harmonic matching is allowed.
+  - Cross-axis & cross-device consistency: Within a SensorDot unit, 19-97% of ticks repeat on sibling ACC axes with
+    0 to +-10 sample shifts, whereas the sibling SensorDot unit operates independently (e.g., 0% co-occurrence in
+    sub-015 and sub-027; distinct 91/73 vs 55/73 period pairs in sub-017). Requiring cross-device match would cause
+    100% FN on single-unit artifacts.
+  - Recommendation: Do NOT fix cohort-wide thresholds yet; validate candidate periodicity + baseline-attenuation
+    ratio detectors only after remaining 18 cohort runs are screened.

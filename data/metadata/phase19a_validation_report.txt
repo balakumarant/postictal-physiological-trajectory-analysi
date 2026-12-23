@@ -1,0 +1,26 @@
+NeuroPulse-AI — Phase 19A Targeted Investigation Summary & Validation Report
+===========================================================================
+
+1. Scope & Strict Constraint Compliance
+---------------------------------------
+- Targeted investigation completed on Phase 19 Batch 1 findings without downloading EDFs, altering EDFs, changing Phase 18 QC thresholds, or modifying Batch 1 QC classifications.
+- Independent EDF binary header/scaling parser matched `qc_edf_header.py` (max diff <= 1.110e-16 across all 12 MOV channels and exact gain/offset match on EMG SD).
+
+2. Conclusions by Case
+----------------------
+- **Case 1 (`sub-064/run-01`, `emg:EMG SD`):** Confirmed genuine symmetric SensorDot +/-2587.95 uV hardware-rail saturation across 2,085,446 samples (23.80% of recording; union of 150 >=1s blocks = 2,065,983 samples / 23.58%). Asymmetric digital clusters ([+14001..+14030] vs [-16384..-16357]) result from a -1177.58 LSB zero-uV offset (`offset = +200.585 uV`). Phase 18 threshold is appropriate; retain all 150 masks and keep `emg:EMG SD` = `REVIEW_REQUIRED`.
+- **Case 2 (`sub-093/run-63`, `mov:EEG SD ACC X`):** Confirmed defective EDF bounds `[-1.0, 0.0]` halve physical gain (1.5259e-5 vs 3.0518e-5 g/LSB) and pin `0.0000 g` at `dig = +32767` while shifting active samples (`[19856, 32701]`) to `[-0.197009, -0.001007] g`. Unlike broken `GYR B` channels (<30 unique values), raw digital `ACC X` retains 155 unique levels and rises 5.55x in std during seizure (std 209.31 -> 1162.69). Do NOT invent a calibration factor; physical units are non-defensible without vendor calibration, so retain `REVIEW_REQUIRED` and exclude from calibrated triaxial ACC features unless recalibrated upstream.
+- **Case 3 (`sub-093/run-63`, Postictal Truncation):** Verified seizure offset 3512.00 s followed by exactly 49.00 s before EDF end at 3561.00 s across all 4 modalities (structural coverage = 16.33% of nominal 300 s). Usable samples (`46.70-49.00 s` depending on channel) remain preserved with masks; unrecorded [3561, 3812) must remain explicitly censored.
+
+3. Automated Regression Validation
+----------------------------------
+- Executed `.venv\Scripts\python.exe -m pytest -v tests\test_qc_pipeline.py` (no thresholds or Batch 1 labels modified): 8/8 passed in 0.78 s (0 failures, 0 skipped).
+
+4. Deliverables Generated
+-------------------------
+- data/metadata/phase19a_sub064_emg_investigation.csv
+- data/metadata/phase19a_sub064_emg_report.txt
+- data/metadata/phase19a_sub093_accx_investigation.csv
+- data/metadata/phase19a_sub093_accx_report.txt
+- data/metadata/phase19a_postictal_truncation_report.txt
+- data/metadata/phase19a_validation_report.txt

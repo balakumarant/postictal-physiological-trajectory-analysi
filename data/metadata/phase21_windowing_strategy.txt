@@ -1,0 +1,55 @@
+NeuroPulse-AI — Phase 21 Temporal Windowing Strategy & Recovery Trajectory Protocol
+==================================================================================
+
+1. Scope & Timing Anchor Principles
+-----------------------------------
+All windows are anchored to the Phase 20 consolidated event-window inventory ([phase20_event_eligibility_matrix.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase20_event_eligibility_matrix.csv); `55` FBTCS `sz_foc_f2b` events across `53` runs / `37` participants).
+
+Crucial Timing Safeguards:
+1. **Within-Device Clock Isolation:** Window start/end times (`t_rel = t - fbtcs_end_s`) are evaluated independently within each modality/device (`EEG` `256 Hz`; `ECG` `256 Hz`; `EMG` `256 Hz`; `EEG SD ACC` `25 Hz`; `ECGEMG SD ACC` `25 Hz`). Cross-device sample-level simultaneity remains **UNVERIFIED** across all `53/53` runs.
+2. **Zero Imputation:** Unavailable postictal intervals (`6` truncated runs) are marked `UNOBSERVED / RIGHT_CENSORED` and never zero-filled, forward-filled, or interpolated.
+3. **Mask Preservation:** Within any window, QC masks (`HW_RAIL_SATURATION_2588UV`, `MID_RUN_EXACT_FLATLINE`, `EOF_PHYSICAL_ZERO_PAD`, `EOF_SHORT_PAD_BENIGN`) are excluded strictly at sample/epoch level rather than interpolated across discontinuities.
+
+2. Primary Macro-Windows (Consistent With Phases 17–20 Inventory)
+------------------------------------------------------------------
+For each FBTCS event `(onset = T0, duration = D, seizure_end = T1 = T0 + D)`:
+- **`preictal_60s` (`[T0 - 60.0 s, T0)`):** Duration `60.0 s` (`15,360` samples @ `256 Hz`, `1,500` samples @ `25 Hz`). Structurally available in **`55 / 55` events (`100.0%`)**. Serves as the intra-event pre-seizure reference baseline, while noting that vigilance (`awake`/`asleep`/`un`) and pre-seizure agitation may shift baseline values.
+- **`ictal` (`[T0, T1)`):** Variable observed duration (`min = 30.0 s`, `median = 108.0 s`, `max = 661.0 s`; `7,680`–`169,216` samples @ `256 Hz`, `750`–`16,525` samples @ `25 Hz`). Structurally available in **`55 / 55` events (`100.0%`)**. Evaluates duration-normalized rate metrics (RMS, mean/median HR, MAV/IEMG rate, Welch relative power, calibrated ACC dynamic variance) rather than unnormalized cumulative totals.
+- **`early_postictal_300s` (`[T1, T1 + 300.0 s)`):** Full duration `300.0 s` (`76,800` samples @ `256 Hz`, `7,500` samples @ `25 Hz`). Structurally complete in **`49 / 55` events (`47 / 53` runs)**. Divided into sequential recovery bins below for temporal trajectory profiling.
+
+3. Handling of Six Postictal-Truncated Events (Right-Censoring Protocol)
+------------------------------------------------------------------------
+Six events terminate prior to `T1 + 300.0 s`:
+1. `sub-115/run-52` (`sub-115_ses-01_run-52_ev01`): `1.00 s` (`0.33%` of `300 s`; `256` ch/256 Hz, `25` ch/25 Hz) — **INELIGIBLE** for `30 s+` postictal recovery bins; retained strictly for preictal/ictal analyses and exact `1.00 s` right-censored indicator.
+2. `sub-125/run-37` (`sub-125_ses-01_run-37_ev01`): `10.00 s` (`3.33%`) — **INELIGIBLE** for `0–30 s` minimum-duration postictal bins (`<15 s` EEG / `<20` beats); retained as `10.00 s` right-censored.
+3. `sub-093/run-63` (`sub-093_ses-01_run-63_ev01`): `49.00 s` (`16.33%`) — Eligible for `0–30 s` bin (`>=100%` of `0–30 s`); `30–60 s` has only `19.00 s` (`63.3%`, flagged partial/marginal); later bins (`60–300 s`) strictly **UNOBSERVED / RIGHT_CENSORED**.
+4. `sub-025/run-04` (`sub-025_ses-01_run-04_ev01`): `277.00 s` (`92.33%`) — Complete coverage of `0–30 s`, `30–60 s`, `60–120 s`, `120–180 s`, and `97.0 s / 120.0 s` (`80.8%`) of `180–300 s`; eligible for trajectory bins through `277 s` and censored on `277–300 s`.
+5. `sub-116/run-24` (`sub-116_ses-01_run-24_ev01`): `297.00 s` (`99.00%`) — Complete coverage of `0–180 s` and `97.5%` (`117.0 / 120.0 s`) of `180–300 s`; explicitly flagged `3.0 s` censored tail.
+6. `sub-121/run-80` (`sub-121_ses-01_run-80_ev01`): `299.00 s` (`99.67%`) — Complete coverage of `0–180 s` and `99.2%` (`119.0 / 120.0 s`) of `180–300 s`; `1.0 s` censored tail.
+
+Rule:
+- **Cohort Tier 1 (Primary Full-Window 300 s Recovery Cohort):** Strictly the **`49 / 55` events (`47 / 53` runs)** with complete `300.00 s` postictal observation (or explicitly stratified sensitivity including `>= 270 s` complete-to-4.5 min bins).
+- **Cohort Tier 2 (Survival / Right-Censored Postictal Cohort):** All `55 / 55` events parameterized via `(T_observed, event_recovered_or_censored)` without extrapolating past `T_observed`.
+
+4. Evaluation of Candidate Early-Postictal Sub-Windows
+------------------------------------------------------
+Proposed non-overlapping sub-windows relative to seizure end `T1`:
+
+| Sub-Window | Span (s) | Samples @ 256 Hz | Samples @ 25 Hz | Support Across Modality Feature Families |
+|---|---:|---:|---:|---|
+| `post_000_030` | `0–30 s` (`30 s`) | `7,680` | `750` | **EEG**: 4 s Welch PSD (`14` 50%-overlap segments, `>=70%` clean) & Hjorth/IQR (`>=15 s`) supported. **ECG**: Mean/Median HR supported (~30–60 beats); **RMSSD `secondary` only** (non-stationary tachycardia peak, Munoz 2015); **SDNN & LF/HF DISALLOWED** (`Shaffer & Ginsberg 2017`). **EMG**: RMS/MAV/WL/ZCR supported (`>=18 s` clean); heavily impacted by clonic-tail rail bursts (`23.3%` ictal/`20.7%` postictal mask in `sub-115/run-55`). **ACC**: Axis SD, VM/ENMO (`>=600` clean samp) & immobility supported. |
+| `post_030_060` | `30–60 s` (`30 s`) | `7,680` | `750` | Same technical bounds as `0–30 s`; critical clinically because classical PGES (`<50 s` threshold in Lhatoo 2010) often transitions into diffuse delta slowing inside `30–60 s`. |
+| `post_060_120` | `60–120 s` (`60 s`) | `15,360` | `1,500` | Matches `preictal_60s` sample count exactly (`15,360`/`1,500`), enabling symmetric variance-matched delta comparisons! **RMSSD upgrades to `primary`** (`>=20` valid NN pairs); SDNN/LF-HF still ineligible. |
+| `post_120_180` | `120–180 s` (`60 s`) | `15,360` | `1,500` | Matches `preictal_60s` duration cleanly; supports EEG, ECG (`HR`, `RMSSD`; `SDNN` only when combined `120–300` or `>=120 s` quasi-stationary), EMG, and ACC. |
+| `post_180_300` | `180–300 s` (`120 s`) | `30,720` | `3,000` | Supports **all time-domain EEG/EMG/ACC/HR/RMSSD metrics**, `SDNN` (`secondary`), and `exploratory` stationary `LF/HF` HRV (`>=120 s` quasi-stationary segment, though respiratory confounder persists). Longer `120 s` width smooths sparser voluntary postictal movements. |
+
+5. Multi-Event Recording Interactions (`2` Runs)
+------------------------------------------------
+In `sub-046/run-01` (`2` events) and `sub-110/run-08` (`2` events), `phase20_event_eligibility_matrix.csv` tracks `overlaps_other_event_window`. Subsequent feature extraction must inspect inter-seizure spacing explicitly so postictal state of `ev01` is flagged whenever overlapping or preceding `preictal_60s` of `ev02`.
+
+6. Postictal Recovery Trajectory Metrics (Non-Monotonicity Preserved)
+---------------------------------------------------------------------
+Postictal recovery frequently exhibits **non-monotonic biphasic dynamics** (e.g., initial postictal suppression -> slow-wave overshoot -> later rhythmic normalization; or immediate autonomic rebound tachycardia followed by vagal overshoot/bradycardia). Therefore:
+1. **Primary Trajectory Representation (`TRAJ_DELTA_PREICTAL_BASELINE`):** Bin-by-bin paired vector `[Delta(0-30), Delta(30-60), Delta(60-120), Delta(120-180), Delta(180-300)]` relative to `preictal_60s` evaluated independently per patient-event-modality. This preserves non-monotonic overshoot/suppression shapes cleanly without forcing exponential decay assumptions.
+2. **Secondary Net Trend (`TRAJ_POSTICTAL_SLOPE`):** Robust Theil-Sen median slope over `>= 3` observed valid bins (`>= 120 s` span), reported **strictly alongside** binwise values so U-shaped or oscillatory trajectories are never misrepresented as linear recovery.
+3. **Exploratory Latency (`TRAJ_TIME_TO_BASELINE_CENSORED`):** Survival-framed latency (`0–300 s`, right-censored at `min(300 s, postictal_available_s)`), acknowledging that full return to awake baseline after FBTCS frequently takes `> 300 s` (`5–30 min`), so non-recovery at `300 s` represents **right-censoring at early window end**, not permanent impairment.

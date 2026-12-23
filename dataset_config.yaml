@@ -1,0 +1,63 @@
+project:
+  name: NeuroPulse-AI
+  research_title: >
+    A Patient-Adaptive, Uncertainty-Aware Multimodal Temporal Graph Learning
+    Framework for Physiological Recovery Characterisation Following
+    Focal-to-Bilateral Tonic-Clonic Seizures in Drug-Resistant Focal Epilepsy
+  research_objective: >
+    Characterise patient-specific physiological recovery patterns following
+    focal-to-bilateral tonic-clonic seizures (FBTCS) using multimodal
+    physiological recordings.
+
+dataset:
+  name: SeizeIT2
+  repository: NEMAR
+  dataset_id: on005873
+  version: v1.0.0
+  approximate_size_gb: 117
+  acquisition_policy:
+    download_complete_dataset: false
+    download_edf_initially: false
+    metadata_first: true
+
+modalities:
+  available:
+    eeg:
+      present: true
+      details_verified: false
+      notes: "Channel layout, sampling rate, and reference scheme to be verified from dataset metadata."
+    ecg:
+      present: true
+      details_verified: false
+      notes: "Channel count and sampling rate to be verified from dataset metadata."
+    emg:
+      present: true
+      details_verified: false
+      notes: "Channel placement and sampling rate to be verified from dataset metadata."
+    movement:
+      present: true
+      sensors:
+        - accelerometer
+        - gyroscope
+      details_verified: false
+      notes: "Axes, sampling rate, and synchronisation with electrophysiological signals to be verified."
+  unavailable:
+    spo2:
+      present: false
+      notes: "Dataset does not provide SpO2 recordings."
+    respiratory:
+      present: false
+      notes: "Dataset does not provide dedicated respiratory recordings."
+
+methodological_constraints:
+  data_splitting:
+    strategy: subject_level
+    allow_subject_leakage: false
+  synchronisation:
+    assume_synchronised: false
+    verify_recording_synchronisation: true
+
+paths:
+  metadata_dir: data/metadata
+  results_dir: results
+  docs_dir: docs

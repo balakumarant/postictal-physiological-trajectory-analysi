@@ -1,0 +1,8 @@
+NeuroPulse-AI Phase 24D — Full-Cohort Feature Extraction Summary Report
+========================================================================
+- Cohort Scope: 37 participants, 53 runs, 55 events, 440 event-windows, 34 FROZEN_READY features.
+- Dataset Location: data/features/phase24/ (27288 total observation rows).
+- Overall Status Breakdown: {'BELOW_NOISE_FLOOR': 80, 'ELIGIBLE': 22108, 'INELIGIBLE': 1836, 'INSUFFICIENT_COVERAGE': 449, 'INSUFFICIENT_DURATION': 644, 'INVALID_SIGNAL': 555, 'MISSING_CHANNEL': 928, 'RIGHT_CENSORED': 688}
+- Exploratory ECG LF/HF (`post_000_300_pooled`, 55 events): 1 ELIGIBLE after runtime 2.5s gap / <=5% rejection / HR stationarity gates; rejected breakdown={'GAP_GT_2.5S_NO_BRIDGING': 14, 'REJECTED_BEATS_GT_5PCT': 12, 'NON_STATIONARY_HR_TREND': 18, 'DISALLOWED_DURATION_OR_BEATS': 6, 'ECG_CHANNEL_ABSENT': 4}
+- Modality Eligibility Totals: {'acc': '5127/6880', 'acc_r3_diagnostic': '2251/2336', 'ecg': '1234/2640', 'eeg': '8999/9680', 'emg': '3003/3520', 'mov_gyr': '1494/2232'}
+- Strict Prohibitions Preserved: ZERO TRAJ_* features, ZERO ML training, ZERO statistical tests, cross-device sync=UNVERIFIED.

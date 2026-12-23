@@ -1,0 +1,155 @@
+NeuroPulse-AI — SeizeIT2 Participant-Level FBTCS (sz_foc_f2b) Audit Report
+===========================================================================
+
+1. Dataset & Audit Scope
+------------------------
+- Repository: NEMAR
+- Dataset ID: on005873
+- Version: v1.0.0
+- Target Event: sz_foc_f2b (Focal onset seizure that propagates to a bilateral tonic-clonic seizure)
+- Scope: Lightweight metadata-only audit (directory JSONs and *_events.tsv only; no EDF downloads)
+
+2. Dataset-Level Summary Statistics
+-----------------------------------
+1. Participants inspected: 125
+2. Participants with event annotation files (*_events.tsv): 125
+   Participants without event annotation files: 0
+3. Event annotation files retrieved: 2850
+4. Total annotations across all retrieved files: 3660
+5. Total FBTCS (sz_foc_f2b) events: 55
+6. Unique participants with >=1 FBTCS event: 37
+   Participants with event files but 0 FBTCS events: 88
+   Errors / incomplete requests: 0
+
+3. Directory Structure & Schema Observations
+--------------------------------------------
+- Session count per participant distribution: {1: 125}
+- Modality directory combinations across inspected sessions:
+  - ['ecg', 'eeg', 'emg']: 8 session(s)
+  - ['ecg', 'eeg', 'emg', 'mov']: 116 session(s)
+  - ['eeg', 'mov']: 1 session(s)
+- Observed *_events.tsv header schemas across retrieved files:
+  - (2850 file(s)): ['onset', 'duration', 'eventType', 'lateralization', 'localization', 'vigilance', 'confidence', 'channels', 'dateTime', 'recordingDuration']
+
+4. Participant-Wise FBTCS (sz_foc_f2b) Event Counts (37 participants)
+--------------------------------------------------------------------------------
+- sub-015: 1
+- sub-016: 1
+- sub-017: 1
+- sub-019: 1
+- sub-023: 1
+- sub-024: 2
+- sub-025: 1
+- sub-027: 1
+- sub-029: 1
+- sub-031: 1
+- sub-032: 1
+- sub-046: 2
+- sub-049: 1
+- sub-054: 1
+- sub-058: 1
+- sub-059: 1
+- sub-064: 1
+- sub-068: 2
+- sub-069: 1
+- sub-070: 2
+- sub-073: 2
+- sub-078: 1
+- sub-079: 1
+- sub-080: 1
+- sub-083: 1
+- sub-085: 1
+- sub-093: 1
+- sub-096: 1
+- sub-098: 1
+- sub-103: 1
+- sub-109: 1
+- sub-110: 2
+- sub-115: 6
+- sub-116: 5
+- sub-121: 3
+- sub-124: 1
+- sub-125: 2
+
+5. FBTCS (sz_foc_f2b) Events per Session and Run
+-----------------------------------------------------
+- ses-01 / run-01: 6
+- ses-01 / run-02: 3
+- ses-01 / run-03: 4
+- ses-01 / run-04: 3
+- ses-01 / run-05: 2
+- ses-01 / run-06: 1
+- ses-01 / run-07: 5
+- ses-01 / run-08: 3
+- ses-01 / run-09: 1
+- ses-01 / run-12: 2
+- ses-01 / run-14: 1
+- ses-01 / run-15: 1
+- ses-01 / run-18: 1
+- ses-01 / run-19: 1
+- ses-01 / run-21: 1
+- ses-01 / run-24: 1
+- ses-01 / run-26: 2
+- ses-01 / run-27: 1
+- ses-01 / run-30: 1
+- ses-01 / run-32: 1
+- ses-01 / run-33: 1
+- ses-01 / run-37: 2
+- ses-01 / run-39: 1
+- ses-01 / run-42: 1
+- ses-01 / run-47: 1
+- ses-01 / run-49: 1
+- ses-01 / run-52: 1
+- ses-01 / run-55: 1
+- ses-01 / run-57: 1
+- ses-01 / run-63: 1
+- ses-01 / run-64: 1
+- ses-01 / run-66: 1
+- ses-01 / run-80: 1
+
+6. Missing Values in FBTCS (sz_foc_f2b) Annotation Fields (out of 55 events)
+-----------------------------------------------------------------------------------
+(Missing defined as empty string or 'n/a'/'NA'/'NaN'/'null'/'none'.)
+- onset: 0 missing / 55 present
+- duration: 0 missing / 55 present
+- lateralization: 0 missing / 55 present
+- localization: 0 missing / 55 present
+- vigilance: 0 missing / 55 present
+- confidence: 55 missing / 0 present
+- channels: 55 missing / 0 present
+- dateTime: 0 missing / 55 present
+- recordingDuration: 0 missing / 55 present
+
+7. Observed eventType Counts Across Entire Dataset (All Annotations)
+--------------------------------------------------------------------
+- bckg: 2313
+- impd: 464
+- sz_foc_ia_nm: 160
+- sz_foc_a_m_hyperkinetic: 158
+- sz_foc_ia_m_hyperkinetic: 100
+- sz_foc_a_nm: 66
+- sz_foc_ia_m_automatisms: 62
+- sz_foc_f2b: 55
+- sz_foc_a_um: 50
+- sz_foc_ua_um: 41
+- sz_foc_ua_nm: 40
+- sz_foc_a_nm_behavior: 38
+- sz_foc_ia: 35
+- sz_foc_ia_m_tonic: 24
+- sz_foc_ua_nm_behavior: 17
+- sz_foc_ua_m_hyperkinetic: 9
+- sz_foc_ia_um: 7
+- sz_foc_a_m_automatisms: 4
+- sz_foc_ua_m: 4
+- sz_uo_m_hyperkinetic: 3
+- sz_foc_ua_m_tonic: 2
+- sz_foc_ia_nm_behavior: 2
+- sz_foc_ua_m_automatisms: 2
+- sz_foc_ia_m_clonic: 1
+- sz_uo_nm: 1
+- sz_uo_m_myoclonic: 1
+- sz_uo_m_tonicMyio: 1
+
+8. Errors & Incomplete Requests
+-------------------------------
+- None (all requests and TSV parses completed with 0 errors).

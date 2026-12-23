@@ -1,0 +1,25 @@
+NeuroPulse-AI Phase 24B — Frozen EMG Quiet-Floor Schmitt ZCR & Median Frequency Specification
+==============================================================================================
+
+1. Empirical SensorDot Quiet-Floor Basis (Phase 24A/24B Clean EMG Investigation)
+--------------------------------------------------------------------------------
+- Unthresholded 0 uV zero-crossings inflate 4.3 uV thermal quiet noise in 20-120 Hz bandpass EMG
+  up to ~70 Hz, rendering naive ZCR indistinguishable from sustained tonic contraction.
+- Across 10 Phase 23 clean SensorDot EMG files inspected read-only, the 5th-percentile quiet 1-s
+  baseline RMS spanned 4.235-4.955 uV (~4.3 uV thermal/amplifier noise floor).
+
+2. Frozen EMG Thresholds & Equations
+------------------------------------
+- EMG_ZCR_HZ: Symmetric Schmitt-trigger hysteresis threshold +/-12.0 uV (~2.8x 4.3 uV thermal RMS).
+  * State initializes at 0; transitions +1 -> -1 require crossing <= -12.0 uV; -1 -> +1 require >= +12.0 uV.
+  * ZCR_Hz = state_transitions / (2.0 * clean_duration_s). Returns Hz directly.
+- EMG_MEDIAN_FREQ_HZ: Welch 4 s periodic Hann (50% overlap, 20-120 Hz passband) gated by >= 6.0 uV
+  segment RMS energy floor (~1.4x thermal baseline) so flat noise spectra return NaN instead of ~70 Hz.
+
+3. Synthetic Verification Results
+---------------------------------
+- thermal_floor_4.3uV: rms=4.3 uV | schmitt_zcr=0.35 Hz | mf=nan Hz (BELOW_THERMAL_RMS_FLOOR_6.0UV)
+- tonal_25Hz_15uV: rms=10.782 uV | schmitt_zcr=24.975 Hz | mf=25.0 Hz (OK_PASSBAND_20_120HZ)
+- tonal_60Hz_15uV: rms=14.912 uV | schmitt_zcr=59.95 Hz | mf=60.0 Hz (OK_PASSBAND_20_120HZ)
+- mixed_30_80Hz_20uV: rms=18.346 uV | schmitt_zcr=30.0 Hz | mf=79.8407 Hz (OK_PASSBAND_20_120HZ)
+- short_2s_burst: rms=10.785 uV | schmitt_zcr=24.75 Hz | mf=nan Hz (INSUFFICIENT_LENGTH_LT_4S)

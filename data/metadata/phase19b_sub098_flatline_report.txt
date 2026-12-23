@@ -1,0 +1,90 @@
+NeuroPulse-AI — Phase 19B Case 1 Report: sub-098/ses-01/run-03 ECG & EMG Mid-Run Flatlines
+============================================================================================
+
+1. Independent EDF Header & Scaling Summary
+-------------------------------------------
+- ECG (`ECG SD`): 76569 x 1.0 s | spr=256 Hz | phys=[-1954, 1851] uV | dig=[-32768, 32767] | scale=0.05806058 uV/LSB | offset=-51.4710 uV
+- EMG (`EMG SD`): 76569 x 1.0 s | spr=256 Hz | phys=[-1757, 1797] uV | dig=[-32768, 32767] | scale=0.05423056 uV/LSB | offset=20.0271 uV
+
+2. Exact Sample-Level Plateau Analyses
+
+### P1_ECG — `ECG SD` (4958.0625 -> 4959.0781 s, dur=1.0156 s, n=260 samples)
+- Exact constant value: dig = 8154 -> phys = +421.9550 uV (channel 0.00 uV code ~ 886.5; NOT zero-valued and NOT rail)
+- Record boundary alignment (mod 256): start=1269264 (mod256=16), end=1269524 (mod256=20) -> NOT record-boundary aligned
+- Entry/Exit steps: entry diff = -17 LSB; exit diff = -51 LSB (smooth entry/exit inside ~+/-150 LSB normal signal — NO step discontinuity)
+- 8 samples before: [(748, -8.04), (9170, 480.94), (7724, 396.99), (8378, 434.96), (8034, 414.99), (8223, 425.96), (8120, 419.98), (8171, 422.94)]
+- 8 samples after : [(8103, 418.99), (7982, 411.97), (7948, 409.99), (8051, 415.97), (8068, 416.96), (8034, 414.99), (8103, 418.99), (8154, 421.95)]
+- Surrounding `pre_5s` vs `post_5s` & simultaneous other channels (see CSV for full stats):
+  * pre_5s  : mean=89.7299 uV, std=570.9550 uV, phys=[-1202.9864, 1192.9995], uniq=918, zero_step=5.55%
+  * plateau : mean=421.9550 uV, std=0.0000 uV, phys=[421.9550, 421.9550], uniq=1, zero_step=100.00%
+  * post_5s : mean=246.3473 uV, std=509.1347 uV, phys=[-1221.9722, 1257.9693], uniq=895, zero_step=1.25%
+  * Simultaneous multi-channel behavior during exact plateau window:
+    - eeg `BTEright SD     ` (n=260): uniq= 56, phys_std=12.1128, mode%=5.00%, zero_step=6.56%
+    - eeg `CROSStop SD     ` (n=260): uniq= 71, phys_std=15.4988, mode%=4.62%, zero_step=5.02%
+    - emg `EMG SD          ` (n=260): uniq=132, phys_std=411.1985, mode%=25.38%, zero_step=44.40%
+    - mov `EEG SD ACC X    ` (n= 25): uniq= 19, phys_std=0.0274, mode%=12.00%, zero_step=12.50%
+    - mov `EEG SD ACC Y    ` (n= 25): uniq= 18, phys_std=0.0211, mode%=12.00%, zero_step=16.67%
+    - mov `EEG SD ACC Z    ` (n= 25): uniq= 23, phys_std=0.0415, mode%=12.00%, zero_step=0.00%
+    - mov `ECGEMG SD ACC X ` (n= 25): uniq= 18, phys_std=0.0087, mode%=16.00%, zero_step=0.00%
+    - mov `ECGEMG SD ACC Y ` (n= 25): uniq= 13, phys_std=0.0043, mode%=16.00%, zero_step=8.33%
+    - mov `ECGEMG SD ACC Z ` (n= 25): uniq= 19, phys_std=0.0134, mode%=12.00%, zero_step=8.33%
+
+### P2_ECG — `ECG SD` (6673.3008 -> 6674.4727 s, dur=1.1719 s, n=300 samples)
+- Exact constant value: dig = 8154 -> phys = +421.9550 uV (channel 0.00 uV code ~ 886.5; NOT zero-valued and NOT rail)
+- Record boundary alignment (mod 256): start=1708365 (mod256=77), end=1708665 (mod256=121) -> NOT record-boundary aligned
+- Entry/Exit steps: entry diff = +17 LSB; exit diff = -17 LSB (smooth entry/exit inside ~+/-150 LSB normal signal — NO step discontinuity)
+- 8 samples before: [(8154, 421.95), (8154, 421.95), (8137, 420.97), (8137, 420.97), (8154, 421.95), (8137, 420.97), (8137, 420.97), (8137, 420.97)]
+- 8 samples after : [(8137, 420.97), (8120, 419.98), (8137, 420.97), (8154, 421.95), (8154, 421.95), (8154, 421.95), (8154, 421.95), (8154, 421.95)]
+- Surrounding `pre_5s` vs `post_5s` & simultaneous other channels (see CSV for full stats):
+  * pre_5s  : mean=1.4753 uV, std=499.7099 uV, phys=[-1125.9981, 1098.9994], uniq=788, zero_step=17.67%
+  * plateau : mean=421.9550 uV, std=0.0000 uV, phys=[421.9550, 421.9550], uniq=1, zero_step=100.00%
+  * post_5s : mean=215.3604 uV, std=453.2675 uV, phys=[-1059.9832, 1039.9518], uniq=840, zero_step=4.38%
+  * Simultaneous multi-channel behavior during exact plateau window:
+    - eeg `BTEright SD     ` (n=300): uniq= 56, phys_std=11.4431, mode%=6.33%, zero_step=4.68%
+    - eeg `CROSStop SD     ` (n=300): uniq= 99, phys_std=26.5721, mode%=3.33%, zero_step=4.68%
+    - emg `EMG SD          ` (n=300): uniq=148, phys_std=343.8915, mode%=33.67%, zero_step=43.48%
+    - mov `EEG SD ACC X    ` (n= 29): uniq= 27, phys_std=0.0804, mode%=6.90%, zero_step=0.00%
+    - mov `EEG SD ACC Y    ` (n= 29): uniq= 21, phys_std=0.0371, mode%=10.34%, zero_step=10.71%
+    - mov `EEG SD ACC Z    ` (n= 29): uniq= 27, phys_std=0.0548, mode%=6.90%, zero_step=0.00%
+    - mov `ECGEMG SD ACC X ` (n= 29): uniq=  8, phys_std=0.0015, mode%=34.48%, zero_step=28.57%
+    - mov `ECGEMG SD ACC Y ` (n= 29): uniq=  5, phys_std=0.0012, mode%=34.48%, zero_step=25.00%
+    - mov `ECGEMG SD ACC Z ` (n= 29): uniq=  7, phys_std=0.0013, mode%=31.03%, zero_step=32.14%
+
+### P3_EMG — `EMG SD` (20826.1641 -> 20829.1758 s, dur=3.0117 s, n=771 samples)
+- Exact constant value: dig = 7061 -> phys = +402.9491 uV (channel 0.00 uV code ~ -369.3; NOT zero-valued and NOT rail)
+- Record boundary alignment (mod 256): start=5331498 (mod256=42), end=5332269 (mod256=45) -> NOT record-boundary aligned
+- Entry/Exit steps: entry diff = +18 LSB; exit diff = -18 LSB (smooth entry/exit inside ~+/-150 LSB normal signal — NO step discontinuity)
+- 8 samples before: [(7025, 401.0), (7025, 401.0), (7135, 406.96), (6988, 398.99), (7117, 405.99), (7006, 399.97), (7098, 404.96), (7043, 401.97)]
+- 8 samples after : [(7043, 401.97), (7061, 402.95), (7061, 402.95), (7061, 402.95), (7061, 402.95), (7061, 402.95), (7061, 402.95), (7061, 402.95)]
+- Surrounding `pre_5s` vs `post_5s` & simultaneous other channels (see CSV for full stats):
+  * pre_5s  : mean=200.6875 uV, std=276.4902 uV, phys=[-775.9691, 428.9798], uniq=474, zero_step=39.95%
+  * plateau : mean=402.9491 uV, std=0.0000 uV, phys=[402.9491, 402.9491], uniq=1, zero_step=100.00%
+  * post_5s : mean=-260.0331 uV, std=559.3616 uV, phys=[-1289.9664, 1479.9681], uniq=639, zero_step=22.44%
+  * Simultaneous multi-channel behavior during exact plateau window:
+    - eeg `BTEright SD     ` (n=771): uniq= 50, phys_std=9.3195, mode%=5.84%, zero_step=4.94%
+    - eeg `CROSStop SD     ` (n=771): uniq=117, phys_std=25.5473, mode%=2.33%, zero_step=1.17%
+    - ecg `ECG SD          ` (n=771): uniq=480, phys_std=312.6415, mode%=0.78%, zero_step=1.43%
+    - mov `EEG SD ACC X    ` (n= 75): uniq= 38, phys_std=0.0217, mode%=10.67%, zero_step=22.97%
+    - mov `EEG SD ACC Y    ` (n= 75): uniq= 29, phys_std=0.0137, mode%=10.67%, zero_step=18.92%
+    - mov `EEG SD ACC Z    ` (n= 75): uniq= 26, phys_std=0.0074, mode%=14.67%, zero_step=13.51%
+    - mov `ECGEMG SD ACC X ` (n= 75): uniq= 19, phys_std=0.0049, mode%=13.33%, zero_step=16.22%
+    - mov `ECGEMG SD ACC Y ` (n= 75): uniq= 18, phys_std=0.0036, mode%=24.00%, zero_step=25.68%
+    - mov `ECGEMG SD ACC Z ` (n= 75): uniq= 16, phys_std=0.0036, mode%=18.67%, zero_step=17.57%
+
+3. Event-Window Physiology & Shorter Plateau Survey
+-----------------------------------------------------
+- ECG preictal_60s        : uniq= 689, phys=[-357.97, 432.99] uV, mean=23.48, std=93.26, mode%=1.91%, zero_step=6.17%
+- ECG ictal_108s          : uniq=1926, phys=[-1142.95, 1128.96] uV, mean=13.79, std=280.83, mode%=0.48%, zero_step=2.59%
+- ECG early_postictal_300s: uniq=2532, phys=[-1587.99, 1602.97] uV, mean=-99.28, std=548.03, mode%=0.24%, zero_step=3.53%
+- Sub-1.0 s constant plateau scan (ecg_subruns): ge64=50, ge128=20 (examples: [(299102, 299268, 8154), (523484, 523633, 8154), (664963, 665056, 8154), (665071, 665186, 8154), (995014, 995081, 8154)])
+- EMG preictal_60s        : uniq= 378, phys=[-200.96, 260.00] uV, mean=11.99, std=55.27, mode%=0.90%, zero_step=6.25%
+- EMG ictal_108s          : uniq=2059, phys=[-1170.98, 1185.98] uV, mean=-7.53, std=340.43, mode%=0.42%, zero_step=2.00%
+- EMG early_postictal_300s: uniq=2391, phys=[-1455.97, 1603.99] uV, mean=-44.61, std=506.77, mode%=0.38%, zero_step=3.09%
+- Sub-1.0 s constant plateau scan (emg_subruns): ge64=23, ge128=6 (examples: [(198262, 198335, 7080), (201766, 201880, 7080), (222120, 222192, 7080), (1011790, 1011870, 7080), (1049559, 1049633, 7080)])
+
+4. Scientific Determination (Task 1.9)
+------------------------------------
+- All 3 intervals are exact digital sample-and-hold constant plateaus (std=0.0000, 100.00% identical samples at non-zero mid-range voltages: ECG dig=8154 -> +421.95 uV, EMG dig=7061 -> +402.95 uV) — distinct from physical zero filling, near-constant physiological rest, and +/-2587.95 uV hardware rail saturation.
+- Crucially, NO simultaneous flatline or dropout occurs on ANY sibling channel (`ECGEMG SD` shared chest device or `EEG SD` neck device): while `ECG SD` froze at 4958 s & 6673 s, `EMG SD` and `ECGEMG SD ACC X/Y/Z` kept sampling normally; while `EMG SD` froze at 20826 s, `ECG SD` kept beating normally.
+- Notice why both ECG plateaus hold at the exact same integer code `8154` (and `EMG SD` holds at `7061` with immediate `post = [7043, 7061, 7061, 7061]`): this points to single-channel sample-and-hold / buffer-repeat behavior or brief A/D stall rather than shared chest-SensorDot power loss or file-container boundary truncation, with immediate full recovery afterward (`post_5s` normal QRS/EMG activity and 100.00% usable event windows).
+- Decision: Retain Phase 18 thresholds AND retain `REVIEW_REQUIRED` (`MID_RUN_EXACT_FLATLINE`) on both channels; mask only the 3 brief intervals (`5.20 s` combined across 21.27 h).

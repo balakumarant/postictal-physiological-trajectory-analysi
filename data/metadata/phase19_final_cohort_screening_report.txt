@@ -1,0 +1,150 @@
+NeuroPulse-AI — Final 53-Run FBTCS Cohort Screening Report (Phase 19 Complete)
+=================================================================================
+
+1. Executive Screening Totals & Inventory Reconciliation
+------------------------------------------------------
+- Dataset: SeizeIT2 (NEMAR `on005873` v1.0.0)
+- Target Event: Focal-to-bilateral tonic-clonic seizures (FBTCS, `sz_foc_f2b`)
+- Cohort Coverage:
+  * **Total unique FBTCS runs screened:** **53 / 53 (100.0%)** — verified exact 1-to-1 reconciliation across [phase14_cohort_screening_inventory.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase14_cohort_screening_inventory.csv), `data/raw/`, and Phases 18 + 19 Batch 1–7 QC outputs (`0` missing runs, `0` duplicates, `0` uninspected runs).
+  * **Participants represented:** **37 / 37 (100.0%)**.
+  * **FBTCS events covered:** **55 / 55 (100.0%)** (`51` single-event runs + `2` two-event runs: `sub-046/run-01` and `sub-110/run-08`).
+  * **Modality distribution across 53 runs:**
+    - All 4 modalities (`eeg|ecg|emg|mov`): **46 runs** (`50` MOV-equipped runs contain `12` MOV channels; `eeg|mov` = 4, total MOV runs = 50).
+    - EEG + MOV only (`eeg|mov`): **4 runs** (`sub-049/run-02`, `sub-054/run-04`, `sub-058/run-02`, `sub-115/run-12`).
+    - Electrophysiology only (`eeg|ecg|emg`, no MOV): **3 runs** (`sub-121/run-64`, `sub-121/run-76`, `sub-121/run-80`).
+
+2. Complete Local EDF File & Byte Verification Totals
+-----------------------------------------------------
+- **Total EDF files downloaded & verified under `data/raw/`:** **201 / 201 (100.0%)** (`46×4 + 4×2 + 3×3 = 184 + 8 + 9 = 201`).
+- **Total verified disk size:** **`4,785,429,424` bytes (`4.4568 GiB`)** — exact byte-count match to `phase14_cohort_screening_inventory.csv` and HTTP `200` `HEAD` Content-Length checks across all controlled download manifests (`100%` SHA-256 verified across Phases 9–19).
+- **Structural validation across all 201 EDFs:**
+  * `201 / 201` structurally valid (`structural_ok = True`, exact EDF data-record byte layout match, `0` NaN/Inf samples).
+  * `53 / 53` runs (`201 / 201` EDFs) use **`EDF+C (EDF+ Continuous)`** with `1.0 s` data records (`0` `EDF+D` files, `0` TAL discontinuities across the entire cohort).
+  * Sampling frequencies uniform throughout: `256 Hz` (`EEG`, `ECG`, `EMG`) and `25 Hz` (`MOV`).
+
+3. Recording-Level QC Classifications Across All Batches (`n = 53` Runs)
+------------------------------------------------------------------------
+All screening used the **unchanged Phase 18 production QC configuration v1.1.0** ([phase18_qc_configuration.json](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase18_qc_configuration.json)):
+
+| Stage / Batch | Runs | PASS | PASS_WITH_MASKS | REVIEW_REQUIRED | STRUCTURAL_FAILURE |
+|---|---:|---:|---:|---:|---:|
+| Pre-Phase 19 (Phase 18 baseline) | 15 | 3 | 9 | 3 | 0 |
+| Phase 19 Batch 01 | 5 | 1 | 2 | 2 | 0 |
+| Phase 19 Batch 02 | 5 | 0 | 3 | 2 | 0 |
+| Phase 19 Batch 03 | 5 | 0 | 5 | 0 | 0 |
+| Phase 19 Batch 04 | 5 | 1 | 4 | 0 | 0 |
+| Phase 19 Batch 05 | 5 | 0 | 4 | 1 | 0 |
+| Phase 19 Batch 06 | 5 | 0 | 4 | 1 | 0 |
+| Phase 19 Batch 07 | 8 | 0 | 8 | 0 | 0 |
+| **Total (Full Cohort)** | **53** | **5 (9.4%)** | **39 (73.6%)** | **9 (17.0%)** | **0 (0.0%)** |
+
+All **`44 / 53` (83.0%)** recordings classified as `PASS` or `PASS_WITH_MASKS` are usable directly with interval-level masks (no channel exclusions needed). Even inside the **`9 / 53` (17.0%) `REVIEW_REQUIRED` runs**, channel-level isolation preserves all unaffected channels rather than discarding whole recordings.
+
+The 9 `REVIEW_REQUIRED` runs are:
+1. `sub-110/ses-01/run-08` (Pre-19/Ph18): `eeg:BTEleft SD` late hardware-rail saturation + terminal zero-pad.
+2. `sub-124/ses-01/run-47` (Pre-19/Ph18): `mov:EEG SD GYR B` (`CHANNEL_EXCLUSION_RECOMMENDED` — defective bounds `[-1, 0]` + stuck/quantized).
+3. `sub-125/ses-01/run-21` (Pre-19/Ph18): 3 MOV faults (`EEG SD GYR B` defective bounds + stuck/quantized; dual `ACC Z` stuck/quantized + near-bound pinning).
+4. `sub-064/ses-01/run-01` (Batch 01): `emg:EMG SD` extensive rail saturation (`23.58%`, Phase 19A confirmed genuine ±2587.95 µV rail bursts; retained `REVIEW_REQUIRED` pending feature sensitivity review).
+5. `sub-093/ses-01/run-63` (Batch 01): `mov:EEG SD ACC X` defective physical bounds `[-1.0, 0.0] g` + extreme `16.33%` (`49.00 s`) postictal truncation.
+6. `sub-096/ses-01/run-30` (Batch 02): `mov:EEG SD ACC X` defective physical bounds `[-1.0, 0.0] g`.
+7. `sub-098/ses-01/run-03` (Batch 02): `ecg:ECG SD` (2 plateaus) & `emg:EMG SD` (1 plateau) exact mid-recording constant flatlines (`Phase 19B`: abrupt record-aligned dropouts resuming normal waveform).
+8. `sub-125/ses-01/run-37` (Batch 05): Dual `ACC Z` (`EEG SD ACC Z`, `ECGEMG SD ACC Z`) stuck/quantized + near-bound pinning (`CHANNEL_EXCLUSION_RECOMMENDED`).
+9. `sub-068/ses-01/run-05` (Batch 06): Dual `ACC Z` (`EEG SD ACC Z`, `ECGEMG SD ACC Z`) stuck/quantized + near-bound pinning (`CHANNEL_EXCLUSION_RECOMMENDED`).
+
+4. Channel-Level QC Classifications Across All Batches (`n = 759` Channels)
+---------------------------------------------------------------------------
+| Stage / Batch | Channels | PASS | PASS_WITH_MASKS | REVIEW_REQUIRED | CHANNEL_EXCLUSION_RECOMMENDED |
+|---|---:|---:|---:|---:|---:|
+| Pre-Phase 19 (Phase 18) | 199 | 121 | 73 | 1 | 4 |
+| Phase 19 Batch 01 | 65 | 36 | 27 | 2 | 0 |
+| Phase 19 Batch 02 | 59 | 39 | 17 | 3 | 0 |
+| Phase 19 Batch 03 | 77 | 17 | 60 | 0 | 0 |
+| Phase 19 Batch 04 | 77 | 67 | 10 | 0 | 0 |
+| Phase 19 Batch 05 | 74 | 38 | 34 | 0 | 2 |
+| Phase 19 Batch 06 | 80 | 51 | 27 | 0 | 2 |
+| Phase 19 Batch 07 | 128 | 108 | 20 | 0 | 0 |
+| **Total (Full Cohort)** | **759** | **477 (62.8%)** | **268 (35.3%)** | **6 (0.8%)** | **8 (1.1%)** |
+
+Over **`98.1%` (`745 / 759`) of all physiological channels** pass or pass with localized interval masks; only `8` channels (`1.05%`) warrant outright channel exclusion and `6` (`0.79%`) require targeted review/uncalibrated handling.
+
+5. Interval-Level Findings Across the Full Cohort (`n = 5,372` Flagged Intervals)
+---------------------------------------------------------------------------------
+- **`HW_RAIL_SATURATION_2588UV`: `4,911` intervals (`4,126` MODERATE, `785` HIGH)**
+  * Empirically confirmed ±2587.95 µV SensorDot electrophysiology amplifier rail saturation/clipping.
+  * Common in `EMG SD` and lateral/top `EEG SD` leads during movement/seizures/loose contact; interval-masked without discarding unaffected channels or windows.
+- **`EOF_SHORT_PAD_BENIGN`: `244` intervals (`INFO`)**
+  * Short (< 2.5 s) physical-zero trailing EDF padding consistent with 1-second EDF record block termination when unaccompanied by preceding rail disconnect.
+- **`EOF_PHYSICAL_ZERO_PAD`: `197` intervals (`136` HIGH, `61` LOW)**
+  * Longer (>= 2.5 s) or rail-preceded terminal physical-zero padding reflecting coordinated SensorDot shutoff/disconnect prior to EDF end (e.g., `sub-070/run-12` ~36.5 s, `sub-070/run-14` ~37.9–43.8 s, `sub-116/run-27` 0.8594 s rail-preceded). Explicitly distinguished from stationary MOV baselines (`0` stationary MOV false positives under Phase 18 rules).
+- **`NEAR_BOUND_PINNING`: `9` intervals (`6` CRITICAL, `3` MODERATE)**
+  * Exclusively on `[-32.768, 32.767] g` quantized `ACC Z` channels (`sub-125/run-21`, `sub-125/run-37`, `sub-068/run-05`).
+- **`STUCK_QUANTIZED_CHANNEL`: `8` intervals (`CRITICAL`)**
+  * Corresponds 1-to-1 with the `8` `CHANNEL_EXCLUSION_RECOMMENDED` MOV channels (`6` dual `ACC Z` + `2` `EEG SD GYR B` in `sub-124/run-47` and `sub-125/run-21`).
+- **`MID_RUN_EXACT_FLATLINE`: `3` intervals (`HIGH`)**
+  * Observed strictly in `sub-098/run-03` (`ECG SD`: `4958.06–4959.08 s` and `6673.30–6674.47 s`; `EMG SD`: `20826.16–20829.18 s`). Confirmed in Phase 19B as abrupt record-aligned constant plateaus followed by normal rhythm recovery.
+
+6. Postictal Truncation & Event-Window Availability (`2,373` Window-Channel Pairs)
+----------------------------------------------------------------------------------
+Across all 55 FBTCS events (`preictal_60s`, `ictal`, and `early_postictal_300s` = `2,373` channel-window evaluations):
+- **`preictal_60s` and `ictal`:** `100.00%` structurally available across all `55 / 55` FBTCS events (`0` truncated preictal or ictal intervals).
+- **`early_postictal_300s`:** **`49 / 55` events (`47 / 53` runs) have full `300.00 s` (`100.00%`) structural availability.**
+- **Confirmed postictal truncations (`6 / 53` runs, `6 / 55` events with `< 300.00 s` available):**
+  1. `sub-115/ses-01/run-52` (Batch 06): **`1.00 s` (`0.33%`)** available (`299.00 s` unobserved).
+  2. `sub-125/ses-01/run-37` (Batch 05): **`10.00 s` (`3.33%`)** available (`290.00 s` unobserved).
+  3. `sub-093/ses-01/run-63` (Batch 01): **`49.00 s` (`16.33%`)** available (`251.00 s` unobserved).
+  4. `sub-025/ses-01/run-04` (Batch 02): **`277.00 s` (`92.33%`)** available (`23.00 s` unobserved).
+  5. `sub-116/ses-01/run-24` (Batch 07): **`297.00 s` (`99.00%`)** available (`3.00 s` unobserved).
+  6. `sub-121/ses-01/run-80` (Batch 02): **`299.00 s` (`99.67%`)** available (`1.00 s` unobserved).
+- **Mandatory Downstream Rule:** All missing postictal durations are right-censored/unobserved — **never zero-padded, forward-filled, imputed, or scored as physiological recovery**.
+
+7. Recurring Channel-Level Defect Patterns Across the Cohort
+------------------------------------------------------------
+Across all 759 channels, exactly 4 structured hardware/metadata defect classes account for every `CHANNEL_EXCLUSION_RECOMMENDED` or non-saturation `REVIEW_REQUIRED` channel:
+1. **Stuck/Quantized Dual `ACC Z` with `[-32.768, 32.767] g` Bounds & Near-Bound Pinning (`6` channels / `3` runs):**
+   - `sub-125/run-21` (Pre-19), `sub-125/run-37` (Batch 05), and `sub-068/run-05` (Batch 06). Affects both neck (`EEG SD ACC Z`) and chest (`ECGEMG SD ACC Z`) simultaneously in a run, yet is **run-specific** within participants (`sub-068/run-06` is clean). All 6 are `CHANNEL_EXCLUSION_RECOMMENDED`.
+2. **Stuck/Quantized `EEG SD GYR B` with Defective `[-1.0, 0.0] g` Bounds (`2` channels / `2` runs):**
+   - `sub-124/run-47` (Pre-19) and `sub-125/run-21` (Pre-19). `CHANNEL_EXCLUSION_RECOMMENDED`.
+3. **Defective `EEG SD ACC X` `[-1.0, 0.0] g` Physical Bounds with Retained Dynamic Digital Variation (`2` channels / `2` runs):**
+   - `sub-093/run-63` (Batch 01, `156` unique digital codes) and `sub-096/run-30` (Batch 02, `184` unique digital codes). Retained as `REVIEW_REQUIRED`: uncalibrated physical-unit metrics are invalid without manufacturer gain/offset recovery, and calibration must NOT be guessed from sibling axes.
+4. **Mid-Run Record-Aligned Exact Constant Plateaus (`2` channels / `1` run):**
+   - `sub-098/run-03` `ECG SD` (2 pauses) and `EMG SD` (1 pause). Retained as `REVIEW_REQUIRED`.
+
+8. Experimental Status of Periodic 1-Sample ACC Attenuation Anomalies (Rule R3)
+-------------------------------------------------------------------------------
+- **Production vs. Experimental Separation Maintained:** Rule `R3` was **NOT** added to [phase18_qc_configuration.json](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase18_qc_configuration.json), and no ACC samples were masked or interpolated.
+- **Systematic Investigation Coverage (`24` runs deeply profiled under Phases 19D & Batches 5–7):**
+  * **Phase 19D (6 runs):** `sub-015/run-04`, `sub-017/run-01`, `sub-019/run-07`, `sub-027/run-07`, `sub-069/run-33`, `sub-080/run-15`.
+  * **Batch 5 (5 runs, `1,529` R3 hits):** `sub-023/run-03` (`1,042`), `sub-029/run-08` (`217`), `sub-079/run-01` (`193`), `sub-109/run-07` (`11`), `sub-125/run-37` (`66`).
+  * **Batch 6 (5 runs, `2,108` R3 hits):** `sub-024/run-01` (`331`), `sub-068/run-05` (`1,032`, inflated by `1.000 g` quantized `ACC Z` fault; chest `X/Y` hold true `122/59` hits), `sub-070/run-12` (`490`), `sub-073/run-39` (`106`), `sub-115/run-52` (`149`).
+  * **Batch 7 (8 runs, `1,459` R3 hits):** `sub-115/run-09` (`313`), `sub-115/run-49` (`208`), `sub-115/run-55` (`353`), `sub-115/run-57` (`73`), `sub-116/run-18` (`230`), `sub-116/run-24` (`76`), `sub-116/run-26` (`117`), `sub-116/run-27` (`89`).
+- **Consolidated Phenomenology:**
+  * Recurring 1-sample (`40 ms`) attenuation excursions toward `0.0 g` (typical baseline ratio `~0.10–0.22`, adjacent 2-sample sum `~1.000`) appear predominantly on one SensorDot device at a time (either neck `EEG SD`, chest `ECGEMG SD`, or dual-device with independent periods).
+  * Observed dominant intervals are often integer multiples of `25 Hz` (`200` samples = `8.0 s`, `675` = `27.0 s`, `2925/2725`, `4475/3225`), but non-integer-second periods (`sub-015`: `82/91`; `sub-017`: `91/73`, `55/73`; `sub-115/run-49`: `2926/3126`, `6051/5851`) also occur.
+  * **Open Policy Caution:** In active ictal motion (`sub-115/run-57`, `sub-024/run-01`), R3 triggers also intersect real high-frequency motion, and in quantized `ACC Z` (`sub-068/run-05`), step changes falsely score as R3 unless quantized faults are excluded first. No confirmed hardware/firmware cause is claimed.
+
+9. Synchronisation, Clock, Format, and Calibration Limitations
+--------------------------------------------------------------
+- **Cross-Modal Synchronization Status: `UNVERIFIED` across all `53 / 53` runs.**
+  * **`50 / 53` MOV-equipped runs** exhibit direct header clock discrepancies (`EEG/ECG/EMG` fixed placeholder `01.01.00 00.00.00` vs `MOV` dates `20.02.25 16:47:03`..`19:33:xx`).
+  * **`3 / 53` non-MOV runs (`sub-121`)** share uniform anonymized `01.01.00 00.00.00` clocks, which likewise provides no sample-level synchronization proof.
+  * **Matching file durations (`53 / 53`) and `EDF+C` headers (`201 / 201`) DO NOT establish sample-level synchronization** between EEG/ECG/EMG and MOV, or continuous uninterrupted physical acquisition (all BIDS JSON sidecars declare `RecordingType: discontinuous`).
+- **Sensor Unit & Signal Scope Limitations:**
+  * **`267 / 267` GYR channels (100%)** across all 50 MOV-equipped runs report `physical_dimension = g` in EDF headers (`[-1.0, 1.0]`); calibrated angular velocity (`deg/s` or `rad/s`) is unverified and unavailable.
+  * **SpO2 and dedicated respiratory channels (effort/flow/RIP) are absent** from the SeizeIT2 `on005873` recordings.
+
+10. Remaining Uncertainties & Recommendations for Next Research Phase
+---------------------------------------------------------------------
+Before entering signal preprocessing, normalization, temporal graph construction, or ML feature extraction:
+1. **Production Preprocessing Mask & Exclusion Policy:**
+   - Drop the **`8` `CHANNEL_EXCLUSION_RECOMMENDED` channels** cleanly on a per-run basis (`sub-124/run-47` `GYR B`; `sub-125/run-21` `GYR B` + dual `ACC Z`; `sub-125/run-37` dual `ACC Z`; `sub-068/run-05` dual `ACC Z`).
+   - Decide handling policy for the **`6` `REVIEW_REQUIRED` channels**: exclude or treat uncalibrated raw digital `EEG SD ACC X` (`sub-093/run-63`, `sub-096/run-30`), preserve `sub-098/run-03` plateau masks, and review `sub-064/run-01` `EMG SD` rail thresholds in postictal windows.
+   - Apply all **`5,372` interval-level masks** read-only without interpolating across rail-saturated or padded tails.
+2. **Postictal Censoring & Windowing:**
+   - Enforce explicit censoring/masking for the `6` truncated `early_postictal_300s` runs (`1.00 s`, `10.00 s`, `49.00 s`, `277.00 s`, `297.00 s`, `299.00 s` — especially `< 60 s` in `sub-115/run-52`, `sub-125/run-37`, `sub-093/run-63`), never padding missing endpoints with zeros.
+3. **Cross-Modal Architecture Design Constraint:**
+   - Architect multimodal representations (temporal encoders / graph branches) assuming **unverified cross-device sample synchronization** between electrophysiology and wearable movement (`UNVERIFIED`), and restrict gyroscope features to relative/scale-agnostic kinematics until physical unit scaling beyond header `g` is verified or excluded.
+4. **Exploratory Rule R3 Audit Completion:**
+   - Optionally back-fill read-only `R3` telemetry across the remaining `29` runs from Pre-19/Batches 1–4 before deciding whether a periodicity-gated stationary attenuation filter is justified in preprocessing (with active-motion and quantized-channel exclusions).
+
+No feature extraction, filtering, resampling, graph construction, or ML training has been started. Phase 19 screening is complete and awaits user review.

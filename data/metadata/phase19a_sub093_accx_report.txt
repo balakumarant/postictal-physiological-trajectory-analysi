@@ -1,0 +1,58 @@
+NeuroPulse-AI — Phase 19A Case 2 Report: sub-093/ses-01/run-63 EEG SD ACC X Investigation
+=========================================================================================
+
+1. Complete EDF Signal Header & Independent Scaling Check (Tasks 2.1, 2.2 & 2.3)
+--------------------------------------------------------------------------------
+- File: data/raw/sub-093/ses-01/run-63/sub-093_ses-01_task-szMonitoring_run-63_mov.edf
+- Fixed EDF header: 0 | startdate=20.02.25 | starttime=18.43.22 | 3561 x 1.0 s = 3561.0 s
+- Sidecar (sub-093_ses-01_task-szMonitoring_run-63_mov.json): SamplingFrequency=25 Hz, MOVChannelCount=12, RecordingType='discontinuous'
+- Signal[0] `EEG SD ACC X` raw header fields:
+  * label='EEG SD ACC X', dim='g', spr=25 Hz
+  * phys_min=-1, phys_max=0 (DEFECTIVE: phys_max = 0.0)
+  * dig_min=-32768, dig_max=32767
+  * Independent formula: phys = 0.0000152590 * dig + (-0.4999923705)
+  * Max difference vs pipeline decoder `qc_edf_header.py`: 5.551e-17 (exact match, 0 parser bugs)
+
+2. Digital Value Distribution & Scaling Distortion Analysis (Tasks 2.4 & 2.5)
+-----------------------------------------------------------------------------
+- Total samples: 89,025 | Unique digital values: full=156, body=155
+- Body digital quantiles [p0, p5, p50, p95, p100]: {'p0_min': 19856, 'p5': 22805.0, 'p50': 23461.0, 'p95': 24312.0, 'p100_max': 32701, 'eof_dig': 32767}
+- Mapped physical values: [-0.197009, 0.000000] g
+- Representative digital -> mapped physical pairs (top 10 most frequent codes):
+  * dig= 23329 -> phys= -0.144015 g | count= 7,736 ( 8.69%)
+  * dig= 23788 -> phys= -0.137011 g | count= 7,043 ( 7.91%)
+  * dig= 23264 -> phys= -0.145006 g | count= 6,943 ( 7.80%)
+  * dig= 23723 -> phys= -0.138003 g | count= 6,887 ( 7.74%)
+  * dig= 23657 -> phys= -0.139010 g | count= 5,425 ( 6.09%)
+  * dig= 23198 -> phys= -0.146014 g | count= 4,269 ( 4.80%)
+  * dig= 23133 -> phys= -0.147005 g | count= 4,019 ( 4.51%)
+  * dig= 23592 -> phys= -0.140002 g | count= 3,908 ( 4.39%)
+  * dig= 23002 -> phys= -0.149004 g | count= 3,812 ( 4.28%)
+  * dig= 23067 -> phys= -0.148013 g | count= 3,534 ( 3.97%)
+- How `phys_max = 0.0` distorts physical scaling:
+  1. Under `[-1.0, 0.0]`, the zero-g physical code (`0.000000`) is pinned at `dig_max = +32767` (visible in the EOF pad at `dig = 32767 -> 0.000000 g`), instead of `dig = 0 -> 0.0 g` as seen on `ECGEMG SD ACC X` and `EEG SD ACC Y` (`[-1.0, +1.0]`).
+  2. Consequently, active posture/movement samples span `dig in [19856, 32701]` and map linearly to `[-0.197009, -0.001007] g`, with step size `scale = 1/65535 = 1.5259e-5 g/LSB` — HALF the `2/65535 = 3.0518e-5 g/LSB` gain of symmetric `[-1.0, +1.0]` axes! Comparing raw mapped physical values (or vector magnitude sqrt(X^2+Y^2+Z^2)) against Y/Z is therefore mathematically invalid.
+
+3. Cross-Channel Comparison Within sub-093/run-63 (Task 2.6)
+----------------------------------------------------------
+  * [ 0] EEG SD ACC X     | hdr=[  -1.0,   0.0] | uniq=155 | dig_body=[ 19856,  32701] | std_pre=209.31 -> std_ictal=1162.69
+  * [ 1] EEG SD ACC Y     | hdr=[  -1.0,   1.0] | uniq=206 | dig_body=[ -1442,   6028] | std_pre=576.95 -> std_ictal=1235.92
+  * [ 2] EEG SD ACC Z     | hdr=[-0.156, 0.148] | uniq=280 | dig_body=[-32767,  32767] | std_pre=1543.38 -> std_ictal=4550.52
+  * [ 3] EEG SD GYR A     | hdr=[  -1.0,   1.0] | uniq=163 | dig_body=[ -3867,   3243] | std_pre=56.03 -> std_ictal=775.70
+  * [ 4] EEG SD GYR B     | hdr=[  -1.0,   1.0] | uniq=157 | dig_body=[ -3539,   2620] | std_pre=134.41 -> std_ictal=644.86
+  * [ 5] EEG SD GYR C     | hdr=[  -1.0,   1.0] | uniq=158 | dig_body=[ -2949,   5701] | std_pre=34.26 -> std_ictal=736.41
+  * [ 6] ECGEMG SD ACC X  | hdr=[  -1.0,   1.0] | uniq=169 | dig_body=[ -5702,    753] | std_pre=75.89 -> std_ictal=638.31
+  * [ 7] ECGEMG SD ACC Y  | hdr=[  -1.0,   1.0] | uniq=241 | dig_body=[ -5341,   3079] | std_pre=205.10 -> std_ictal=1152.72
+  * [ 8] ECGEMG SD ACC Z  | hdr=[-0.228, 0.038] | uniq=246 | dig_body=[-32768,  32767] | std_pre=1616.41 -> std_ictal=4694.37
+  * [ 9] ECGEMG SD GYR A  | hdr=[  -1.0,   1.0] | uniq=223 | dig_body=[ -5243,   4914] | std_pre=42.60 -> std_ictal=1203.60
+  * [10] ECGEMG SD GYR B  | hdr=[  -1.0,   1.0] | uniq=128 | dig_body=[ -2392,   3309] | std_pre=33.51 -> std_ictal=577.48
+  * [11] ECGEMG SD GYR C  | hdr=[  -1.0,   1.0] | uniq=148 | dig_body=[ -4358,   2883] | std_pre=14.25 -> std_ictal=734.51
+
+4. Dynamic Content Assessment & Usage Decision (Tasks 2.7 & 2.8)
+----------------------------------------------------------------
+- Does raw digital `EEG SD ACC X` retain dynamic signal? YES (unlike `sub-124/run-47` & `sub-125/run-21` GYR B):
+  * Body has 155 unique digital values across `[19856, 32701]` (vs 15-26 on broken GYR B channels).
+  * During preictal rest (`3390-3450 s`), digital std = 209.31 (16 unique levels); during FBTCS seizure (`3450-3512 s`), digital std increases 5.55x to 1162.69 (85 unique levels), tracking ictal dynamics alongside `EEG SD ACC Y` (ictal digital r=0.630) and `Z` (r=-0.083).
+- Decision (Quantitative Use vs Exclusion):
+  * **NOT defensible for calibrated physical-unit (g) quantitative use without recalibration**, and NO ad-hoc gain/offset may be invented or copied from `ACC Y` or `ECGEMG SD ACC X`.
+  * **Retain `REVIEW_REQUIRED`** (do not mark `CHANNEL_EXCLUSION_RECOMMENDED` blindly if only uncalibrated relative temporal variation within X were ever inspected, OR exclude `EEG SD ACC X` from any physical triaxial magnitude / cross-axis calculation unless documented upstream calibration is obtained).

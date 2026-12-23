@@ -1,0 +1,81 @@
+NeuroPulse-AI — Phase 21 Physiological Feature Methodology & Statistical Design Protocol
+========================================================================================
+
+1. Research Scope & Non-Clinical Guardrails
+-------------------------------------------
+Objective: Specify and scientifically validate a non-destructive multimodal feature framework to characterize **patient-specific physiological recovery following focal-to-bilateral tonic-clonic seizures (FBTCS, `sz_foc_f2b`)** across EEG, ECG, EMG, and calibrated accelerometry (ACC) in the Phase 20 consolidated SeizeIT2 cohort (`53` runs, `37` participants, `55` events, `759` channels).
+
+Strict Scope Restrictions:
+- This protocol targets **quantitative recovery trajectory characterization**, NOT seizure prediction, epilepsy diagnosis, SUDEP clinical risk prediction, or therapeutic recommendation.
+- **No feature extraction, signal filtering, resampling, graph building, or ML training has been executed in Phase 21.**
+- Cross-device synchronization remains **`UNVERIFIED`** (`53/53` runs); features are extracted strictly within individual devices/modalities.
+
+---
+
+2. Modality-Specific Feature Methodologies & Safeguards
+-------------------------------------------------------
+
+### A. Behind-the-Ear / Cross-Head EEG (`256 Hz`, `uV`, `53` Runs / `55` Events, `106` Channels)
+- **Cohort Montage Heterogeneity:** Channels occur strictly in 2-channel pairs: `BTEleft SD + CROSStop SD` (`26` runs), `BTEright SD + CROSStop SD` (`16` runs), and bilateral `BTEleft SD + BTEright SD` (`11` runs). Zero EEG channels are excluded (`0` `CHANNEL_EXCLUSION_RECOMMENDED`), `38` are `PASS`, `67` `PASS_WITH_MASKS`, and `1` (`sub-110/run-08 BTEleft SD`) is `REVIEW_REQUIRED` (`CONDITIONAL_MASKED`).
+- **Primary Spectral Features (`EEG_REL_DELTA` [Primary `1.0–4.0 Hz`; `EEG_REL_SUBDELTA_05_1` Exploratory `0.5–1.0 Hz` due to `-6.02 dB` `0.5 Hz` HPF attenuation], `EEG_REL_THETA` [4–8 Hz], `EEG_REL_ALPHA` [8–13 Hz], `EEG_REL_BETA` [13–30 Hz], `EEG_SPECTRAL_ENTROPY` [0.5–30 Hz]):**
+  * Computed via Welch PSD (`4 s` Hann window, `50%` overlap, `0.25 Hz` resolution; Welch 1967, Inouye 1991) after zero-phase `0.5–45 Hz` bandpass (+ optional `50 Hz` European EMU mains notch) computed strictly over unmasked segments (`>=70%` clean samples, `>=3` complete `4 s` subwindows). Upper PSD integration capped at `30 Hz` to mitigate EMG high-frequency spillover into relative power denominators.
+- **Primary Time-Domain Descriptors (`EEG_HJORTH_ACTIVITY`, `EEG_HJORTH_MOBILITY`, `EEG_HJORTH_COMPLEXITY`, Hjorth 1970):**
+  * Computed after `0.5–40 Hz` bandpass **strictly within contiguous unmasked segments** so first/second derivatives never differentiate across `HW_RAIL_SATURATION_2588UV` mask edges.
+- **Secondary & Exploratory Candidates (`EEG_AMP_IQR_UV`, `EEG_LOW_VOLT_PGES_PROXY`, `EEG_MONTAGE_INTERCH_RATIO`):**
+  * Wearable `<10 uV` amplitude suppression fraction (`EEG_LOW_VOLT_PGES_PROXY`) is labeled **exploratory** because classical PGES (`<10 uV`, Lhatoo 2010; Surges 2011) was validated on longer-interelectrode 10–20 scalp arrays rather than shorter behind-the-ear SensorDot pairs (Vandecasteele 2020; Bhagubai 2025).
+  * Inter-channel ratio/correlation (`EEG_MONTAGE_INTERCH_RATIO`) is **exploratory** and strictly restricted to montage-identical subsets (`11` bilateral vs `26` left-CROSStop vs `16` right-CROSStop).
+- **Interpretation Limit:** Behind-the-ear channels reflect local superficial temporal-central potentials only; they do not localize deep mesial temporal, brainstem, or pan-cortical physiological mechanisms.
+
+### B. Single-Lead Wearable ECG (`256 Hz`, `uV`, `49` Runs / `51` Events, `49` Channels)
+- **Eligibility:** Absent in `4` runs (`sub-049/run-02`, `sub-054/run-04`, `sub-058/run-02`, `sub-115/run-12`). `24` `PASS`, `24` `PASS_WITH_MASKS`, `1` `REVIEW_REQUIRED` (`sub-098/run-03 ECG SD`, conditionally usable with mid-run flatline masks).
+- **Primary Metrics (`ECG_MEAN_MEDIAN_HR`, `ECG_RR_MEAN_STD`, `ECG_SQI_CONFIDENCE`):** R-peak series (`0.5–40 Hz` bandpass) gated by `ECG_SQI_CONFIDENCE` and strict rejection of R-peaks adjacent to QC masks without bridging R-R intervals across masked pauses. Median HR is prioritized over mean HR during high-artifact ictal transitions.
+- **Window-Length-Constrained HRV Metrics (Task Force 1996; Munoz 2015; Shaffer & Ginsberg 2017; Arbune 2020; Jeppesen 2020):**
+  * `ECG_HRV_RMSSD`: **Primary** in `>=60 s` bins (`preictal_60s`, `60–120 s`, `120–180 s`, `180–300 s`, pooled `0–300 s`) with `>=20` strictly consecutive non-bridged NN pairs; **secondary** in `30 s` bins (`0–30 s`, `30–60 s`) accompanied by explicit non-stationarity caveat during steep HR recovery.
+  * `ECG_HRV_SDNN`: **Secondary** in `>=120–300 s` bins ONLY (`disallowed` in `30 s` and `60 s` sub-bins).
+  * `ECG_HRV_FREQ_HF_LF` (`HF 0.15–0.40 Hz`, `LF/HF`): **Exploratory** in stationary `180–300 s` / pooled `>=180 s` windows with `<=5%` beat rejection ONLY; **strictly disallowed** in `30 s`, `60 s`, `ictal`, and truncated runs `<180 s`.
+- **Interpretation Limit:** Single-lead wearable ECG HR/HRV are peripheral cardiac-rhythm surrogates; without respiration (`SpO2`/effort belts absent cohort-wide, Bateman 2008), HF power and LF/HF cannot isolate central parasympathetic vs sympathetic autonomic balance or diagnose clinical autonomic neuropathy.
+
+### C. Surface EMG (`256 Hz`, `uV`, `49` Runs / `51` Events, `49` Channels)
+- **Eligibility & Rail Handling:** `7` `PASS`, `40` `PASS_WITH_MASKS`, `2` `REVIEW_REQUIRED` (`sub-064/run-01` `23.58%` rail, `sub-098/run-03` flatline). Worst-case full-window ictal/postictal usability is `76.66%` (`sub-115/run-55`).
+- **Features (`EMG_RMS_AMP_UV`, `EMG_MEDIAN_ABS_UV`, `EMG_IEMG_RATE_UV_S`, `EMG_WAVEFORM_LENGTH_RATE`, `EMG_ZCR_HZ`, `EMG_VAR_UV2`, `EMG_MEDIAN_FREQ_HZ`, `EMG_RAIL_SATURATION_FRACTION`):**
+  * Zero-phase `20–120 Hz` bandpass (+ optional `50 Hz` notch) separates myogenic energy from movement drift below `20 Hz` while staying below the `128 Hz` Nyquist limit of `256 Hz` sampling (Hudgins 1993; Conradsen 2011; Beniczky 2014/2016).
+  * **Zero rail inflation:** All ±2587.95 µV clipped samples (`HW_RAIL_SATURATION_2588UV`) are excluded before RMS/MAV/WL computation, rates are divided by exact clean duration `T_clean_s`, and `EMG_RAIL_SATURATION_FRACTION` is reported as a mandatory covariate so clipped lower bounds are never misread as low muscle tone.
+  * `EMG_ZCR_HZ` uses a noise-floor hysteresis deadzone (`eps_noise`) so thermal chatter during postictal atonia does not inflate crossings. `EMG_MEDIAN_FREQ_HZ` is **secondary** because `128 Hz` Nyquist truncates high-frequency tonic spectral power above `128 Hz`.
+
+### D. Calibrated Accelerometry (`ACC`, `25 Hz`, `g`, `50` MOV Runs / `52` Events, `280` Valid of `288` ACC Ch)
+- **Exclusions Enforced:** Strictly exclude `6` `CHANNEL_EXCLUSION_RECOMMENDED` quantized `ACC Z` axes (`sub-125/run-21`, `sub-125/run-37`, `sub-068/run-05`) and exclude `2` defective `[-1.0, 0.0] g` `EEG SD ACC X` channels (`sub-093/run-63`, `sub-096/run-30`) from physical `g` features (`280` valid calibrated ACC axes preserved). Keep neck (`EEG SD`) and chest (`ECGEMG SD`) SensorDots strictly separate.
+- **Primary & Secondary Features:**
+  * `ACC_AXIS_MEAN_STD_G`: Individual calibrated `X`, `Y`, `Z` means & SDs (`280` ch, preserving posture orientation).
+  * `ACC_VM_MEAN_STD_G` & `ACC_DYNAMIC_ENMO_G` (van Hees 2013): Restricted strictly to **intact 3-axis groups** (`45/50` runs on neck `EEG SD`; `43/46` runs on chest `ECGEMG SD`); defective single axes are never zero-filled.
+  * `ACC_HP_DYN_VAR_G2` (`0.25–10 Hz` per-axis average dynamic variance): Compatible with both 2-axis degraded runs and 3-axis intact runs (`50/50` MOV runs).
+  * `ACC_IMMOBILITY_FRACTION` (Bruno 2020): **Secondary** postictal quiescence metric; quiet sleep cannot be excluded without awake/asleep context and EEG vigilance.
+- **Gyroscope (`GYR`, `267` ch):** Physical units in `g` remain **unverified**; `GYR` is excluded from primary/secondary recovery features (`GYR_RELATIVE_VARIANCE_EXCLUDED_PHYS` exploratory only).
+
+---
+
+3. Experimental R3 ACC Anomaly Sensitivity Protocol
+---------------------------------------------------
+Across `288` ACC channels (`50` MOV runs), `99` channels (`36` MOV runs) show `HIGH_PERIODIC_ATTENUATION_MORPHOLOGY` (`96,403` total R3 candidates, notably `sub-016/run-03`, `sub-015/run-04`, `sub-017/run-01`), and `29` channels show active-motion R3 confusion.
+
+Read-Only Sensitivity Protocol (Strictly Non-Destructive):
+1. Record `R3_rate = R3_hits / N_avail (%)` per bin alongside overlap inside `pre60`, `ictal`, and postictal sub-bins (`ACC_R3_DENSITY_AND_DELTA`, preserved in [phase20_acc_anomaly_cohort_summary.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase20_acc_anomaly_cohort_summary.csv)).
+2. Compute primary ACC features (`ACC_AXIS_MEAN_STD_G`, `ACC_DYNAMIC_ENMO_G`, `ACC_HP_DYN_VAR_G2`) on raw calibrated clean samples (`Pass 1`), then compute parallel sensitivity deltas (`Delta_F = |F(raw) - F(R3_masked)| / |F(raw)|`) only within low-motion bins where R3 candidates are not confounded by active ictal convulsions (`Pass 2`).
+3. Never apply universal R3 deletion across active convulsive segments (`sub-115/run-57` showed `100%` of chest R3 hits occurred inside active ictal motion) and never attribute an unverified firmware/hardware cause.
+
+---
+
+4. Statistical Design, Validation Architecture & Sample-Size Constraints
+----------------------------------------------------------------------
+- **Cohort Geometry & Patient Multiplicity (`n = 37` Subjects, `55` Events):**
+  * Distribution: `27` subjects contribute `1` event; `7` contribute `2` events (`14` events); `sub-121` contributes `3`; `sub-116` contributes `5`; `sub-115` contributes `6` (`3` participants generate `14/55 = 25.5%` of all events).
+  * **`2` Multi-Event Recordings:** `sub-046/run-01` and `sub-110/run-08` each host 2 FBTCS events whose recovery windows interact/overlap within a single recording.
+- **Mandatory Validation Grouping Rules (Zero Patient Leakage):**
+  * **Subject-Level Splitting Only:** All runs and events from any participant MUST reside in the exact same fold (`GroupKFold` / stratified participant-level CV grouped on `participant_id`, stratified on modality presence and postictal completeness). Event-level random splitting is prohibited.
+  * **Participant-Level vs Event-Level Estimands:** Primary trajectory summaries must be evaluated using mixed-effects / generalized estimating equation (GEE) or subject-clustered hierarchical statistics (random intercept for `participant_id`, sensitivity-weighted `1 / n_events_subject`) so `sub-115` (`6` events) and `sub-116` (`5` events) do not dominate unweighted population averages over single-event subjects.
+- **Missingness & Truncation Stratification:**
+  * Run separate sensitivity strata for (`a`) full-300 s uncensored events (`49/55`), (`b`) right-censored survival endpoints retaining all `55/55` events (`6` truncated events preserved at `1.00–299.00 s`), and (`c`) complete-case 4-modality (`43` full-window events) vs modality-specific cohorts (`55` EEG, `51` ECG/EMG, `52` ACC).
+- **Feature Dimensionality & Multiple-Comparison Control:**
+  * With only `37` independent biological subjects, high-dimensional unsupervised feature sweeps guarantee spurious overfitting. Analyses must pre-specify a compact primary feature core (`<= 5–8` primary metrics per modality, hierarchical primary vs secondary vs exploratory tiers) prior to statistical testing, and control family-wise / false discovery rates via **Benjamini-Hochberg FDR** (`q < 0.05`, Benjamini & Hochberg 1995) grouped hierarchically within primary hypothesis families.
+- **Small-Sample Limitation:** Subgroup stratifications by anatomical localization, lateralization, or `awake` vs `asleep` state (`un` values frequent) are severely underpowered at `n = 37` and must be treated strictly as descriptive/hypothesis-generating rather than confirmatory inference.
+
+No model architecture is selected, and no feature extraction or ML training is executed in Phase 21.

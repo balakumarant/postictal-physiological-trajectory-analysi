@@ -1,0 +1,120 @@
+NeuroPulse-AI — Phase 16 Detailed Signal-Quality & Anomaly Investigation Report
+================================================================================
+
+1. Executive Overview & Key Forensic Discovery
+---------------------------------------------
+- Target set: 7 Tier-1 flagged FBTCS recordings (sub-125/run-21, sub-110/run-08, sub-058/run-02,
+  sub-070/run-14, sub-054/run-04, sub-073/run-37, sub-049/run-02).
+- Major mechanistic discovery across SeizeIT2 electrophysiology EDFs:
+  Every non-EOF flatline observed in sub-110, sub-058, sub-054, sub-070, and sub-073 occurs
+  precisely at +/-2587.9 uV (+/- 2.588 mV), which is well inside EDF header bounds [phys_min, phys_max]
+  (e.g., [-5212, +5252] uV). This reflects internal SensorDot front-end/ADC saturation at +/-2.588 mV
+  prior to EDF export scaling. Because +/-1-2 LSB filter/export ripple intermittently breaks exact
+  digital equality, exact-equality 1 s flatline checks fragmented long saturation episodes and
+  completely missed trailing/intermittent saturation blocks with LSB dither (notably sub-073 ECG/EMG
+  and the pre-padding rail phase in sub-070).
+
+2. Run-by-Run Forensic Findings
+-------------------------------
+2.1 sub-125 / ses-01 / run-21 (5,940 s; FBTCS [4,964, 5,534) s; modalities: eeg, ecg, emg, mov)
+  - EEG (BTEright SD, CROSStop SD), ECG (ECG SD), EMG (EMG SD): ALL 4 electrophysiology channels are
+    100% clean before benign EDF trailing physical-zero padding of 0.7773-0.8867 s at [5939.11, 5940.00) s
+    (non-zero digital constants [240, -195, 2007, 483] mapping within 0.13 uV of 0.0 uV).
+  - MOV clean channels: EEG SD ACC X/Y, ECGEMG SD ACC X/Y, EEG SD GYR A/C, ECGEMG SD GYR A/B/C all show
+    normal temporal variation and 0 non-tail clipping (GYR channels carry physical_dimension='g' label).
+  - MOV defective channels (UNUSABLE quantitatively):
+    * EEG SD GYR B: hdr_phys=[-1.0, 0.0] (defective upper bound 0.0), 10 total digital levels
+      (9 body levels 28376..28900 spaced by 65-66 counts centered near -0.063 nominal g; std=0.001151;
+      only 7 levels during 570 s FBTCS). Final 22 samples [148478, 148500) at 5939.12-5940.00 s
+      are EOF zero-padding (0.000000) that alias to dig_max=32767 because phys_max=0.0.
+    * EEG SD ACC Z: hdr_phys=[-32.768, 22.0], 55 coarse integer levels (median dig step 1197 = 1.0 unit);
+      91.968% (136,572/148,500) pinned at dig=-32767 (dig_min+1 -> -32.767164), uninterrupted from 0 to
+      4,009.48 s; 3 samples at dig_max=32767 (incl 2-sample clip [130324, 130326) at 5212.96-5213.04 s).
+    * ECGEMG SD ACC Z: hdr_phys=[-32.768, 32.767], 67 exact 1000-count integer levels;
+      91.303% (135,585/148,500) at dig_min=-32768 and 1.326% (1,969/148,500) at dig_max=32767
+      (238 clip runs >=2 samples; 106 constant >=1s runs = 5,467.28 s; 99.92% clipped in FBTCS).
+
+2.2 sub-110 / ses-01 / run-08 (29,684 s; 2 FBTCS events: [3,502, 3,591) s & [18,655, 18,744) s)
+  - EOF physical-zero padding: all 4 electrophysiology channels drop to physical ~0 uV at 29,678.13-29,678.17 s
+    through 29,684.0000 s (5.8320-5.8711 s; MOV shuts off cleanly at 5.68-7.76 s before EOF).
+  - Hardware rail saturation (+/-2588 uV):
+    * eeg:BTEleft SD: rail_blocks>=1s=55, rail_total=7832.80s (26.39% of run)
+    * eeg:CROSStop SD: rail_blocks>=1s=60, rail_total=276.10s (0.93% of run)
+    * ecg:ECG SD: rail_blocks>=1s=4, rail_total=87.69s (0.30% of run)
+    * emg:EMG SD: rail_blocks>=1s=71, rail_total=236.71s (0.80% of run)
+  - Is BTEleft SD persistently unusable? NO — clear temporal bifurcation:
+    * [0, 20,413.0) s (~5.67 hours): 99.72% clean (only 0.28% rail: brief 9115-9120 s & 19547-19617 s spikes);
+      FBTCS Event 1 (3,442-3,891 s) is 100.00% clean across BTEleft, CROSStop, and ECG; Event 2 preictal
+      (18,595-18,655 s) is 100.00% clean, Event 2 ictal has brief high-amplitude peaks (1.20 s near 2588 uV
+      simultaneous on BTEleft & CROSStop), and Event 2 postictal is >99.97% rail-free.
+    * [20,413.0, 29,678.2) s (~2.57 hours): 86.73% pinned at +2587.90 uV rail, though temporary recoveries
+      occur (notably 25,496-26,071 s with >490 s valid EEG, std ~214-354 uV). Channel-concentrated defect:
+      CROSStop (98.96% free), ECG (99.69% free), and EMG (99.09% rail-free) recover cleanly.
+
+2.3 sub-058 / ses-01 / run-02 (35,219 s; FBTCS [2,390, 2,516) s; modalities: eeg, mov)
+  - EOF physical-zero padding: BTEleft 7.5820 s [35211.4180, 35219.0000); CROSStop 7.6055 s [35211.3945, 35219.0000).
+  - Intermittent +/-2588 uV hardware rail saturation:
+    * BTEleft SD: 87 rail blocks >=1s totaling 401.09 s (1.14%; 1.18% sample-level near-rail);
+      98.82% valid physiological EEG between bursts (median |amp|=194.50 uV, std=396.18 uV).
+    * CROSStop SD: 134 rail blocks >=1s totaling 1,228.82 s (3.49%; 3.57% sample-level near-rail);
+      96.42% valid physiological EEG between bursts (median |amp|=110.23 uV, std=585.58 uV).
+    * Simultaneous overlap: ~375.88 s (almost all BTEleft bursts coincide with CROSStop, plus additional
+      CROSStop-only bursts). In FBTCS windows: preictal [2330, 2390) is 100.00% clean on both channels;
+      ictal [2390, 2516) has 4.35 s (3.45%) rail on BTEleft & 6.86 s (5.44%) on CROSStop;
+      early postictal [2516, 2816) has 0.58 s (0.19%) on BTEleft & 9.82 s (3.27%) on CROSStop.
+  - Verdict: SUITABLE for partial-window / artifact-masked EEG analysis (do NOT use unmasked epochs).
+
+2.4 sub-070 / ses-01 / run-14 (20,351 s; FBTCS [240, 339) s; modalities: eeg, ecg, emg, mov)
+  - Staggered two-device end-of-session disconnect + physical-zero padding:
+    * Chest ECGEMG SD disconnects ~10.8 s earlier: ECG/EMG pin at +2587.68 uV hardware rail from
+      20,259.51/20,259.30 s to 20,307.1250 s (47.61/47.82 s, missed by exact flat_1s due to 0.80 uV dither),
+      then drop to EOF physical-zero padding at 20,307.2031-20,351.0000 s (43.7969 s; MOV ECGEMG tail 44.08-44.20 s).
+    * Scalp EEG SD pins at +2587.66-2587.71 uV rail from 20,270.15/20,270.20 s to 20,312.93/20,313.03 s
+      (42.77/42.83 s), then drops to EOF physical-zero padding at 20,313.0938-20,351.0000 s (37.9062 s; MOV EEG 37.96-38.04 s).
+  - Zero earlier signal-quality anomalies. Preictal [180,240), ictal [240,339), early postictal [339,639) are >19,600 s
+    earlier and 100% unaffected. Valid recording remaining after FBTCS offset (339.0 s):
+    EEG = 19,931.15 s before rail / 19,974.09 s before pad; ECG = 19,920.51 s; EMG = 19,920.30 s (~5.53 hours).
+
+2.5 sub-054 / run-04, sub-073 / run-37, and sub-049 / run-02
+  - sub-054 / run-04 (56,753 s; FBTCS [11,683, 11,727) s; eeg, mov):
+    * Trailing EOF physical-zero pad: BTEright 10.4805 s [56742.5195, 56753.0); CROSStop 10.4492 s [56742.5508, 56753.0).
+    * Earlier non-ictal +/-2588 uV rail bursts in just 4 tight time clusters (~4895-4899 s, ~5286-5361 s,
+      ~41272-41275 s, ~50600-50633 s): 9 blocks (48.62 s) on BTEright, 8 blocks (58.68 s) on CROSStop (>99.8% valid).
+    * FBTCS preictal/ictal/postictal windows are 100.00% clean (CROSStop has only 0.02 s single-spike >=2580 uV ictal).
+  - sub-073 / run-37 (13,227 s; FBTCS [2,449, 2,593) s + 3 non-FBTCS hyperkinetic seizures; eeg, ecg, emg, mov):
+    * EEG EOF physical-zero pad: 2.4219 s [13224.5781, 13227.0) on BTEleft & CROSStop (MOV EEG SD tail 3.04-3.20 s).
+    * Hidden +/-2588 uV rail saturation MISSED by Phase 15 (due to +/-0.8 uV LSB dither):
+      ECG SD [-2587.66 uV] & EMG SD [+2587.70 uV] saturate continuously across [13188.14, 13227.00) s (~38.54-38.79 s
+      split only by a single sample transient at 13201.0 s) right to EOF! Also BTEleft (5 blocks, 8.58 s, incl
+      1.53 s at [2614.98, 2616.52) inside early postictal) & CROSStop (3 blocks, 12.78 s). Over 99% of preictal/
+      ictal/postictal remains usable, though ictal BTEleft/EMG show brief tonic-clonic high-amplitude excursions.
+  - sub-049 / run-02 (35,875 s; FBTCS [30,380, 30,864) s; eeg, mov):
+    * Completely clean throughout until EOF physical-zero padding at [35873.0586, 35875.0) (BTEleft 1.9414 s)
+      and [35873.0195, 35875.0) (CROSStop 1.9805 s). Zero +/-2588 uV saturation; 100.00% usable event windows.
+
+3. Final Questions Summary (See phase16_event_window_usability.csv & phase16_detection_threshold_review.txt)
+--------------------------------------------------------------------------------------------------------
+Q1 Unusable channels: sub-125/run-21 MOV [EEG SD GYR B, EEG SD ACC Z, ECGEMG SD ACC Z] are persistently
+   unusable quantitatively. sub-110/run-08 EEG BTEleft SD is severely degraded (86.7% saturated) after 20,413 s,
+   while remaining usable in its first ~5.67 hours (covering FBTCS Ev1 and pre-20.4k s Ev2).
+Q2 Trailing EDF padding only: sub-049/run-02 is purely benign EOF padding (1.94-1.98 s); sub-125/run-21
+   electrophysiology (EEG/ECG/EMG) is purely benign EOF padding (0.78-0.89 s), whereas its MOV modality fails.
+   sub-070/run-14 is an end-of-recording-only disconnect (42.8-47.8 s rail immediately preceding 37.9-43.8 s padding),
+   leaving >5.5 hours of clean post-offset signal.
+Q3 Usable recordings/modalities: all 7 runs retain >94-100% usable EEG/ECG/EMG around FBTCS event windows once
+   masking is applied to sub-058 ictal/postictal, sub-110 late recording (>20,413 s), and sub-073 postictal BTEleft.
+   All non-defective MOV channels (all 6 other runs + 9/12 sub-125 MOV channels) retain clean waveforms (noting GYR_dim_g).
+Q4 Threshold review: Phase 15 exact digital equality is overly broad on 25 Hz MOV rest data yet under-sensitive to
+   +/-2588 uV SensorDot hardware rail saturation and dig_min+1 clipping; detailed fixes are in phase16_detection_threshold_review.txt.
+Q5 Event-window usable coverage: quantified per-event, per-window, per-channel in phase16_event_window_usability.csv.
+Q6 Future QC flags: EOF_PHYSICAL_ZERO_PAD vs EOF_SHORT_PAD_BENIGN, HW_RAIL_SATURATION_2588UV, NEAR_BOUND_PINNING,
+   DEFECTIVE_PHYS_BOUNDS, STUCK_QUANTIZED_CHANNEL, GYR_DIM_G_METADATA_ONLY, VALID_STATIONARY_MOV_OK, UNVERIFIED_CLOCK_SYNC.
+Q7 Cohort-wide QC pipeline readiness: YES — these 7 deep audits plus Phase 13 resolve every observed anomaly class and
+   define exact deterministic rules ready for cohort-wide Phase 17 deployment after user review.
+
+4. Plots Generated (results/phase16_signal_quality/)
+---------------------------------------------------
+- sub125_run21_accz_gyrb_anomalies.svg
+- sub110_run08_multimodal_rail_timeline.svg
+- sub058_sub054_rail_timeline.svg
+- sub070_sub073_sub049_tail_anatomy.svg

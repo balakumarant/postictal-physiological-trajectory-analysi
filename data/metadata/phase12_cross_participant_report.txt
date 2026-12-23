@@ -1,0 +1,122 @@
+NeuroPulse-AI — Phase 12 Cross-Participant Representative Recording Validation Report
+===================================================================================
+
+1. Selected Representative Cases & Download Verification
+------------------------------------------------------
+- Planned & verified new downloads (Cases A, B, C): 9 EDF files, 49444382 bytes (47.1538 MiB)
+  * [Case_A_EEG_MOV] sub-115/run-12 EEG: 23883092 B (expected=23883092, size_match=True, edf_header_match=True, status=downloaded, http=200)
+  * [Case_A_EEG_MOV] sub-115/run-12 MOV: 11838920 B (expected=11838920, size_match=True, edf_header_match=True, status=downloaded, http=200)
+  * [Case_B_EEG_ECG_EMG] sub-121/run-64 EEG: 2098358 B (expected=2098358, size_match=True, edf_header_match=True, status=downloaded, http=200)
+  * [Case_B_EEG_ECG_EMG] sub-121/run-64 ECG: 1154486 B (expected=1154486, size_match=True, edf_header_match=True, status=downloaded, http=200)
+  * [Case_B_EEG_ECG_EMG] sub-121/run-64 EMG: 1154486 B (expected=1154486, size_match=True, edf_header_match=True, status=downloaded, http=200)
+  * [Case_C_All_Four] sub-124/run-47 EEG: 3413886 B (expected=3413886, size_match=True, edf_header_match=True, status=downloaded, http=200)
+  * [Case_C_All_Four] sub-124/run-47 ECG: 1878142 B (expected=1878142, size_match=True, edf_header_match=True, status=downloaded, http=200)
+  * [Case_C_All_Four] sub-124/run-47 EMG: 1878142 B (expected=1878142, size_match=True, edf_header_match=True, status=downloaded, http=200)
+  * [Case_C_All_Four] sub-124/run-47 MOV: 2144870 B (expected=2144870, size_match=True, edf_header_match=True, status=downloaded, http=200)
+
+- Baseline: sub-085/ses-01/run-42 | modalities=eeg|ecg|emg|mov | onset=748.0s, dur=72.0s, rec_dur=3529.0s | reason: Four-modality baseline from Phases 9-11
+- Case_A_EEG_MOV: sub-115/ses-01/run-12 | modalities=eeg|mov | onset=18485.0s, dur=86.0s, rec_dur=20986.0s | reason: Representative run missing ECG and EMG
+- Case_B_EEG_ECG_EMG: sub-121/ses-01/run-64 | modalities=eeg|ecg|emg | onset=1056.0s, dur=168.0s, rec_dur=1843.0s | reason: Representative run missing MOV
+- Case_C_All_Four: sub-124/ses-01/run-47 | modalities=eeg|ecg|emg|mov | onset=951.0s, dur=438.0s, rec_dur=2999.0s | reason: Independent 4-modality participant with compact size (8.88 MiB), 12-ch MOV, and 1,610 s postictal window
+
+2. Cross-Participant Comparison Table (Recording Level)
+-------------------------------------------------------
+### Baseline — sub-085 / ses-01 / run-42
+  - Available modalities: eeg|ecg|emg|mov
+  - EDF formats: {'eeg': 'EDF+C (EDF+ Continuous)', 'ecg': 'EDF+C (EDF+ Continuous)', 'emg': 'EDF+C (EDF+ Continuous)', 'mov': 'EDF+C (EDF+ Continuous)'}
+  - BIDS sidecar RecordingType: {'eeg': 'discontinuous', 'ecg': 'discontinuous', 'emg': 'discontinuous', 'mov': 'discontinuous'}
+  - Recording durations (s): {'eeg': 3529.0, 'ecg': 3529.0, 'emg': 3529.0, 'mov': 3529.0} (records: {'eeg': 3529, 'ecg': 3529, 'emg': 3529, 'mov': 3529})
+  - Sampling frequencies (Hz): {'eeg': [256.0], 'ecg': [256.0], 'emg': [256.0], 'mov': [25.0]} | Phys channel counts: {'eeg': 2, 'ecg': 1, 'emg': 1, 'mov': 12}
+  - Header startdates: {'eeg': '01.01.00', 'ecg': '01.01.00', 'emg': '01.01.00', 'mov': '20.02.25'} | starttimes: {'eeg': '00.00.00', 'ecg': '00.00.00', 'emg': '00.00.00', 'mov': '18.28.48'}
+  - EDF+ TAL discontinuities: {'eeg': 0, 'ecg': 0, 'emg': 0, 'mov': 0}
+  - Electrophysiology (EEG/ECG/EMG) quality: flatlines>=1s=0, clip_runs>=0.1s=0
+  - GYR physical_dimension in EDF header: ['g']
+  - Cross-modal correlation checks:
+      * preictal_60s [688-748s] neck_vs_chest_acc_jerk_25hz: r(0)=0.1838, max_r=0.1838 at lag=+0.000s
+      * preictal_60s [688-748s] neck_vs_chest_acc_1s_rms: r(0)=0.5080, max_r=0.5080 at lag=+0.000s
+      * ictal [748-820s] neck_vs_chest_acc_jerk_25hz: r(0)=0.6398, max_r=0.7200 at lag=+0.160s
+      * ictal [748-820s] neck_vs_chest_acc_1s_rms: r(0)=0.9604, max_r=0.9604 at lag=+0.000s
+      * postictal_300s [820-1120s] neck_vs_chest_acc_jerk_25hz: r(0)=0.3884, max_r=0.4188 at lag=+0.120s
+      * postictal_300s [820-1120s] neck_vs_chest_acc_1s_rms: r(0)=0.7561, max_r=0.7561 at lag=+0.000s
+      * peri_ictal [688-1120s] neck_vs_chest_acc_jerk_25hz: r(0)=0.6988, max_r=0.7502 at lag=+0.160s
+      * peri_ictal [688-1120s] neck_vs_chest_acc_1s_rms: r(0)=0.9054, max_r=0.9054 at lag=+0.000s
+      * full_recording [0-3529s] neck_vs_chest_acc_jerk_25hz: r(0)=0.5606, max_r=0.5949 at lag=+0.160s
+      * full_recording [0-3529s] neck_vs_chest_acc_1s_rms: r(0)=0.7828, max_r=0.7828 at lag=+0.000s
+
+### Case_A_EEG_MOV — sub-115 / ses-01 / run-12
+  - Available modalities: eeg|mov
+  - EDF formats: {'eeg': 'EDF+C (EDF+ Continuous)', 'mov': 'EDF+C (EDF+ Continuous)'}
+  - BIDS sidecar RecordingType: {'eeg': 'discontinuous', 'mov': 'discontinuous'}
+  - Recording durations (s): {'eeg': 20986.0, 'mov': 20986.0} (records: {'eeg': 20986, 'mov': 20986})
+  - Sampling frequencies (Hz): {'eeg': [256.0], 'mov': [25.0]} | Phys channel counts: {'eeg': 2, 'mov': 9}
+  - Header startdates: {'eeg': '01.01.00', 'mov': '20.02.25'} | starttimes: {'eeg': '00.00.00', 'mov': '19.13.40'}
+  - EDF+ TAL discontinuities: {'eeg': 0, 'mov': 0}
+  - Electrophysiology (EEG/ECG/EMG) quality: flatlines>=1s=0, clip_runs>=0.1s=0
+  - GYR physical_dimension in EDF header: ['g']
+  - Cross-modal correlation checks:
+      * preictal_60s [18425-18485s] eeg_ac_rms_vs_neck_acc_1s: r(0)=0.2044, max_r=0.4561 at lag=-3.000s
+      * ictal [18485-18571s] eeg_ac_rms_vs_neck_acc_1s: r(0)=0.7843, max_r=0.8006 at lag=+3.000s
+      * postictal_300s [18571-18871s] eeg_ac_rms_vs_neck_acc_1s: r(0)=0.3907, max_r=0.4298 at lag=+23.000s
+      * peri_ictal [18425-18871s] eeg_ac_rms_vs_neck_acc_1s: r(0)=0.6178, max_r=0.6178 at lag=+0.000s
+      * full_recording [0-20986s] eeg_ac_rms_vs_neck_acc_1s: r(0)=0.3173, max_r=0.3173 at lag=+0.000s
+  - Note: MOV file contains 9 channels (['EEG SD ACC X', 'EEG SD ACC Y', 'EEG SD ACC Z', 'EEG SD GYR A', 'EEG SD GYR B', 'EEG SD GYR C', 'ECGEMG SD GYR A', 'ECGEMG SD GYR B', 'ECGEMG SD GYR C']); chest ECGEMG SD channels absent, so inter-SensorDot clock alignment cannot be tested.
+
+### Case_B_EEG_ECG_EMG — sub-121 / ses-01 / run-64
+  - Available modalities: eeg|ecg|emg
+  - EDF formats: {'eeg': 'EDF+C (EDF+ Continuous)', 'ecg': 'EDF+C (EDF+ Continuous)', 'emg': 'EDF+C (EDF+ Continuous)'}
+  - BIDS sidecar RecordingType: {'eeg': 'discontinuous', 'ecg': 'discontinuous', 'emg': 'discontinuous'}
+  - Recording durations (s): {'eeg': 1843.0, 'ecg': 1843.0, 'emg': 1843.0} (records: {'eeg': 1843, 'ecg': 1843, 'emg': 1843})
+  - Sampling frequencies (Hz): {'eeg': [256.0], 'ecg': [256.0], 'emg': [256.0]} | Phys channel counts: {'eeg': 2, 'ecg': 1, 'emg': 1}
+  - Header startdates: {'eeg': '01.01.00', 'ecg': '01.01.00', 'emg': '01.01.00'} | starttimes: {'eeg': '00.00.00', 'ecg': '00.00.00', 'emg': '00.00.00'}
+  - EDF+ TAL discontinuities: {'eeg': 0, 'ecg': 0, 'emg': 0}
+  - Electrophysiology (EEG/ECG/EMG) quality: flatlines>=1s=4, clip_runs>=0.1s=0
+  - GYR physical_dimension in EDF header: n/a (no MOV)
+  - Cross-modal correlation checks:
+      * preictal_60s [996-1056s] eeg_vs_emg_1s_std: r(0)=0.1600, max_r=0.5126 at lag=-14.000s
+      * ictal [1056-1224s] eeg_vs_emg_1s_std: r(0)=0.2590, max_r=0.2590 at lag=+0.000s
+      * postictal_300s [1224-1524s] eeg_vs_emg_1s_std: r(0)=-0.0514, max_r=0.1132 at lag=+6.000s
+      * full_recording [0-1843s] eeg_vs_emg_1s_std: r(0)=0.1975, max_r=0.2151 at lag=+6.000s
+  - Note: MOV modality is absent; cross-SensorDot (EEG SD vs ECGEMG SD) mechanical motion lag cannot be measured. Header timestamps are uniformly de-identified ('01.01.00' / '00.00.00'), which proves neither synchronisation nor desynchronisation.
+
+### Case_C_All_Four — sub-124 / ses-01 / run-47
+  - Available modalities: eeg|ecg|emg|mov
+  - EDF formats: {'eeg': 'EDF+C (EDF+ Continuous)', 'ecg': 'EDF+C (EDF+ Continuous)', 'emg': 'EDF+C (EDF+ Continuous)', 'mov': 'EDF+C (EDF+ Continuous)'}
+  - BIDS sidecar RecordingType: {'eeg': 'discontinuous', 'ecg': 'discontinuous', 'emg': 'discontinuous', 'mov': 'discontinuous'}
+  - Recording durations (s): {'eeg': 2999.0, 'ecg': 2999.0, 'emg': 2999.0, 'mov': 2999.0} (records: {'eeg': 2999, 'ecg': 2999, 'emg': 2999, 'mov': 2999})
+  - Sampling frequencies (Hz): {'eeg': [256.0], 'ecg': [256.0], 'emg': [256.0], 'mov': [25.0]} | Phys channel counts: {'eeg': 2, 'ecg': 1, 'emg': 1, 'mov': 12}
+  - Header startdates: {'eeg': '01.01.00', 'ecg': '01.01.00', 'emg': '01.01.00', 'mov': '20.02.25'} | starttimes: {'eeg': '00.00.00', 'ecg': '00.00.00', 'emg': '00.00.00', 'mov': '19.30.20'}
+  - EDF+ TAL discontinuities: {'eeg': 0, 'ecg': 0, 'emg': 0, 'mov': 0}
+  - Electrophysiology (EEG/ECG/EMG) quality: flatlines>=1s=0, clip_runs>=0.1s=0
+  - GYR physical_dimension in EDF header: ['g']
+  - Cross-modal correlation checks:
+      * preictal_60s [891-951s] neck_vs_chest_acc_jerk_25hz: r(0)=0.6948, max_r=0.6948 at lag=+0.000s
+      * preictal_60s [891-951s] neck_vs_chest_acc_1s_rms: r(0)=0.8656, max_r=0.8656 at lag=+0.000s
+      * ictal [951-1389s] neck_vs_chest_acc_jerk_25hz: r(0)=0.8272, max_r=0.8272 at lag=+0.000s
+      * ictal [951-1389s] neck_vs_chest_acc_1s_rms: r(0)=0.9417, max_r=0.9417 at lag=+0.000s
+      * postictal_300s [1389-1689s] neck_vs_chest_acc_jerk_25hz: r(0)=0.6589, max_r=0.6589 at lag=+0.000s
+      * postictal_300s [1389-1689s] neck_vs_chest_acc_1s_rms: r(0)=0.8548, max_r=0.8548 at lag=+0.000s
+      * peri_ictal [891-1689s] neck_vs_chest_acc_jerk_25hz: r(0)=0.8254, max_r=0.8254 at lag=+0.000s
+      * peri_ictal [891-1689s] neck_vs_chest_acc_1s_rms: r(0)=0.9358, max_r=0.9358 at lag=+0.000s
+      * full_recording [0-2999s] neck_vs_chest_acc_jerk_25hz: r(0)=0.7855, max_r=0.7855 at lag=+0.000s
+      * full_recording [0-2999s] neck_vs_chest_acc_1s_rms: r(0)=0.9047, max_r=0.9047 at lag=+0.000s
+
+3. Structured Cross-Participant Synthesis (Computed Dynamically)
+----------------------------------------------------------------
+A. Findings Observed in Multiple Recordings:
+   - EDF container formats observed across all 13 EDF files: ['EDF+C (EDF+ Continuous)'] vs BIDS sidecar RecordingType: ['discontinuous'].
+   - EDF+ TAL timestamp discontinuities across all 13 EDF files: 0 non-zero files (details=none — 0 discontinuities across all files).
+   - Header timestamp mismatches within runs (between modalities): 3 / 4 runs ([('sub-085', 'run-42'), ('sub-115', 'run-12'), ('sub-124', 'run-47')]).
+   - Total NaN/Inf samples across all inspected channels: 0.
+   - Electrophysiology (EEG/ECG/EMG) flatlines>=1s: [('sub-121', 'eeg', 'BTEleft SD', 1), ('sub-121', 'eeg', 'CROSStop SD', 1), ('sub-121', 'ecg', 'ECG SD', 1), ('sub-121', 'emg', 'EMG SD', 1)]; sustained clipping>=0.1s: 0 across all 4 participants.
+   - GYR physical_dimension values across all MOV-equipped runs (['sub-085', 'sub-115', 'sub-124']): ['g'].
+
+B. Findings Specific to One Recording:
+   - Baseline (sub-085/run-42): modalities=eeg|ecg|emg|mov, event_dur=72.0s, MOV_channels=['EEG SD ACC X', 'EEG SD ACC Y', 'EEG SD ACC Z', 'EEG SD GYR A', 'EEG SD GYR B', 'EEG SD GYR C', 'ECGEMG SD ACC X', 'ECGEMG SD ACC Y', 'ECGEMG SD ACC Z', 'ECGEMG SD GYR A', 'ECGEMG SD GYR B', 'ECGEMG SD GYR C'].
+   - Case_A_EEG_MOV (sub-115/run-12): modalities=eeg|mov, event_dur=86.0s, MOV_channels=['EEG SD ACC X', 'EEG SD ACC Y', 'EEG SD ACC Z', 'EEG SD GYR A', 'EEG SD GYR B', 'EEG SD GYR C', 'ECGEMG SD GYR A', 'ECGEMG SD GYR B', 'ECGEMG SD GYR C'].
+   - Case_B_EEG_ECG_EMG (sub-121/run-64): modalities=eeg|ecg|emg, event_dur=168.0s, MOV_channels=none.
+   - Case_C_All_Four (sub-124/run-47): modalities=eeg|ecg|emg|mov, event_dur=438.0s, MOV_channels=['EEG SD ACC X', 'EEG SD ACC Y', 'EEG SD ACC Z', 'EEG SD GYR A', 'EEG SD GYR B', 'EEG SD GYR C', 'ECGEMG SD ACC X', 'ECGEMG SD ACC Y', 'ECGEMG SD ACC Z', 'ECGEMG SD GYR A', 'ECGEMG SD GYR B', 'ECGEMG SD GYR C'].
+
+C. Findings That Remain Uncertain:
+   - True sub-second / sample-level hardware clock alignment between neck (EEG SD) and chest (ECGEMG SD) devices cannot be proven from EDF headers or envelope correlation.
+   - Physical calibration units of GYR channels remain unverified without manufacturer/dataset unit documentation.
+   - Whether any of the remaining 49 uninspected FBTCS runs contain EDF+D discontinuities or signal dropouts.

@@ -1,0 +1,58 @@
+NeuroPulse-AI — Phase 24A: Feature Extraction Readiness & Implementation Audit Report
+====================================================================================
+
+1. Specification Inventory Reconciliation (Task 1)
+--------------------------------------------------
+- Active Specification (`phase21a_feature_specification_matrix.csv`): 37 total rows
+  * Priority breakdown: primary=23, secondary=6, exploratory=8
+  * Reconciled against baseline count (36): 23 primary + 6 secondary + 7 Phase-21A exploratory + 1 Phase-22C added exploratory sub-delta (`EEG_REL_SUBDELTA_05_1`, 0.5-1.0 Hz) = 37 total rows.
+- All rows marked `implementation_status = not implemented`: True (0 features implemented in src/).
+- Frozen Preprocessing Provenance: `phase22c_frozen_v1.0` (`phase23_processing_manifest.csv`: 567 bundles, 53/53 runs, 759/759 channels).
+
+2. True Post-Mask, Post-Trim Event-Window Eligibility Across All 55 FBTCS Events (Task 3)
+------------------------------------------------------------------------------------------
+Window               | Obs | EEG_4s | EEG_8s | EEG_Hj | EEG_Dual | ECG_HR | RMSSD | SDNN | LF/HF* | EMG_Amp | EMG_MF | Neck(VM3/VM2/HP) | Chest(VM3/VM2/HP)
+--------------------------------------------------------------------------------------------------------------------------------------------
+pre_60s              |  55 |     55 |     55 |     55 |       55 |     51 |    51 |    0 |      0 |      51 |     51 | 47/ 5/52        | 45/ 3/48
+ictal                |  55 |     55 |     50 |     55 |        0 |     51 |     0 |    0 |      0 |      51 |     51 | 47/ 5/52        | 45/ 3/48
+post_000_030         |  55 |     53 |      0 |     53 |       52 |     46 |    46 |    0 |      0 |      47 |     47 | 46/ 4/50        | 44/ 2/46
+post_030_060         |  53 |     52 |      0 |     52 |       52 |     47 |    47 |    0 |      0 |      45 |     43 | 46/ 3/49        | 43/ 2/45
+post_060_120         |  52 |     52 |     52 |     52 |       52 |     47 |    47 |    0 |      0 |      47 |     47 | 46/ 3/49        | 43/ 2/45
+post_120_180         |  52 |     51 |     51 |     51 |       51 |     48 |    48 |    0 |      0 |      47 |     47 | 46/ 3/49        | 43/ 2/45
+post_180_300         |  52 |     51 |     51 |     51 |       51 |     48 |    48 |   45 |      0 |      48 |     48 | 46/ 3/48        | 43/ 2/44
+post_000_300_pooled  |  55 |     51 |     51 |     51 |        0 |     48 |    48 |   47 |     47 |      48 |     48 | 46/ 3/49        | 43/ 2/45
+  * LF/HF* is strictly exploratory candidate pending HR stationarity slope verification on >=180 s observed pooled segments; RESPIRATION ABSENT.
+
+3. Six Right-Censored Postictal Truncations Preserved (Zero Padding / Imputation)
+----------------------------------------------------------------------------------
+  * sub-025/run-04 (sub-025_ses-01_run-04_ev01): obs=277.0 s / 300.0 s | EEG_min=276.38 s | ECG=276.38 s | EMG=273.63 s | SDNN=ELIGIBLE_PRIMARY_TREND_CAVEAT | LF/HF=EXPLORATORY_CANDIDATE_STATIONARITY_PENDING
+  * sub-093/run-63 (sub-093_ses-01_run-63_ev01): obs=49.0 s / 300.0 s | EEG_min=48.32 s | ECG=48.5 s | EMG=45.2 s | SDNN=INELIGIBLE_COVERAGE_LT_120S | LF/HF=INELIGIBLE_LT_180S_OR_TRUNCATED
+  * sub-115/run-52 (sub-115_ses-01_run-52_ev01): obs=1.0 s / 300.0 s | EEG_min=0.5 s | ECG=0.5 s | EMG=0.5 s | SDNN=INELIGIBLE_COVERAGE_LT_120S | LF/HF=INELIGIBLE_LT_180S_OR_TRUNCATED
+  * sub-116/run-24 (sub-116_ses-01_run-24_ev01): obs=297.0 s / 300.0 s | EEG_min=296.5 s | ECG=296.5 s | EMG=296.5 s | SDNN=ELIGIBLE_PRIMARY_TREND_CAVEAT | LF/HF=EXPLORATORY_CANDIDATE_STATIONARITY_PENDING
+  * sub-121/run-80 (sub-121_ses-01_run-80_ev01): obs=299.0 s / 300.0 s | EEG_min=298.04 s | ECG=298.04 s | EMG=298.04 s | SDNN=ELIGIBLE_PRIMARY_TREND_CAVEAT | LF/HF=EXPLORATORY_CANDIDATE_STATIONARITY_PENDING
+  * sub-125/run-37 (sub-125_ses-01_run-37_ev01): obs=10.0 s / 300.0 s | EEG_min=9.32 s | ECG=9.34 s | EMG=9.34 s | SDNN=INELIGIBLE_COVERAGE_LT_120S | LF/HF=INELIGIBLE_LT_180S_OR_TRUNCATED
+
+4. Unresolved Feature Definition / Alignment Items Requiring Approval Before Phase 24B (10 Features)
+--------------------------------------------------------------------------------------------------------------------
+  * EEG_HJORTH_ACTIVITY (eeg, primary): UNRESOLVED FILTER DETAIL: Phase 21A mentions 0.5-40 Hz (>=3 s), whereas frozen Phase 23 stores 0.5-45 Hz (>=5 s, 0.5 s trim). Freeze before Phase 24B whether Hjorth uses 0.5-45 Hz directly or applies causal-free 40 Hz LPF.
+  * EEG_HJORTH_MOBILITY (eeg, primary): UNRESOLVED FILTER DETAIL: Same 0.5-45 Hz (Phase 23 stored) vs 0.5-40 Hz (Phase 21A text) alignment; derivative amplifies >40 Hz EMG noise unless confirmed.
+  * EEG_HJORTH_COMPLEXITY (eeg, primary): UNRESOLVED FILTER DETAIL: Same 0.5-45 Hz vs 0.5-40 Hz alignment; 2nd-derivative highly sensitive to 40-45 Hz high-frequency tail.
+  * EEG_AMP_IQR_UV (eeg, secondary): UNRESOLVED FILTER DETAIL: Same 0.5-45 Hz (Phase 23) vs 0.5-40 Hz (Phase 21A text) alignment.
+  * EEG_LOW_VOLT_PGES_PROXY (eeg, exploratory): UNRESOLVED FILTER DETAIL: Phase 21A specifies 0.5-30 Hz prior to 1 s <10 uV pp epochs vs Phase 23 stored 0.5-45 Hz; keep exploratory non-PGES label strictly.
+  * EEG_MONTAGE_INTERCH_RATIO (eeg, exploratory): UNRESOLVED FILTER DETAIL: Phase 21A specifies 0.5-30 Hz vs Phase 23 0.5-45 Hz; strictly montage-stratified (26 BTEleft+CROSS / 16 BTEright+CROSS / 11 BTE-BTE).
+  * ECG_MEAN_MEDIAN_HR (ecg, primary): UNRESOLVED ALGO DETAIL: Phase 23 provides 0.5-40 Hz ECG, but exact R-peak detector algorithm (Pan-Tompkins derivative+MWA vs Hilbert/matched filter + refractory period) and exact QRS template SQI criteria must be frozen prior to Phase 24B.
+  * ECG_HRV_FREQ_HF_LF (ecg, exploratory): UNRESOLVED DETREND/ESTIMATOR DETAIL: Welch cubic-spline 4 Hz vs Lomb-Scargle & exact HR stationarity slope rejection cutoff to freeze cleanly; strictly disallowed <180 s, no sympathovagal claim.
+  * ECG_SQI_CONFIDENCE (ecg, primary): UNRESOLVED FORMULA DETAIL: Composite weighting between clean_fraction, QRS amplitude consistency, and NN acceptance ratio not yet numerically parameterized.
+  * EMG_ZCR_HZ (emg, primary): UNRESOLVED PARAMETER DETAIL: Deadzone eps_noise (voltage noise floor preventing thermal chatter inflation during postictal atonia) needs exact deterministic physical threshold (e.g. fixed uV floor or pre-specified quantile).
+
+5. Deferred / Prohibited Feature Families
+-----------------------------------------
+  * `TRAJ_DELTA_PREICTAL_BASELINE`, `TRAJ_POSTICTAL_SLOPE`, `TRAJ_TIME_TO_BASELINE_CENSORED` (3 features): strictly DEFERRED past Phase 24 static extraction.
+  * `GYR_RELATIVE_VARIANCE_EXCLUDED_PHYS`: physical deg/s calibration PROHIBITED cohort-wide (header 'g' unverified on all 267 channels); optional dimensionless raw ratio only.
+  * Cross-device sample synchronization: `UNVERIFIED` cohort-wide (no cross-device sample-level features allowed).
+
+6. Test Plan & Non-Destructive Guardrail Status
+-----------------------------------------------
+- Synthetic validation test plan coverage: 37 / 37 specification rows mapped (`phase24a_feature_implementation_test_plan.csv`).
+- Phase 23 processed files intact: 1134 / 1134 files untouched.
+- `data/features/phase24/` status: SCHEMA ONLY (`0` cohort feature files written).

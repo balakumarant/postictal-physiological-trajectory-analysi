@@ -1,0 +1,54 @@
+NeuroPulse-AI — Phase 16 Detection Threshold & Quality-Flag Review (Phase 15 vs Phase 16)
+====================================================================================
+
+1. Phase 15 Detection Parameters Audited (from run_phase15_validation.py & inspect_sub085_run42_signals.py)
+-----------------------------------------------------------------------------------------------------------
+- Exact constant run (flat_1s): consecutive identical int16 values with length >= samples_per_record
+  (256 samples = 1.0 s on 256 Hz EEG/ECG/EMG; 25 samples = 1.0 s on 25 Hz MOV). Flagged only on physio.
+- Sustained digital clipping (sustained_clip): consecutive dig <= dig_min or dig >= dig_max with
+  length >= max(2, round(0.1 * fs)) (26 samples @ 256 Hz; 2 samples @ 25 Hz).
+- EOF trailing constant run (tail_const): length of identical trailing dig == dig[-1]; flagged >= 0.25 s on physio.
+- Quantization / scaling checks: unique_dig < 20 (low_unique_dig), phys_max <= 0 & phys_min < 0
+  (abnormal_phys_max_le_0), std_phys == 0.0 (constant_channel), GYR in label & dim=='g' (GYR_dim_g).
+
+2. Comparison: Confirmed Flags vs False Positives / Overly Broad vs Underestimated/Missed
+-----------------------------------------------------------------------------------------
+A) CONFIRMED Phase 15 Flags:
+   - abnormal_phys_max_le_0 & low_unique_dig(10) on sub-125/run-21 EEG SD GYR B: truly defective channel.
+   - sustained_clip(238) on sub-125/run-21 ECGEMG SD ACC Z: genuine 91.30% dig_min=-32768 / 1.33% dig_max=32767 clipping.
+   - tail_const on sub-070, sub-054, sub-073, sub-049, sub-110, sub-058, sub-125: true EOF physical-zero padding.
+   - Major electrophysiology flatlines on sub-110 BTEleft/CROSStop, sub-058, sub-054: true +/-2588 uV saturation.
+
+B) FALSE POSITIVES / OVERLY BROAD / MISLEADING Flags:
+   1) 25 Hz MOV 'flatline_1s_segments' metric (reported in Phase 15 CSV although unflagged):
+      Flagged 216-10,982 s per channel on healthy rest/sleep MOV recordings (sub-070, sub-073, sub-110, etc.) because
+      25 identical low-noise quantized samples (1.0 s) naturally occur during immobility.
+   2) Unweighted tail_const >= 0.25 s severity:
+      Grouped sub-125 benign 0.78-0.89 s integer-second padding alongside sub-070 37.91-43.80 s disconnect padding.
+   3) sustained_clip(1) on sub-125 EEG SD GYR B:
+      Triggered solely by 22 EOF zero-pad samples mapping to dig_max=32767 because hdr_phys=[-1.0, 0.0], rather
+      than signal clipping inside the recording body.
+
+C) MISSED / UNDERESTIMATED SEVERITY (More Serious Than Phase 15 Suggested):
+   1) CRITICAL: Internal SensorDot +/-2588 uV hardware amplifier rail saturation with LSB dither!
+      - Phase 15 reported sustained_clip = 0 on ALL electrophysiology channels because SensorDot saturates around
+        +/-2587.9 uV while EDF hdr_phys spans ~ +/-3,500-5,700 uV.
+      - sub-073/run-37 ECG SD & EMG SD were marked 'ok' in Phase 15 despite 38.54 s and 38.79 s of continuous
+        terminal rail saturation (-2587.7 / +2587.7 uV with +/-0.8 uV LSB dither) reaching EOF!
+      - sub-070/run-14 had 42.77-47.82 s of +2587.7 uV rail saturation immediately preceding its 37.91-43.80 s
+        EOF zero-padding (~81-92 s actual end-of-session loss rather than ~38-44 s).
+      - sub-110/run-08 EMG SD rail saturation increased 4.9x (48.18 s exact non-tail flatline -> 236.71 s >=1s rail).
+   2) CRITICAL: Near-bound digital pinning at dig_min+1 on sub-125/run-21 EEG SD ACC Z:
+      - Held dig = -32767 (dig_min+1) for 91.97% of the run (136,572 samples, incl 0-4,009.48 s), so strict
+        dig <= dig_min (-32768) missed the entire lower-rail failure and reported only 1 brief upper clip.
+
+3. Recommended Quality-Control Thresholds for Phase 17 Cohort Pipeline
+---------------------------------------------------------------------
+1)EOF_SHORT_PAD_BENIGN vs EOF_PHYSICAL_ZERO_PAD: exclude from active QC defects if |phys| <= 0.5 uV (or <=0.005 MOV)
+  at recording tail AND outside FBTCS windows; flag severity HIGH if duration >= 5.0 s or overlapping FBTCS windows.
+2)HW_RAIL_SATURATION_2588UV: detect ||phys| - 2587.95| <= 2.5 uV for >= 1.0 s (or rolling 1 s std < 2.5 uV at |mean| > 2580 uV)
+  specifically on electrophysiology channels to catch hardware clipping + LSB dither missed by digital-bound rules.
+3)NEAR_BOUND_PINNING: flag clipping/pinning using tolerance <= dig_min + 2 or >= dig_max - 2 (>= 0.1 s or >5% of run).
+4)MOV_STATIONARY_EXEMPTION: disable 1.0 s exact-equality flatline checks on 25 Hz MOV; instead flag stuck/quantized
+  MOV only when unique_dig_count < 30, single digital mode occupies >50% of run, or median step > 100 counts.
+5)Preserve Phase 15 artifacts unmodified; apply these calibrated rules in Phase 17 cohort screening.

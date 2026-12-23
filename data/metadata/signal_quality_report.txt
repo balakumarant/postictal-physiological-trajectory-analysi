@@ -1,0 +1,220 @@
+NeuroPulse-AI — Representative Multimodal Signal Quality & Discontinuity Report
+===============================================================================
+
+1. Recording & Parser Validation Summary
+----------------------------------------
+- Subject / Session / Run: sub-085 / ses-01 / run-42
+- Event Reference: onset=748.0 s, duration=72.0 s, event_end=820.0 s (sz_foc_f2b)
+- Parser Validation Checks Passed (All 4 EDF+C files):
+  * header_bytes == 256 * (1 + num_signals) verified for all 4 files
+  * file_size == header_bytes + num_records * sum(samples_per_record) * 2 verified
+  * Physical scaling verified at digital min/max endpoints (float64 conversion)
+  * 'EDF Annotations' channel isolated and excluded from physiological metrics
+- Parser & Environment Limitations:
+  * matplotlib and PIL are not installed in .venv; pure-Python SVG plots generated instead of PNGs.
+  * MOV EDF header declares physical_dimension='g' for both ACC and GYR channels (likely header unit artifact on GYR) and asymmetric phys bounds on ACC Z ([-0.181, 0.161] and [-0.213, 0.221]).
+  * EDF+ headers are EDF+C with 0 TAL discontinuities, whereas BIDS sidecars state RecordingType='discontinuous'; therefore sample-level constant/dropout detection is essential.
+
+2. Signal Quality & Discontinuity Metrics by Channel (Full 3,529 s Recording)
+-----------------------------------------------------------------------------
+[EEG] BTEright SD (256 Hz, dim='uV')
+  - Samples: 903424 / 903424 | Dig range observed: [-32760, 32729] (header [-32768, 32767])
+  - Phys range: [-773.8148, 742.1204], mean=127.5225, std=54.2086
+  - Zero dig samples: 3 (0.0003%), zero phys: 0, NaN=0, Inf=0
+  - Flatlines (>=1.0s identical digital samples): 0 seg(s), total=0.00s, max=0.00s
+  - 1-second fully constant data records: 0 (all-zero records: 0)
+  - Clipping (dig<=dig_min or dig>=dig_max): low=0, high=0, runs>=0.1s=0
+  - Max |delta phys|: overall=895.9409, intra-record=895.9409, record-boundary=267.1040 (jumps>25% span: total=24, boundary=0)
+[EEG] CROSStop SD (256 Hz, dim='uV')
+  - Samples: 903424 / 903424 | Dig range observed: [-32766, 32764] (header [-32768, 32767])
+  - Phys range: [-1412.9258, 1016.8888], mean=117.1861, std=54.5843
+  - Zero dig samples: 1 (0.0001%), zero phys: 0, NaN=0, Inf=0
+  - Flatlines (>=1.0s identical digital samples): 0 seg(s), total=0.00s, max=0.00s
+  - 1-second fully constant data records: 0 (all-zero records: 0)
+  - Clipping (dig<=dig_min or dig>=dig_max): low=0, high=0, runs>=0.1s=0
+  - Max |delta phys|: overall=1105.9309, intra-record=1105.9309, record-boundary=403.7578 (jumps>25% span: total=8, boundary=0)
+[ECG] ECG SD (256 Hz, dim='uV')
+  - Samples: 903424 / 903424 | Dig range observed: [-32737, 32740] (header [-32768, 32767])
+  - Phys range: [-1081.0856, 850.2036], mean=35.3263, std=76.7268
+  - Zero dig samples: 13 (0.0014%), zero phys: 0, NaN=0, Inf=0
+  - Flatlines (>=1.0s identical digital samples): 0 seg(s), total=0.00s, max=0.00s
+  - 1-second fully constant data records: 0 (all-zero records: 0)
+  - Clipping (dig<=dig_min or dig>=dig_max): low=0, high=0, runs>=0.1s=0
+  - Max |delta phys|: overall=530.7749, intra-record=530.7749, record-boundary=392.5286 (jumps>25% span: total=4, boundary=0)
+[EMG] EMG SD (256 Hz, dim='uV')
+  - Samples: 903424 / 903424 | Dig range observed: [-32757, 32755] (header [-32768, 32767])
+  - Phys range: [-2225.1149, 3046.0345], mean=149.4584, std=159.4341
+  - Zero dig samples: 7 (0.0008%), zero phys: 0, NaN=0, Inf=0
+  - Flatlines (>=1.0s identical digital samples): 0 seg(s), total=0.00s, max=0.00s
+  - 1-second fully constant data records: 0 (all-zero records: 0)
+  - Clipping (dig<=dig_min or dig>=dig_max): low=0, high=0, runs>=0.1s=0
+  - Max |delta phys|: overall=3057.0285, intra-record=3057.0285, record-boundary=1669.4816 (jumps>25% span: total=193, boundary=2)
+[MOV] EEG SD ACC X (25 Hz, dim='g')
+  - Samples: 88225 / 88225 | Dig range observed: [-6324, 4193] (header [-32768, 32767])
+  - Phys range: [-0.1930, 0.1280], mean=-0.0333, std=0.0589
+  - Zero dig samples: 25 (0.0283%), zero phys: 0, NaN=0, Inf=0
+  - Flatlines (>=1.0s identical digital samples): 536 seg(s), total=1110.96s, max=20.72s
+  - 1-second fully constant data records: 596 (all-zero records: 0)
+  - Clipping (dig<=dig_min or dig>=dig_max): low=0, high=0, runs>=0.1s=0
+  - Max |delta phys|: overall=0.0750, intra-record=0.0630, record-boundary=0.0750 (jumps>25% span: total=0, boundary=0)
+  - Flatline intervals (first up to 8): ['15.68s-17.16s (dig=622)', '19.48s-21.44s (dig=622)', '23.64s-24.92s (dig=622)', '27.36s-29.20s (dig=622)', '31.76s-33.12s (dig=622)', '35.92s-37.16s (dig=622)', '39.84s-41.32s (dig=622)', '43.68s-45.24s (dig=622)']
+[MOV] EEG SD ACC Y (25 Hz, dim='g')
+  - Samples: 88225 / 88225 | Dig range observed: [-5505, 8060] (header [-32768, 32767])
+  - Phys range: [-0.1680, 0.2460], mean=0.0150, std=0.0869
+  - Zero dig samples: 3922 (4.4455%), zero phys: 0, NaN=0, Inf=0
+  - Flatlines (>=1.0s identical digital samples): 354 seg(s), total=904.60s, max=47.08s
+  - 1-second fully constant data records: 573 (all-zero records: 135)
+  - Clipping (dig<=dig_min or dig>=dig_max): low=0, high=0, runs>=0.1s=0
+  - Max |delta phys|: overall=0.1170, intra-record=0.1030, record-boundary=0.1170 (jumps>25% span: total=0, boundary=0)
+  - Flatline intervals (first up to 8): ['71.64s-72.68s (dig=2522)', '179.12s-180.12s (dig=2522)', '180.36s-181.36s (dig=2522)', '234.40s-235.44s (dig=2522)', '255.08s-256.08s (dig=2522)', '281.96s-282.96s (dig=2522)', '283.00s-284.24s (dig=2522)', '284.28s-285.40s (dig=2522)']
+[MOV] EEG SD ACC Z (25 Hz, dim='g')
+  - Samples: 88225 / 88225 | Dig range observed: [-32768, 32767] (header [-32768, 32767])
+  - Phys range: [-0.1810, 0.1610], mean=-0.0289, std=0.1202
+  - Zero dig samples: 3 (0.0034%), zero phys: 0, NaN=0, Inf=0
+  - Flatlines (>=1.0s identical digital samples): 364 seg(s), total=795.56s, max=27.28s
+  - 1-second fully constant data records: 450 (all-zero records: 0)
+  - Clipping (dig<=dig_min or dig>=dig_max): low=1, high=1, runs>=0.1s=0
+  - Max |delta phys|: overall=0.1340, intra-record=0.1340, record-boundary=0.0540 (jumps>25% span: total=3, boundary=0)
+  - Flatline intervals (first up to 8): ['134.08s-135.16s (dig=-25294)', '284.24s-285.36s (dig=-25103)', '287.80s-288.92s (dig=-25103)', '307.56s-308.68s (dig=-25103)', '313.28s-314.32s (dig=-25103)', '314.48s-315.60s (dig=-25103)', '320.32s-321.52s (dig=-25103)', '321.56s-322.80s (dig=-25103)']
+[MOV] EEG SD GYR A (25 Hz, dim='g')
+  - Samples: 88225 / 88225 | Dig range observed: [-5308, 4488] (header [-32768, 32767])
+  - Phys range: [-0.1620, 0.1370], mean=-0.0002, std=0.0057
+  - Zero dig samples: 70916 (80.3808%), zero phys: 0, NaN=0, Inf=0
+  - Flatlines (>=1.0s identical digital samples): 719 seg(s), total=1635.92s, max=38.24s
+  - 1-second fully constant data records: 942 (all-zero records: 942)
+  - Clipping (dig<=dig_min or dig>=dig_max): low=0, high=0, runs>=0.1s=0
+  - Max |delta phys|: overall=0.1250, intra-record=0.1180, record-boundary=0.1250 (jumps>25% span: total=0, boundary=0)
+  - Flatline intervals (first up to 8): ['6.44s-8.44s (dig=0)', '10.84s-11.96s (dig=0)', '12.00s-13.00s (dig=0)', '15.16s-16.24s (dig=0)', '19.48s-20.52s (dig=0)', '22.68s-23.72s (dig=0)', '23.76s-24.76s (dig=0)', '26.80s-27.80s (dig=0)']
+[MOV] EEG SD GYR B (25 Hz, dim='g')
+  - Samples: 88225 / 88225 | Dig range observed: [-5276, 4947] (header [-32768, 32767])
+  - Phys range: [-0.1610, 0.1510], mean=0.0001, std=0.0046
+  - Zero dig samples: 74898 (84.8943%), zero phys: 0, NaN=0, Inf=0
+  - Flatlines (>=1.0s identical digital samples): 441 seg(s), total=2291.52s, max=92.80s
+  - 1-second fully constant data records: 1873 (all-zero records: 1873)
+  - Clipping (dig<=dig_min or dig>=dig_max): low=0, high=0, runs>=0.1s=0
+  - Max |delta phys|: overall=0.1270, intra-record=0.1270, record-boundary=0.0800 (jumps>25% span: total=0, boundary=0)
+  - Flatline intervals (first up to 8): ['2.16s-8.28s (dig=0)', '8.32s-11.72s (dig=0)', '11.76s-43.52s (dig=0)', '43.56s-62.12s (dig=0)', '62.16s-79.32s (dig=0)', '79.36s-100.08s (dig=0)', '100.12s-108.60s (dig=0)', '108.64s-165.44s (dig=0)']
+[MOV] EEG SD GYR C (25 Hz, dim='g')
+  - Samples: 88225 / 88225 | Dig range observed: [-3867, 4357] (header [-32768, 32767])
+  - Phys range: [-0.1180, 0.1330], mean=-0.0001, std=0.0040
+  - Zero dig samples: 79737 (90.3791%), zero phys: 0, NaN=0, Inf=0
+  - Flatlines (>=1.0s identical digital samples): 233 seg(s), total=2836.24s, max=209.08s
+  - 1-second fully constant data records: 2611 (all-zero records: 2611)
+  - Clipping (dig<=dig_min or dig>=dig_max): low=0, high=0, runs>=0.1s=0
+  - Max |delta phys|: overall=0.0890, intra-record=0.0890, record-boundary=0.0850 (jumps>25% span: total=0, boundary=0)
+  - Flatline intervals (first up to 8): ['0.84s-4.60s (dig=0)', '4.64s-7.40s (dig=0)', '7.44s-10.68s (dig=0)', '10.72s-11.84s (dig=0)', '11.88s-15.04s (dig=0)', '15.08s-23.60s (dig=0)', '23.64s-31.96s (dig=0)', '32.00s-46.72s (dig=0)']
+[MOV] ECGEMG SD ACC X (25 Hz, dim='g')
+  - Samples: 88225 / 88225 | Dig range observed: [-6193, 3374] (header [-32768, 32767])
+  - Phys range: [-0.1890, 0.1030], mean=-0.0376, std=0.0608
+  - Zero dig samples: 49 (0.0555%), zero phys: 0, NaN=0, Inf=0
+  - Flatlines (>=1.0s identical digital samples): 337 seg(s), total=858.28s, max=18.92s
+  - 1-second fully constant data records: 543 (all-zero records: 0)
+  - Clipping (dig<=dig_min or dig>=dig_max): low=0, high=0, runs>=0.1s=0
+  - Max |delta phys|: overall=0.1370, intra-record=0.1370, record-boundary=0.0540 (jumps>25% span: total=0, boundary=0)
+  - Flatline intervals (first up to 8): ['5.00s-8.40s (dig=-1311)', '9.44s-11.88s (dig=-1311)', '13.40s-15.92s (dig=-1311)', '17.56s-19.68s (dig=-1311)', '21.32s-23.84s (dig=-1311)', '25.44s-27.80s (dig=-1311)', '29.64s-31.72s (dig=-1311)', '33.60s-35.28s (dig=-1311)']
+[MOV] ECGEMG SD ACC Y (25 Hz, dim='g')
+  - Samples: 88225 / 88225 | Dig range observed: [-7242, 4029] (header [-32768, 32767])
+  - Phys range: [-0.2210, 0.1230], mean=-0.0128, std=0.0448
+  - Zero dig samples: 379 (0.4296%), zero phys: 0, NaN=0, Inf=0
+  - Flatlines (>=1.0s identical digital samples): 317 seg(s), total=1395.48s, max=82.96s
+  - 1-second fully constant data records: 1089 (all-zero records: 0)
+  - Clipping (dig<=dig_min or dig>=dig_max): low=0, high=0, runs>=0.1s=0
+  - Max |delta phys|: overall=0.0820, intra-record=0.0820, record-boundary=0.0410 (jumps>25% span: total=0, boundary=0)
+  - Flatline intervals (first up to 8): ['1.04s-4.64s (dig=-2032)', '4.68s-22.00s (dig=-2032)', '22.04s-25.36s (dig=-2032)', '25.44s-26.68s (dig=-2032)', '27.00s-38.40s (dig=-2032)', '39.00s-44.36s (dig=-2032)', '44.44s-46.20s (dig=-2032)', '46.24s-50.88s (dig=-2032)']
+[MOV] ECGEMG SD ACC Z (25 Hz, dim='g')
+  - Samples: 88225 / 88225 | Dig range observed: [-32768, 32767] (header [-32768, 32767])
+  - Phys range: [-0.2130, 0.2210], mean=-0.0078, std=0.1437
+  - Zero dig samples: 5 (0.0057%), zero phys: 0, NaN=0, Inf=0
+  - Flatlines (>=1.0s identical digital samples): 323 seg(s), total=1086.00s, max=50.44s
+  - 1-second fully constant data records: 769 (all-zero records: 0)
+  - Clipping (dig<=dig_min or dig>=dig_max): low=1, high=1, runs>=0.1s=0
+  - Max |delta phys|: overall=0.1630, intra-record=0.1630, record-boundary=0.0610 (jumps>25% span: total=40, boundary=0)
+  - Flatline intervals (first up to 8): ['3.76s-4.88s (dig=22800)', '4.92s-6.24s (dig=22800)', '6.28s-8.56s (dig=22800)', '8.60s-22.44s (dig=22800)', '23.32s-25.32s (dig=22800)', '25.40s-28.16s (dig=22800)', '28.20s-30.76s (dig=22800)', '30.80s-32.24s (dig=22800)']
+[MOV] ECGEMG SD GYR A (25 Hz, dim='g')
+  - Samples: 88225 / 88225 | Dig range observed: [-10322, 16645] (header [-32768, 32767])
+  - Phys range: [-0.3150, 0.5080], mean=-0.0002, std=0.0077
+  - Zero dig samples: 62750 (71.1250%), zero phys: 0, NaN=0, Inf=0
+  - Flatlines (>=1.0s identical digital samples): 288 seg(s), total=1409.40s, max=69.80s
+  - 1-second fully constant data records: 1130 (all-zero records: 1130)
+  - Clipping (dig<=dig_min or dig>=dig_max): low=0, high=0, runs>=0.1s=0
+  - Max |delta phys|: overall=0.4750, intra-record=0.4750, record-boundary=0.0780 (jumps>25% span: total=0, boundary=0)
+  - Flatline intervals (first up to 8): ['1.60s-4.88s (dig=0)', '5.36s-9.56s (dig=0)', '9.60s-35.24s (dig=0)', '35.28s-36.84s (dig=0)', '36.88s-62.88s (dig=0)', '62.92s-91.76s (dig=0)', '91.80s-154.40s (dig=0)', '154.44s-162.04s (dig=0)']
+[MOV] ECGEMG SD GYR B (25 Hz, dim='g')
+  - Samples: 88225 / 88225 | Dig range observed: [-12648, 6159] (header [-32768, 32767])
+  - Phys range: [-0.3860, 0.1880], mean=-0.0001, std=0.0074
+  - Zero dig samples: 62703 (71.0717%), zero phys: 0, NaN=0, Inf=0
+  - Flatlines (>=1.0s identical digital samples): 330 seg(s), total=1528.92s, max=43.00s
+  - 1-second fully constant data records: 1205 (all-zero records: 1205)
+  - Clipping (dig<=dig_min or dig>=dig_max): low=0, high=0, runs>=0.1s=0
+  - Max |delta phys|: overall=0.4210, intra-record=0.4210, record-boundary=0.1670 (jumps>25% span: total=0, boundary=0)
+  - Flatline intervals (first up to 8): ['5.04s-7.60s (dig=0)', '8.48s-11.64s (dig=0)', '12.08s-15.48s (dig=0)', '16.40s-19.32s (dig=0)', '20.32s-23.44s (dig=0)', '23.88s-27.32s (dig=0)', '27.92s-35.44s (dig=0)', '35.80s-39.72s (dig=0)']
+[MOV] ECGEMG SD GYR C (25 Hz, dim='g')
+  - Samples: 88225 / 88225 | Dig range observed: [-5702, 4193] (header [-32768, 32767])
+  - Phys range: [-0.1740, 0.1280], mean=0.0000, std=0.0049
+  - Zero dig samples: 77350 (87.6736%), zero phys: 0, NaN=0, Inf=0
+  - Flatlines (>=1.0s identical digital samples): 346 seg(s), total=2731.20s, max=765.60s
+  - 1-second fully constant data records: 2403 (all-zero records: 2403)
+  - Clipping (dig<=dig_min or dig>=dig_max): low=0, high=0, runs>=0.1s=0
+  - Max |delta phys|: overall=0.1450, intra-record=0.1450, record-boundary=0.1020 (jumps>25% span: total=0, boundary=0)
+  - Flatline intervals (first up to 8): ['0.00s-1.76s (dig=0)', '1.84s-767.44s (dig=0)', '954.16s-955.24s (dig=0)', '973.68s-976.64s (dig=0)', '976.68s-978.36s (dig=0)', '978.40s-979.96s (dig=0)', '980.04s-981.68s (dig=0)', '981.72s-984.32s (dig=0)']
+
+3. Temporal Window Availability & Signal Activity (Preictal / Ictal / Early Postictal)
+--------------------------------------------------------------------------------------
+(Windows: preictal [688-748s], ictal [748-820s], early postictal [820-1120s])
+- [EEG] BTEright SD: preictal_60s: n=15360/15360 (ok=True), std=36.526, flat=0.0s, clip=0 | ictal_72s: n=18432/18432 (ok=True), std=137.502, flat=0.0s, clip=0 | postictal_300s: n=76800/76800 (ok=True), std=70.566, flat=0.0s, clip=0
+- [EEG] CROSStop SD: preictal_60s: n=15360/15360 (ok=True), std=36.427, flat=0.0s, clip=0 | ictal_72s: n=18432/18432 (ok=True), std=141.424, flat=0.0s, clip=0 | postictal_300s: n=76800/76800 (ok=True), std=62.482, flat=0.0s, clip=0
+- [ECG] ECG SD: preictal_60s: n=15360/15360 (ok=True), std=59.466, flat=0.0s, clip=0 | ictal_72s: n=18432/18432 (ok=True), std=157.347, flat=0.0s, clip=0 | postictal_300s: n=76800/76800 (ok=True), std=121.356, flat=0.0s, clip=0
+- [EMG] EMG SD: preictal_60s: n=15360/15360 (ok=True), std=28.490, flat=0.0s, clip=0 | ictal_72s: n=18432/18432 (ok=True), std=385.284, flat=0.0s, clip=0 | postictal_300s: n=76800/76800 (ok=True), std=240.737, flat=0.0s, clip=0
+- [MOV] EEG SD ACC X: preictal_60s: n=1500/1500 (ok=True), std=0.001, flat=33.6s, clip=0 | ictal_72s: n=1800/1800 (ok=True), std=0.017, flat=7.0s, clip=0 | postictal_300s: n=7500/7500 (ok=True), std=0.041, flat=80.2s, clip=0
+- [MOV] EEG SD ACC Y: preictal_60s: n=1500/1500 (ok=True), std=0.001, flat=3.5s, clip=0 | ictal_72s: n=1800/1800 (ok=True), std=0.026, flat=6.4s, clip=0 | postictal_300s: n=7500/7500 (ok=True), std=0.026, flat=84.1s, clip=0
+- [MOV] EEG SD ACC Z: preictal_60s: n=1500/1500 (ok=True), std=0.000, flat=52.0s, clip=0 | ictal_72s: n=1800/1800 (ok=True), std=0.033, flat=4.6s, clip=1 | postictal_300s: n=7500/7500 (ok=True), std=0.071, flat=2.6s, clip=0
+- [MOV] EEG SD GYR A: preictal_60s: n=1500/1500 (ok=True), std=0.000, flat=52.0s, clip=0 | ictal_72s: n=1800/1800 (ok=True), std=0.022, flat=6.0s, clip=0 | postictal_300s: n=7500/7500 (ok=True), std=0.013, flat=71.2s, clip=0
+- [MOV] EEG SD GYR B: preictal_60s: n=1500/1500 (ok=True), std=0.000, flat=51.3s, clip=0 | ictal_72s: n=1800/1800 (ok=True), std=0.020, flat=14.7s, clip=0 | postictal_300s: n=7500/7500 (ok=True), std=0.009, flat=115.4s, clip=0
+- [MOV] EEG SD GYR C: preictal_60s: n=1500/1500 (ok=True), std=0.000, flat=57.3s, clip=0 | ictal_72s: n=1800/1800 (ok=True), std=0.017, flat=16.8s, clip=0 | postictal_300s: n=7500/7500 (ok=True), std=0.009, flat=176.4s, clip=0
+- [MOV] ECGEMG SD ACC X: preictal_60s: n=1500/1500 (ok=True), std=0.000, flat=46.5s, clip=0 | ictal_72s: n=1800/1800 (ok=True), std=0.025, flat=14.8s, clip=0 | postictal_300s: n=7500/7500 (ok=True), std=0.060, flat=0.0s, clip=0
+- [MOV] ECGEMG SD ACC Y: preictal_60s: n=1500/1500 (ok=True), std=0.000, flat=56.8s, clip=0 | ictal_72s: n=1800/1800 (ok=True), std=0.028, flat=12.8s, clip=0 | postictal_300s: n=7500/7500 (ok=True), std=0.017, flat=2.8s, clip=0
+- [MOV] ECGEMG SD ACC Z: preictal_60s: n=1500/1500 (ok=True), std=0.000, flat=42.9s, clip=0 | ictal_72s: n=1800/1800 (ok=True), std=0.027, flat=1.6s, clip=1 | postictal_300s: n=7500/7500 (ok=True), std=0.067, flat=15.7s, clip=1
+- [MOV] ECGEMG SD GYR A: preictal_60s: n=1500/1500 (ok=True), std=0.000, flat=59.8s, clip=0 | ictal_72s: n=1800/1800 (ok=True), std=0.035, flat=17.0s, clip=0 | postictal_300s: n=7500/7500 (ok=True), std=0.017, flat=1.3s, clip=0
+- [MOV] ECGEMG SD GYR B: preictal_60s: n=1500/1500 (ok=True), std=0.000, flat=57.6s, clip=0 | ictal_72s: n=1800/1800 (ok=True), std=0.039, flat=17.2s, clip=0 | postictal_300s: n=7500/7500 (ok=True), std=0.011, flat=0.0s, clip=0
+- [MOV] ECGEMG SD GYR C: preictal_60s: n=1500/1500 (ok=True), std=0.000, flat=60.0s, clip=0 | ictal_72s: n=1800/1800 (ok=True), std=0.027, flat=19.4s, clip=0 | postictal_300s: n=7500/7500 (ok=True), std=0.008, flat=90.6s, clip=0
+
+4. Cross-Modal Comparison & Synchronisation Assessment
+------------------------------------------------------
+- All 4 modalities contain 100% of nominal samples across preictal (60s), ictal (72s), and early postictal (300s) windows.
+- AC amplitude (std) modulation across [preictal -> ictal -> postictal] can be inspected directly from Section 3 above without assuming exact sample-level alignment.
+- IMPORTANT: Matching sample counts and EDF+C continuous containers do NOT prove sample-level clock synchronisation between the neck SensorDot (EEG SD) and chest SensorDot (ECGEMG SD), especially given mismatched header start timestamps (01.01.00 00.00.00 vs 20.02.25 18.28.48). Cross-device lag/drift must be evaluated explicitly before fusion.
+
+5. Visualisations Generated (Pure-Python SVG)
+---------------------------------------------
+- results/signal_quality/sub085_run42_eeg_fbtcs.svg
+- results/signal_quality/sub085_run42_ecg_fbtcs.svg
+- results/signal_quality/sub085_run42_emg_fbtcs.svg
+- results/signal_quality/sub085_run42_mov_fbtcs.svg
+
+6. Discontinuity Interpretation & Cross-Modal Alignment Notes
+-------------------------------------------------------------
+- Electrophysiology (EEG, ECG, EMG):
+  * 0 NaN/Inf values, 0 flatline segments >= 1.0 s, 0 constant 1-s records, and
+    0 digital clipping samples across the entire 3,529 s recording.
+  * Note: EMG shows 193 sample-to-sample jumps >25% of full span (2 at record
+    boundaries), consistent with high-frequency tonic-clonic muscle bursts
+    rather than dropped-packet gaps.
+- Movement (MOV, 12 channels at 25 Hz):
+  * 0 NaN/Inf values.
+  * Constant segments >= 1.0 s and constant 1-s records are widespread in MOV
+    (e.g., 795.56-1395.48 s in ACC channels at non-zero static digital values
+    such as dig=622, 2522, -25103, -1311, -2032, 22800; and 1409.40-2836.24 s
+    at dig=0 in GYR channels). These reflect stationary resting/sleeping posture
+    and zero angular-velocity quantization rather than confirmed packet loss.
+  * EEG SD ACC Z and ECGEMG SD ACC Z each have exactly 1 sample at dig_min
+    (-32768) and 1 sample at dig_max (32767) with 0 clipping runs >= 0.1 s,
+    reflecting full-scale int16 normalization across narrow header bounds
+    ([-0.181, 0.161] and [-0.213, 0.221]) rather than sustained saturation.
+- Cross-Modal Burst Timing Around Event (onset=748 s, end=820 s):
+  * 1-s std >5x preictal median first appears around 773 s in EEG BTEright SD
+    (peak 815 s) and MOV EEG SD ACC X (peak 834 s), and around 777 s in EMG SD
+    (peak 854 s), with elevated EMG/MOV activity extending past 820 s to ~859 s.
+  * This coarse envelope overlap is consistent with FBTCS motor/EMG evolution
+    but does NOT prove sample-level synchronisation between EEG SD and ECGEMG SD.
+  * Further alignment investigation (e.g., cross-correlation of EEG SD vs ECGEMG SD
+    movement signals and inspection of sub-115 / sub-121) is required.

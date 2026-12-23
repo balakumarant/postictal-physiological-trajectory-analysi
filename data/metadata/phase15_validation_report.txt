@@ -1,0 +1,87 @@
+NeuroPulse-AI — Phase 15 Tier-1 Controlled Download & Structural Validation Report
+================================================================================
+
+1. Download Verification Summary
+--------------------------------
+- Runs selected: 11 (8 four-modality Group A + 3 EEG/MOV Group B)
+- Total EDF files downloaded & verified: 38 / 38
+- Actual total bytes: 937151312 (893.7371 MiB)
+- Failed / mismatched downloads: 0
+- SHA-256 checksums recorded in data/metadata/phase15_download_manifest.csv
+
+2. Structural & Metadata Consistency Across 11 New Runs (38 EDF Files)
+----------------------------------------------------------------------
+- EDF formats observed: ['EDF+C (EDF+ Continuous)']
+- BIDS sidecar RecordingType observed: ['discontinuous']
+- File-size vs EDF header mismatches: 0
+- EDF+ TAL discontinuities across all 38 files: 0
+- Total NaN/Inf samples across all channels: 0
+- EEG channel layouts across 11 runs:
+  * ['BTEleft SD', 'CROSStop SD']: 7 run(s)
+  * ['BTEright SD', 'CROSStop SD']: 4 run(s)
+- MOV channel layouts across 11 runs:
+  * (12 ch) ['EEG SD ACC X', 'EEG SD ACC Y', 'EEG SD ACC Z', 'EEG SD GYR A', 'EEG SD GYR B', 'EEG SD GYR C', 'ECGEMG SD ACC X', 'ECGEMG SD ACC Y', 'ECGEMG SD ACC Z', 'ECGEMG SD GYR A', 'ECGEMG SD GYR B', 'ECGEMG SD GYR C']: 8 run(s)
+  * (6 ch) ['EEG SD ACC X', 'EEG SD ACC Y', 'EEG SD ACC Z', 'EEG SD GYR A', 'EEG SD GYR B', 'EEG SD GYR C']: 3 run(s)
+
+3. Per-Run Summary (11 New Runs)
+--------------------------------
+- [Group_A_4Mod] sub-110/run-08: modalities=['eeg', 'ecg', 'emg', 'mov'], durations={'eeg': 29684.0, 'ecg': 29684.0, 'emg': 29684.0, 'mov': 29684.0}, startdates_times={'eeg': ('01.01.00', '00.00.00'), 'ecg': ('01.01.00', '00.00.00'), 'emg': ('01.01.00', '00.00.00'), 'mov': ('20.02.25', '19.07.32')}, gyr_dims=['g']
+    flags: ['ecg:ECG SD[physio_flatline_1s(5);tail_const(5.85s)]', 'eeg:BTEleft SD[physio_flatline_1s(55);tail_const(5.83s)]', 'eeg:CROSStop SD[physio_flatline_1s(54);tail_const(5.87s)]', 'emg:EMG SD[physio_flatline_1s(16);tail_const(5.86s)]']
+- [Group_A_4Mod] sub-046/run-01: modalities=['eeg', 'ecg', 'emg', 'mov'], durations={'eeg': 65842.0, 'ecg': 65842.0, 'emg': 65842.0, 'mov': 65842.0}, startdates_times={'eeg': ('01.01.00', '00.00.00'), 'ecg': ('01.01.00', '00.00.00'), 'emg': ('01.01.00', '00.00.00'), 'mov': ('20.02.25', '17.16.31')}, gyr_dims=['g']
+    flags: none (except GYR_dim_g where MOV present)
+- [Group_A_4Mod] sub-116/run-19: modalities=['eeg', 'ecg', 'emg', 'mov'], durations={'eeg': 9602.0, 'ecg': 9602.0, 'emg': 9602.0, 'mov': 9602.0}, startdates_times={'eeg': ('01.01.00', '00.00.00'), 'ecg': ('01.01.00', '00.00.00'), 'emg': ('01.01.00', '00.00.00'), 'mov': ('20.02.25', '19.18.35')}, gyr_dims=['g']
+    flags: none (except GYR_dim_g where MOV present)
+- [Group_A_4Mod] sub-125/run-21: modalities=['eeg', 'ecg', 'emg', 'mov'], durations={'eeg': 5940.0, 'ecg': 5940.0, 'emg': 5940.0, 'mov': 5940.0}, startdates_times={'eeg': ('01.01.00', '00.00.00'), 'ecg': ('01.01.00', '00.00.00'), 'emg': ('01.01.00', '00.00.00'), 'mov': ('20.02.25', '19.31.12')}, gyr_dims=['g']
+    flags: ['ecg:ECG SD[tail_const(0.85s)]', 'eeg:BTEright SD[tail_const(0.78s)]', 'eeg:CROSStop SD[tail_const(0.79s)]', 'emg:EMG SD[tail_const(0.89s)]', 'mov:ECGEMG SD ACC Z[sustained_clip(238)]', 'mov:EEG SD ACC Z[sustained_clip(1)]', 'mov:EEG SD GYR B[GYR_dim_g;abnormal_phys_max_le_0;low_unique_dig(10);sustained_clip(1)]']
+- [Group_A_4Mod] sub-073/run-37: modalities=['eeg', 'ecg', 'emg', 'mov'], durations={'eeg': 13227.0, 'ecg': 13227.0, 'emg': 13227.0, 'mov': 13227.0}, startdates_times={'eeg': ('01.01.00', '00.00.00'), 'ecg': ('01.01.00', '00.00.00'), 'emg': ('01.01.00', '00.00.00'), 'mov': ('20.02.25', '18.01.05')}, gyr_dims=['g']
+    flags: ['eeg:BTEleft SD[physio_flatline_1s(1);tail_const(2.42s)]', 'eeg:CROSStop SD[physio_flatline_1s(1);tail_const(2.42s)]']
+- [Group_A_4Mod] sub-070/run-14: modalities=['eeg', 'ecg', 'emg', 'mov'], durations={'eeg': 20351.0, 'ecg': 20351.0, 'emg': 20351.0, 'mov': 20351.0}, startdates_times={'eeg': ('01.01.00', '00.00.00'), 'ecg': ('01.01.00', '00.00.00'), 'emg': ('01.01.00', '00.00.00'), 'mov': ('20.02.25', '17.50.52')}, gyr_dims=['g']
+    flags: ['ecg:ECG SD[physio_flatline_1s(1);tail_const(43.80s)]', 'eeg:BTEright SD[physio_flatline_1s(1);tail_const(37.91s)]', 'eeg:CROSStop SD[physio_flatline_1s(1);tail_const(37.91s)]', 'emg:EMG SD[physio_flatline_1s(1);tail_const(43.80s)]']
+- [Group_A_4Mod] sub-068/run-06: modalities=['eeg', 'ecg', 'emg', 'mov'], durations={'eeg': 24409.0, 'ecg': 24409.0, 'emg': 24409.0, 'mov': 24409.0}, startdates_times={'eeg': ('01.01.00', '00.00.00'), 'ecg': ('01.01.00', '00.00.00'), 'emg': ('01.01.00', '00.00.00'), 'mov': ('20.02.25', '17.46.09')}, gyr_dims=['g']
+    flags: none (except GYR_dim_g where MOV present)
+- [Group_A_4Mod] sub-024/run-07: modalities=['eeg', 'ecg', 'emg', 'mov'], durations={'eeg': 68920.0, 'ecg': 68920.0, 'emg': 68920.0, 'mov': 68920.0}, startdates_times={'eeg': ('01.01.00', '00.00.00'), 'ecg': ('01.01.00', '00.00.00'), 'emg': ('01.01.00', '00.00.00'), 'mov': ('20.02.25', '16.48.16')}, gyr_dims=['g']
+    flags: none (except GYR_dim_g where MOV present)
+- [Group_B_EEG_MOV] sub-058/run-02: modalities=['eeg', 'mov'], durations={'eeg': 35219.0, 'mov': 35219.0}, startdates_times={'eeg': ('01.01.00', '00.00.00'), 'mov': ('20.02.25', '17.32.00')}, gyr_dims=['g']
+    flags: ['eeg:BTEleft SD[physio_flatline_1s(85);tail_const(7.58s)]', 'eeg:CROSStop SD[physio_flatline_1s(132);tail_const(7.61s)]']
+- [Group_B_EEG_MOV] sub-049/run-02: modalities=['eeg', 'mov'], durations={'eeg': 35875.0, 'mov': 35875.0}, startdates_times={'eeg': ('01.01.00', '00.00.00'), 'mov': ('20.02.25', '17.23.37')}, gyr_dims=['g']
+    flags: ['eeg:BTEleft SD[physio_flatline_1s(1);tail_const(1.94s)]', 'eeg:CROSStop SD[physio_flatline_1s(1);tail_const(1.98s)]']
+- [Group_B_EEG_MOV] sub-054/run-04: modalities=['eeg', 'mov'], durations={'eeg': 56753.0, 'mov': 56753.0}, startdates_times={'eeg': ('01.01.00', '00.00.00'), 'mov': ('20.02.25', '17.28.30')}, gyr_dims=['g']
+    flags: ['eeg:BTEright SD[physio_flatline_1s(9);tail_const(10.48s)]', 'eeg:CROSStop SD[physio_flatline_1s(9);tail_const(10.45s)]']
+
+4. Channels Flagged for Detailed Signal-Quality Inspection
+----------------------------------------------------------
+- sub-110/run-08 [EEG] BTEleft SD: flags=physio_flatline_1s(55);tail_const(5.83s) | hdr_phys=[-5212.0, 5252.0] | obs_phys=[-5211.201648, 5251.361318] | std=1191.544828 | unique_dig=44005 | flat1s=55 (7831.14s) | sust_clip=0 | tail_const=5.8320s
+- sub-110/run-08 [EEG] CROSStop SD: flags=physio_flatline_1s(54);tail_const(5.87s) | hdr_phys=[-5319.0, 5342.0] | obs_phys=[-5318.186618, 5341.837324] | std=484.634106 | unique_dig=43888 | flat1s=54 (266.86s) | sust_clip=0 | tail_const=5.8711s
+- sub-110/run-08 [ECG] ECG SD: flags=physio_flatline_1s(5);tail_const(5.85s) | hdr_phys=[-4514.0, 4852.0] | obs_phys=[-4513.142504, 4851.714168] | std=270.033953 | unique_dig=40943 | flat1s=5 (93.21s) | sust_clip=0 | tail_const=5.8516s
+- sub-110/run-08 [EMG] EMG SD: flags=physio_flatline_1s(16);tail_const(5.86s) | hdr_phys=[-5537.0, 5354.0] | obs_phys=[-5536.335256, 5353.169070] | std=977.041202 | unique_dig=47820 | flat1s=16 (54.04s) | sust_clip=0 | tail_const=5.8555s
+- sub-125/run-21 [EEG] BTEright SD: flags=tail_const(0.78s) | hdr_phys=[-4728.0, 4659.0] | obs_phys=[-4727.856764, 4658.283818] | std=162.578069 | unique_dig=18321 | flat1s=0 (0.00s) | sust_clip=0 | tail_const=0.7773s
+- sub-125/run-21 [EEG] CROSStop SD: flags=tail_const(0.79s) | hdr_phys=[-4668.0, 4724.0] | obs_phys=[-4667.856687, 4723.713375] | std=169.279116 | unique_dig=19092 | flat1s=0 (0.00s) | sust_clip=0 | tail_const=0.7891s
+- sub-125/run-21 [ECG] ECG SD: flags=tail_const(0.85s) | hdr_phys=[-710.0, 628.0] | obs_phys=[-709.224170, 627.632502] | std=78.956988 | unique_dig=37201 | flat1s=0 (0.00s) | sust_clip=0 | tail_const=0.8477s
+- sub-125/run-21 [EMG] EMG SD: flags=tail_const(0.89s) | hdr_phys=[-5052.0, 4905.0] | obs_phys=[-5051.088396, 4904.088396] | std=164.147250 | unique_dig=17040 | flat1s=0 (0.00s) | sust_clip=0 | tail_const=0.8867s
+- sub-125/run-21 [MOV] EEG SD ACC Z: flags=sustained_clip(1) | hdr_phys=[-32.768, 22.0] | obs_phys=[-32.767164, 22.000000] | std=3.597304 | unique_dig=55 | flat1s=68 (5515.60s) | sust_clip=1 | tail_const=0.8800s
+- sub-125/run-21 [MOV] EEG SD GYR B: flags=GYR_dim_g;abnormal_phys_max_le_0;low_unique_dig(10);sustained_clip(1) | hdr_phys=[-1.0, 0.0] | obs_phys=[-0.067002, 0.000000] | std=0.001151 | unique_dig=10 | flat1s=0 (0.00s) | sust_clip=1 | tail_const=0.8800s
+- sub-125/run-21 [MOV] ECGEMG SD ACC Z: flags=sustained_clip(238) | hdr_phys=[-32.768, 32.767] | obs_phys=[-32.768000, 32.767000] | std=9.431729 | unique_dig=67 | flat1s=106 (5467.28s) | sust_clip=238 | tail_const=0.9600s
+- sub-073/run-37 [EEG] BTEleft SD: flags=physio_flatline_1s(1);tail_const(2.42s) | hdr_phys=[-4755.0, 4871.0] | obs_phys=[-4754.853117, 4871.000000] | std=257.020258 | unique_dig=6919 | flat1s=1 (2.42s) | sust_clip=0 | tail_const=2.4219s
+- sub-073/run-37 [EEG] CROSStop SD: flags=physio_flatline_1s(1);tail_const(2.42s) | hdr_phys=[-4865.0, 5131.0] | obs_phys=[-4864.847471, 5131.000000] | std=216.684540 | unique_dig=6554 | flat1s=1 (2.42s) | sust_clip=0 | tail_const=2.4219s
+- sub-070/run-14 [EEG] BTEright SD: flags=physio_flatline_1s(1);tail_const(37.91s) | hdr_phys=[-3857.0, 3881.0] | obs_phys=[-3857.000000, 3881.000000] | std=136.479366 | unique_dig=3602 | flat1s=1 (37.91s) | sust_clip=0 | tail_const=37.9062s
+- sub-070/run-14 [EEG] CROSStop SD: flags=physio_flatline_1s(1);tail_const(37.91s) | hdr_phys=[-2130.0, 2631.0] | obs_phys=[-2130.000000, 2631.000000] | std=136.448570 | unique_dig=3189 | flat1s=1 (37.91s) | sust_clip=0 | tail_const=37.9062s
+- sub-070/run-14 [ECG] ECG SD: flags=physio_flatline_1s(1);tail_const(43.80s) | hdr_phys=[-3396.0, 3876.0] | obs_phys=[-3396.000000, 3876.000000] | std=140.091117 | unique_dig=3457 | flat1s=1 (43.80s) | sust_clip=0 | tail_const=43.7969s
+- sub-070/run-14 [EMG] EMG SD: flags=physio_flatline_1s(1);tail_const(43.80s) | hdr_phys=[-3838.0, 3963.0] | obs_phys=[-3838.000000, 3963.000000] | std=134.660609 | unique_dig=2796 | flat1s=1 (43.80s) | sust_clip=0 | tail_const=43.7969s
+- sub-058/run-02 [EEG] BTEleft SD: flags=physio_flatline_1s(85);tail_const(7.58s) | hdr_phys=[-5074.0, 4861.0] | obs_phys=[-5073.696803, 4860.242008] | std=477.772101 | unique_dig=45000 | flat1s=85 (399.72s) | sust_clip=0 | tail_const=7.5820s
+- sub-058/run-02 [EEG] CROSStop SD: flags=physio_flatline_1s(132);tail_const(7.61s) | hdr_phys=[-5734.0, 5736.0] | obs_phys=[-5733.124895, 5735.299916] | std=754.435410 | unique_dig=40531 | flat1s=132 (1220.11s) | sust_clip=0 | tail_const=7.6055s
+- sub-049/run-02 [EEG] BTEleft SD: flags=physio_flatline_1s(1);tail_const(1.94s) | hdr_phys=[-985.0, 1285.0] | obs_phys=[-984.272602, 1284.445792] | std=63.214299 | unique_dig=42231 | flat1s=1 (1.94s) | sust_clip=0 | tail_const=1.9414s
+- sub-049/run-02 [EEG] CROSStop SD: flags=physio_flatline_1s(1);tail_const(1.98s) | hdr_phys=[-1334.0, 2444.0] | obs_phys=[-1333.942351, 2443.884703] | std=73.990848 | unique_dig=30554 | flat1s=1 (1.98s) | sust_clip=0 | tail_const=1.9805s
+- sub-054/run-04 [EEG] BTEright SD: flags=physio_flatline_1s(9);tail_const(10.48s) | hdr_phys=[-4884.0, 4796.0] | obs_phys=[-4883.852293, 4795.409171] | std=219.343658 | unique_dig=41583 | flat1s=9 (57.10s) | sust_clip=0 | tail_const=10.4805s
+- sub-054/run-04 [EEG] CROSStop SD: flags=physio_flatline_1s(9);tail_const(10.45s) | hdr_phys=[-4866.0, 4746.0] | obs_phys=[-4865.559991, 4745.413321] | std=246.541413 | unique_dig=44515 | flat1s=9 (68.28s) | sust_clip=0 | tail_const=10.4492s
+
+5. Combined 15-Participant Sample Comparison (4 Previous + 11 New = 51 EDF Files)
+---------------------------------------------------------------------------------
+- Total inspected sample: 15 participants, 15 runs, 51 EDF files.
+- Phase 12 baseline sample (4 runs, 13 EDFs) EDF formats: ['EDF+C (EDF+ Continuous)']
+- Phase 15 Tier-1 sample (11 runs, 38 EDFs) EDF formats: ['EDF+C (EDF+ Continuous)']
+- Phase 15 BIDS sidecar RecordingType: ['discontinuous']
+- Phase 15 EDF+ TAL discontinuities: 0 across 38 files
+- Runs with header timestamp mismatch (electrophysiology vs MOV): Phase 12=3/4, Phase 15=11/11 ([('sub-024', 'run-07'), ('sub-046', 'run-01'), ('sub-049', 'run-02'), ('sub-054', 'run-04'), ('sub-058', 'run-02'), ('sub-068', 'run-06'), ('sub-070', 'run-14'), ('sub-073', 'run-37'), ('sub-110', 'run-08'), ('sub-116', 'run-19'), ('sub-125', 'run-21')])
+- Phase 15 sampling frequencies observed (Hz): {'eeg': [256.0], 'ecg': [256.0], 'emg': [256.0], 'mov': [25.0]}
+- Phase 15 GYR physical_dimension values observed: ['g']
+- Observations requiring detailed Phase 16 signal-quality inspection: see Section 4 flagged channels above (physio flatlines, tail padding, sustained clipping, low unique_dig, or abnormal phys bounds).

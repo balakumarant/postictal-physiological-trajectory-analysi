@@ -1,0 +1,34 @@
+NeuroPulse-AI Phase 25A — Trajectory Methodology Freeze & Feasibility Validation Report
+=======================================================================================
+
+1. Scope & Strict Guardrails
+----------------------------
+- Exactly 3 deferred TRAJ_* descriptors frozen (no invented features).
+- ZERO cohort trajectories computed; ZERO statistical tests; ZERO ML training.
+- Unchanged upstream artifacts: Phase 24D eligibility rows=27288/27288, Phase 23 files=1134/1134, Raw EDFs=201/201.
+
+2. Key Empirical Trajectory Feasibility & 15s Sub-Epoch Duration Audit (55 Events)
+----------------------------------------------------------------------------------
+- EEG Spectral (`EEG_REL_DELTA`): pre_60s=55/55, delta>=1bin=53/55, slope(>=120s)=52/55, all_5_bins=52/55 (complete_300s=49/55 + partial_final_bin=3/55).
+- EEG Hjorth & Amplitude IQR (`EEG_HJORTH_ACTIVITY/MOBILITY`, `EEG_AMP_IQR_UV`): INELIGIBLE (0/55 trajectory baseline; standalone=55/55) because Phase 24B/24C requires >=15.0 s post-trim clean samples (0.25 s/end 40 Hz trim leaves <=14.5 s standalone or max 2/4 pre-trimmed inner sub-epochs).
+- ECG HR & RR (`ECG_MEAN_MEDIAN_HR`, `ECG_RR_MEAN_STD`): pre_60s=46/55, delta>=1bin=39/55, slope(>=120s)=33/55, all_5_bins=21/55 (complete_300s=20/55 + partial_final_bin=1/55; note: per-15s subepoch verification will exclude bradycardic <10-NN subepochs at extraction).
+- ECG RMSSD (`ECG_HRV_RMSSD`): INELIGIBLE (0/55 trajectory baseline; standalone=46/55) because frozen Phase 24B requires >=30.0 s minimum window (>=15 consecutive pairs) and aggregate pre_60s cannot substitute.
+- ECG_HRV_SDNN (>=120s) & ECG_HRV_FREQ_HF_LF (>=180s; 1/55 pooled only): INELIGIBLE (0/55).
+- EMG (`EMG_RMS_AMP_UV` primary): pre_60s=51/55, delta>=1bin=49/55, slope(>=120s)=48/55, all_5_bins=42/55 (complete_300s=39/55 + partial_final_bin=3/55).
+- Neck ACC (`ACC_HP_DYN_VAR_G2` K3/K2 stratified): pre_60s=52/55, slope=49/55, all_5_bins=48/55 (complete_300s=47/55 + partial_final_bin=1/55).
+- Chest ACC (`ACC_HP_DYN_VAR_G2` K3/K2 stratified): pre_60s=48/55, slope=45/55, all_5_bins=44/55 (complete_300s=43/55 + partial_final_bin=1/55).
+- Unsynchronized Devices: Cross-device sync remains UNVERIFIED; neck and chest trajectories remain strictly isolated.
+- GYR (`GYR_RELATIVE_VARIANCE_EXCLUDED_PHYS`) excluded from trajectory modeling (unverified physical scale).
+
+3. Synthetic Archetype Mathematical Checks (10/10 Verified)
+----------------------------------------------------------
+- SYN_01_rapid_return (ARITHMETIC_DIFF): baseline=BASELINE_STABLE_LOW_VAR_FLOORED, delta_st=ELIGIBLE, slope=-0.0267 (ELIGIBLE), t_ret=45.0s (ev=1, censor=300.0s, EVENT_RETURN_CONFIRMED)
+- SYN_02_slow_gradual_return (ARITHMETIC_DIFF): baseline=BASELINE_STABLE_LOW_VAR_FLOORED, delta_st=ELIGIBLE, slope=-0.1907 (ELIGIBLE), t_ret=150.0s (ev=1, censor=300.0s, EVENT_RETURN_CONFIRMED)
+- SYN_03_non_monotonic_rebound (LOG10_RATIO): baseline=BASELINE_STABLE, delta_st=ELIGIBLE, slope=0.0795 (ELIGIBLE), t_ret=nans (ev=0, censor=300.0s, RIGHT_CENSORED_AT_300S)
+- SYN_04_no_return_300s (ARITHMETIC_DIFF): baseline=BASELINE_STABLE_LOW_VAR_FLOORED, delta_st=ELIGIBLE, slope=-0.04 (ELIGIBLE), t_ret=nans (ev=0, censor=300.0s, RIGHT_CENSORED_AT_300S)
+- SYN_05_missing_middle_bin (ARITHMETIC_DIFF): baseline=BASELINE_STABLE_LOW_VAR_FLOORED, delta_st=ELIGIBLE, slope=-0.0482 (ELIGIBLE), t_ret=150.0s (ev=1, censor=300.0s, EVENT_RETURN_CONFIRMED)
+- SYN_06_right_censored_49s (ARITHMETIC_DIFF): baseline=BASELINE_STABLE_LOW_VAR_FLOORED, delta_st=ELIGIBLE, slope=nan (RIGHT_CENSORED), t_ret=nans (ev=0, censor=49.0s, RIGHT_CENSORED_TRUNCATED)
+- SYN_07_unstable_baseline (ARITHMETIC_DIFF): baseline=BASELINE_UNSTABLE, delta_st=INVALID_SIGNAL, slope=nan (INVALID_SIGNAL), t_ret=nans (ev=0, censor=300.0s, BASELINE_UNSTABLE)
+- SYN_08_insufficient_baseline_cov (ARITHMETIC_DIFF): baseline=BASELINE_INSUFFICIENT, delta_st=INSUFFICIENT_DURATION, slope=nan (INSUFFICIENT_DURATION), t_ret=nans (ev=0, censor=300.0s, INSUFFICIENT_BASELINE)
+- SYN_09_very_low_baseline_var (ARITHMETIC_DIFF): baseline=BASELINE_STABLE_LOW_VAR_FLOORED, delta_st=ELIGIBLE, slope=-0.0124 (ELIGIBLE), t_ret=45.0s (ev=1, censor=300.0s, EVENT_RETURN_CONFIRMED)
+- SYN_10_noisy_envelope_recovery (ARITHMETIC_DIFF): baseline=BASELINE_STABLE, delta_st=ELIGIBLE, slope=-0.0798 (ELIGIBLE), t_ret=90.0s (ev=1, censor=300.0s, EVENT_RETURN_CONFIRMED)

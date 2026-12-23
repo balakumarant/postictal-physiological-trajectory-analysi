@@ -1,0 +1,38 @@
+NeuroPulse-AI — Phase 19A Case 3 Report: sub-093/ses-01/run-63 Postictal Truncation Verification
+================================================================================================
+
+1. Exact Event Offset & Recording Duration Verification (Tasks 3.1 & 3.2)
+-------------------------------------------------------------------------
+- Cached `events.tsv` row: eventType=`sz_foc_f2b`, onset=3450.00 s, duration=62.00 s -> exact seizure offset = 3512.00 s.
+- Nominal `early_postictal_300s` target window: [3512.00 s, 3812.00 s) (90,000 samples @ 256 Hz; 7,500 samples @ 25 Hz).
+- Actual EDF recording end across all 4 modalities (`eeg`, `ecg`, `emg`, `mov`):
+  * eeg: 3561 records x 1.0 s = 3561.00 s (header clock 01.01.00 00.00.00)
+  * ecg: 3561 records x 1.0 s = 3561.00 s (header clock 01.01.00 00.00.00)
+  * emg: 3561 records x 1.0 s = 3561.00 s (header clock 01.01.00 00.00.00)
+  * mov: 3561 records x 1.0 s = 3561.00 s (header clock 20.02.25 18.43.22)
+- Actual postictal observation duration: 3561.00 - 3512.00 = **49.00 s** (251.00 s missing from the end of the nominal 300 s window; structural availability = 16.33%).
+- Confirmed: `early_postictal_300s` is structurally truncated at t = 3561.00 s across all 4 modalities.
+
+2. Quality-Gated Valid Postictal Sample Preservation (Tasks 3.3, 3.4 & 3.5)
+--------------------------------------------------------------------------
+- Per-channel breakdown inside [3512.00, 3812.00):
+  * eeg | BTEleft SD      : expected=76800, actual=12544 (16.33% / 49.00 s), usable=12498 (16.27% / 48.82 s), masked=46, intervals=1
+  * eeg | CROSStop SD     : expected=76800, actual=12544 (16.33% / 49.00 s), usable=12499 (16.27% / 48.82 s), masked=45, intervals=1
+  * ecg | ECG SD          : expected=76800, actual=12544 (16.33% / 49.00 s), usable=12544 (16.33% / 49.00 s), masked=0, intervals=0
+  * emg | EMG SD          : expected=76800, actual=12544 (16.33% / 49.00 s), usable=11955 (15.57% / 46.70 s), masked=589, intervals=1
+  * mov | EEG SD ACC X    : expected=7500 , actual=1225  (16.33% / 49.00 s), usable=1217  (16.23% / 48.68 s), masked=8, intervals=1
+  * mov | EEG SD ACC Y    : expected=7500 , actual=1225  (16.33% / 49.00 s), usable=1217  (16.23% / 48.68 s), masked=8, intervals=1
+  * mov | EEG SD ACC Z    : expected=7500 , actual=1225  (16.33% / 49.00 s), usable=1219  (16.25% / 48.76 s), masked=6, intervals=1
+  * mov | EEG SD GYR A    : expected=7500 , actual=1225  (16.33% / 49.00 s), usable=1225  (16.33% / 49.00 s), masked=0, intervals=0
+  * mov | EEG SD GYR B    : expected=7500 , actual=1225  (16.33% / 49.00 s), usable=1225  (16.33% / 49.00 s), masked=0, intervals=0
+  * mov | EEG SD GYR C    : expected=7500 , actual=1225  (16.33% / 49.00 s), usable=1225  (16.33% / 49.00 s), masked=0, intervals=0
+  * mov | ECGEMG SD ACC X : expected=7500 , actual=1225  (16.33% / 49.00 s), usable=1222  (16.29% / 48.88 s), masked=3, intervals=1
+  * mov | ECGEMG SD ACC Y : expected=7500 , actual=1225  (16.33% / 49.00 s), usable=1222  (16.29% / 48.88 s), masked=3, intervals=1
+  * mov | ECGEMG SD ACC Z : expected=7500 , actual=1225  (16.33% / 49.00 s), usable=1225  (16.33% / 49.00 s), masked=0, intervals=0
+  * mov | ECGEMG SD GYR A : expected=7500 , actual=1225  (16.33% / 49.00 s), usable=1225  (16.33% / 49.00 s), masked=0, intervals=0
+  * mov | ECGEMG SD GYR B : expected=7500 , actual=1225  (16.33% / 49.00 s), usable=1225  (16.33% / 49.00 s), masked=0, intervals=0
+  * mov | ECGEMG SD GYR C : expected=7500 , actual=1225  (16.33% / 49.00 s), usable=1225  (16.33% / 49.00 s), masked=0, intervals=0
+- Key Safeguard Rules for Future Analysis (NOT altered yet; documented for Cohort Preprocessing Policy):
+  1. `sub-093/ses-01/run-63` MUST carry explicit metadata flags: `postictal_truncated=True`, `postictal_available_s=49.00`, `postictal_300s_structural_pct=16.33`.
+  2. The unrecorded interval `[3561.00 s, 3812.00 s)` MUST remain missing/unobserved (`NaN`/unrecorded) and NEVER be zero-padded, forward-filled, or interpreted as physiological postictal recovery.
+  3. The valid `[3512.00 s, 3560.68 s)` segment (~`46.7 s` on EMG due to `3515.73-3518.03 s` rail burst; `~48.8 s` on EEG; `49.00 s` on ECG) remains valid and preserved for any early-postictal sub-window (e.g., 0-45 s analysis) once cohort windowing rules account for censoring/right-truncation.

@@ -1,0 +1,82 @@
+NeuroPulse-AI — Phase 23: Full-Cohort Preprocessing Validation Report
+======================================================================
+
+1. Execution Overview & Guardrails
+----------------------------------
+- Dataset: SeizeIT2 (NEMAR on005873 v1.0.0) FBTCS cohort.
+- Frozen Pipeline Configuration: `phase22c_frozen_v1.0` (verified unaltered).
+- Output Isolation: All cohort bundles written exclusively under `data/processed/phase23/`
+  (`567` NPZ + `567` JSON = `1,134` files, `6.5697 GiB` compressed). Original `data/processed/phase22/`
+  (`152` pilot files + `phase22_processing_manifest.csv`), `data/metadata/phase20_*` (`11` files), and
+  all `201` raw EDF files (`4,785,429,424` bytes) remain SHA-256 unchanged.
+- Research Boundaries Enforced: 0 physiological features extracted (no Welch PSD, RR/HRV, EMG, or ACC
+  features), 0 recovery trajectories computed, 0 ML models trained or evaluated.
+
+2. Readiness Audit & Cohort Scale (Task 1 & Task 2)
+---------------------------------------------------
+- Pre-execution gate (`phase23_readiness_report.txt`): 10 / 10 checks PASSED (`281.62 GiB` free disk;
+  `201/201` manifest byte sizes verified; `199/199` historical SHA-256 digests matched; 2 remaining
+  Phase 12 EDFs hashed pre/post and header-verified).
+- Cohort Coverage Completed:
+  * Runs Attempted / Completed : 53 / 53 (0 failed runs)
+  * Participants Processed     : 37 / 37
+  * FBTCS Events Covered       : 55 / 55
+  * Raw EDF Files Read         : 201 / 201
+  * Output Bundles Written     : 567 (4,750 numeric arrays finite-checked)
+  * Recording QC Preserved     : PASS=5, PASS_WITH_MASKS=39, REVIEW_REQUIRED=9
+  * Channel QC Preserved (759) : PASS=477, PASS_WITH_MASKS=268, REVIEW_REQUIRED=6,
+                                 CHANNEL_EXCLUSION_RECOMMENDED=8
+  * Explicit Channel Exclusions / Review Statuses Retained:
+    - Excluded (8): `sub-068/run-05` (`EEG SD ACC Z`, `ECGEMG SD ACC Z`), `sub-124/run-47`
+      (`EEG SD GYR B`), `sub-125/run-21` (`EEG SD ACC Z`, `ECGEMG SD ACC Z`, `EEG SD GYR B`),
+      `sub-125/run-37` (`EEG SD ACC Z`, `ECGEMG SD ACC Z`).
+    - Defective [-1, 0] ACC X excluded from calibrated g (2 REVIEW_REQUIRED): `sub-093/run-63`
+      (`EEG SD ACC X`), `sub-096/run-30` (`EEG SD ACC X`).
+    - Conditionally usable REVIEW_REQUIRED retained with masks (4): `sub-064/run-01` (`EMG SD`),
+      `sub-098/run-03` (`ECG SD`, `EMG SD`), `sub-110/run-08` (`BTEleft SD`).
+
+3. Signal Preprocessing & QC Interval Findings (Task 4)
+-------------------------------------------------------
+- Total valid segments across all 759 source channels: 4,088 segments (11,134,680 samples masked
+  non-destructively prior to filtering without gap bridging).
+- Masked Phase 20 Defect Classes (`phase23_interval_summary.csv`):
+  * `HW_RAIL_SATURATION_2588UV`: EEG 1,222 intervals (13,014.69 s), ECG 145 (1,118.08 s), EMG 3,544 (18,608.95 s).
+  * `MID_RUN_EXACT_FLATLINE`: ECG 2 intervals (2.19 s), EMG 1 (3.01 s) in `sub-098/run-03`.
+  * `EOF_PHYSICAL_ZERO_PAD` + `EOF_SHORT_PAD_BENIGN`: masked cleanly at terminal record boundaries across EEG/ECG/EMG/MOV.
+  * `STUCK_QUANTIZED_CHANNEL` (8 intervals, 102,415.60 s) & `NEAR_BOUND_PINNING` (9 intervals, 93,477.80 s) on MOV.
+- Conditional Pre-LPF 50 Hz Notch Decisions (`phase23_notch_decision_summary.csv`, placement = `pre_low_pass_post_high_pass`, thresh = 4.0x):
+  * EEG (106 ch): 336 / 957 segments triggered (`0` 100 Hz harmonic).
+  * ECG (49 ch) : 55 / 151 segments triggered (`0` 100 Hz harmonic).
+  * EMG (49 ch) : 618 / 2,432 segments triggered (`143` 100 Hz harmonic).
+- ACC Dynamic Processing & Non-Destructive Edge-Jump Flags (`phase23_acc_boundary_summary.csv`):
+  * 96 device-group ACC bundles processed across 50 MOV runs (283 HP segments >= 10.0 s, 2.0 s edge trim preserved).
+  * VM3 vs VM2 strictly isolated (0 pooling violations): Chest `ECGEMG SD` (43 VM3, 3 VM2_XY); Neck `EEG SD` (45 VM3, 3 VM2_XY, 2 VM2_YZ).
+  * Edge jumps flagged non-destructively (|dx| >= 0.25 g within 1.0 s): 3 leading flags (`sub-016/03` EEG X 0.4010 g; `sub-017/01` ECGEMG X 0.4240 g & EEG X 0.3760 g) and 13 trailing flags (max 0.4990 g on `sub-016/03 ECGEMG SD ACC Z`); 0 segments dropped.
+  * Read-only experimental `R3` candidate indices preserved intact: 95,409 indices across calibrated ACC segments.
+  * Raw `GYR` channels preserved strictly unfiltered & uncalibrated (`raw_int16_digital_ONLY`).
+
+4. Event-Window Coverage & Right-Censoring Audit (Task 3)
+---------------------------------------------------------
+- Audited all 55 FBTCS events (`phase23_event_window_coverage.csv`):
+  * 49 events observed across complete >= 300 s early-postictal window (`FULL_300S_OBSERVED`).
+  * Exact 6 truncated events preserved as right-censored without zero-padding or imputation:
+    1. `sub-115/run-52`: 1.00 s (`RIGHT_CENSORED_1S_NO_IMPUTATION`)
+    2. `sub-125/run-37`: 10.00 s (`RIGHT_CENSORED_10S_NO_IMPUTATION`)
+    3. `sub-093/run-63`: 49.00 s (`RIGHT_CENSORED_49S_NO_IMPUTATION`)
+    4. `sub-025/run-04`: 277.00 s (`RIGHT_CENSORED_277S_NO_IMPUTATION`)
+    5. `sub-116/run-24`: 297.00 s (`RIGHT_CENSORED_297S_NO_IMPUTATION`)
+    6. `sub-121/run-80`: 299.00 s (`RIGHT_CENSORED_299S_NO_IMPUTATION`)
+
+5. Integrity & Regression Verification (Task 5)
+-----------------------------------------------
+- `phase23_integrity_report.txt`: Overall Integrity Status = PASS (0 bounds errors, 0 bridging
+  violations, 0 nonfinite arrays, 0 VM2/VM3 pooling violations, `UNVERIFIED` sync enforced across
+  567/567 bundles, 201/201 raw EDFs unchanged, 11/11 Phase 20 files unchanged, 152/152 Phase 22
+  pilot files unchanged).
+- Complete Regression Suite Execution:
+  `.venv\Scripts\python.exe -m pytest -v tests\test_qc_pipeline.py tests\test_phase20_consolidation.py tests\test_phase22_preprocessing.py`
+  -> 25 / 25 PASSED in 3.21 s (0 failed, 0 skipped).
+
+6. Mandatory Stopping Point
+---------------------------
+Full-cohort preprocessing is complete and verified. Stopping cleanly before Phase 24 feature extraction.

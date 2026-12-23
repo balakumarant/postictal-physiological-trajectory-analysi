@@ -1,0 +1,131 @@
+NeuroPulse-AI — Representative Physiological Recording Inspection Plan
+===================================================================
+
+1. Overview & Selection Rationale
+---------------------------------
+- Dataset: SeizeIT2 (NEMAR ID: on005873, Version: v1.0.0)
+- Source Tables:
+  - data/metadata/fbtcs_event_inventory.csv
+  - data/metadata/fbtcs_multimodal_availability.csv
+  - data/metadata/synchronisation_audit_report.txt
+- Objective: Select three representative FBTCS (sz_foc_f2b) recording runs
+  spanning the three observed modality configurations (4 modalities, missing
+  ECG+EMG, and missing MOV) to prepare a controlled, minimal-footprint EDF
+  header and signal-synchronisation verification plan.
+- Current Status: Plan only — NO EDF files have been downloaded (`download_executed = False`).
+
+2. Selected Representative Runs & Event Timing
+----------------------------------------------
+(Timing values extracted from cached *_events.tsv and sidecar JSON metadata;
+time remaining = recordingDuration - (onset + duration), assuming onset and
+duration are expressed relative to the same recording start reference.)
+
+A. All Four Modalities Present (eeg|ecg|emg|mov): sub-085 / ses-01 / run-42
+   - Selection Rationale: Full 4-modality coverage including standard 12-channel
+     movement recording, compact total footprint (10.45 MiB), substantial
+     pre-ictal baseline (748.00 s) and postictal window (2,709.00 s).
+   - FBTCS Event Onset: 748.00 s (12.47 min)
+   - FBTCS Event Duration: 72.00 s
+   - Event End (onset + duration): 820.00 s
+   - Recording Duration: 3,529.00 s (58.82 min)
+   - Time Remaining After Event: 2,709.00 s (45.15 min)
+   - Additional Event Metadata: lateralization=un, localization=un,
+     vigilance=awake, dateTime=2000-01-01 00:00:00
+   - Total Annotations in *_events.tsv: 1 (sz_foc_f2b only)
+
+B. Missing ECG and EMG (eeg|mov): sub-115 / ses-01 / run-12
+   - Selection Rationale: Smallest of the 4 runs missing ECG and EMG (34.07 MiB),
+     with 9-channel movement recording and 2,415.00 s postictal window.
+   - FBTCS Event Onset: 18,485.00 s (308.08 min)
+   - FBTCS Event Duration: 86.00 s
+   - Event End (onset + duration): 18,571.00 s
+   - Recording Duration: 20,986.00 s (349.77 min)
+   - Time Remaining After Event: 2,415.00 s (40.25 min)
+   - Additional Event Metadata: lateralization=un, localization=un,
+     vigilance=awake, dateTime=2000-01-01 00:00:00
+   - Total Annotations in *_events.tsv: 1 (sz_foc_f2b only)
+
+C. Missing Movement (eeg|ecg|emg): sub-121 / ses-01 / run-64
+   - Selection Rationale: Represents the 3 runs missing MOV (all in sub-121),
+     compact footprint (4.20 MiB), with both substantial pre-ictal baseline
+     (1,056.00 s) and >10 min postictal window (619.00 s).
+   - FBTCS Event Onset: 1,056.00 s (17.60 min)
+   - FBTCS Event Duration: 168.00 s
+   - Event End (onset + duration): 1,224.00 s
+   - Recording Duration: 1,843.00 s (30.72 min)
+   - Time Remaining After Event: 619.00 s (10.32 min)
+   - Additional Event Metadata: lateralization=un, localization=un,
+     vigilance=un, dateTime=2000-01-01 00:00:00
+   - Total Annotations in *_events.tsv: 1 (sz_foc_f2b only)
+
+3. Controlled EDF Download Plan (9 Files, 51,089,502 Bytes / 48.72 MiB Total)
+-----------------------------------------------------------------------------
+See data/metadata/representative_recording_plan.csv for exact URLs.
+
+Run 1 — sub-085 / ses-01 / run-42 (4 files; 10,960,160 bytes / 10.45 MiB):
+  1. sub-085/ses-01/eeg/sub-085_ses-01_task-szMonitoring_run-42_eeg.edf | 4,017,026 bytes (3.8309 MiB) | 256 Hz | 2 ch
+  2. sub-085/ses-01/ecg/sub-085_ses-01_task-szMonitoring_run-42_ecg.edf | 2,209,922 bytes (2.1075 MiB) | 256 Hz | 1 ch
+  3. sub-085/ses-01/emg/sub-085_ses-01_task-szMonitoring_run-42_emg.edf | 2,209,922 bytes (2.1075 MiB) | 256 Hz | 1 ch
+  4. sub-085/ses-01/mov/sub-085_ses-01_task-szMonitoring_run-42_mov.edf | 2,523,290 bytes (2.4064 MiB) | 25 Hz  | 12 ch
+
+Run 2 — sub-115 / ses-01 / run-12 (2 files; 35,722,012 bytes / 34.07 MiB):
+  5. sub-115/ses-01/eeg/sub-115_ses-01_task-szMonitoring_run-12_eeg.edf | 23,883,092 bytes (22.7767 MiB) | 256 Hz | 2 ch
+  6. sub-115/ses-01/mov/sub-115_ses-01_task-szMonitoring_run-12_mov.edf | 11,838,920 bytes (11.2905 MiB) | 25 Hz  | 9 ch
+
+Run 3 — sub-121 / ses-01 / run-64 (3 files; 4,407,330 bytes / 4.20 MiB):
+  7. sub-121/ses-01/eeg/sub-121_ses-01_task-szMonitoring_run-64_eeg.edf | 2,098,358 bytes (2.0012 MiB) | 256 Hz | 2 ch
+  8. sub-121/ses-01/ecg/sub-121_ses-01_task-szMonitoring_run-64_ecg.edf | 1,154,486 bytes (1.1010 MiB) | 256 Hz | 1 ch
+  9. sub-121/ses-01/emg/sub-121_ses-01_task-szMonitoring_run-64_emg.edf | 1,154,486 bytes (1.1010 MiB) | 256 Hz | 1 ch
+
+4. Synchronisation Investigation Plan (To Execute Only After Approval)
+----------------------------------------------------------------------
+Because all 53 FBTCS runs have RecordingType = "discontinuous", lack start
+timestamps/sample counts in JSON sidecars, and involve dual Byteflies SensorDot
+hardware (back-of-neck EEG SD and left-chest ECGEMG SD), the following checks
+must be performed directly on the EDF headers and signal arrays once downloaded:
+
+1. Valid Sample Segments:
+   - Inspect EDF/EDF+ data records, annotation/TAL channels (if EDF+), and
+     sentinel/NaN/flatline/dropout segments across each modality.
+   - Measure actual non-gap valid data coverage around pre-ictal, ictal, and
+     postictal windows rather than assuming continuous valid samples across the
+     nominal RecordingDuration.
+
+2. Recording Discontinuities:
+   - Verify why RecordingType is labeled "discontinuous" (e.g., EDF+ TAL
+     discontinuous time-stamps, dropped Bluetooth/SensorDot packets, padded
+     zeros/constants, or concatenated recording blocks).
+   - Check whether discontinuities occur simultaneously across modalities or
+     independently between EEG SD and ECGEMG SD.
+
+3. Start-Time Correspondence:
+   - Read exact `startdate` and `starttime` fields (and EDF+ subsecond start
+     offsets, if present) from the 256-byte EDF fixed header of every modality
+     file within the same run.
+   - Verify whether EEG, ECG, EMG, and MOV headers share identical start times
+     or exhibit non-zero offsets.
+
+4. Sample Counts:
+   - Compute exact sample count per channel from EDF header (`num_data_records *
+     samples_per_record`) and compare against `RecordingDuration *
+     SamplingFrequency`.
+   - Note that MOV runs at 25 Hz while EEG/ECG/EMG run at 256 Hz: check whether
+     `num_samples / fs` matches `RecordingDuration` consistently or reveals
+     integer-second truncation/rounding or missing blocks.
+
+5. Temporal Alignment:
+   - Evaluate cross-modality alignment empirically without assuming clock lock:
+     - Check whether `EEG` and `MOV` from the neck SensorDot share an internal
+       clock vs `ECG`/`EMG`/`MOV` from the chest SensorDot.
+     - Inspect physiological/event landmarks across modalities around the FBTCS
+       tonic-clonic phase (e.g., high-amplitude EMG/movement burst onset/offset
+       and ECG tachycardia transition relative to EEG `onset` and `duration`).
+     - Quantify any measurable inter-device lag or clock drift.
+
+6. Postictal Interval Reliability:
+   - Determine for each representative run whether continuous, valid multimodal
+     data exists immediately following `onset + duration` (e.g., +0 to +10/30/45
+     min postictal) without unrecorded gaps, clock skew, or signal dropout.
+   - Establish explicit quality-gating criteria (minimum valid postictal
+     duration, maximum allowed gap/dropout fraction, and verified cross-modal
+     time alignment) before designing any NeuroPulse-AI recovery modelling.

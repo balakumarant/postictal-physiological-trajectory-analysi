@@ -1,0 +1,14 @@
+NeuroPulse-AI Phase 24D — Pre-Extraction Readiness Audit Report
+================================================================
+
+- matrix_total_37: PASS=True (37)
+- matrix_frozen_ready_34_implemented: PASS=True (34)
+- matrix_deferred_3_traj_unimplemented: PASS=True (3)
+- phase24c_all_34_mapped_to_tests: PASS=True (True)
+- event_windows_55_events_440_rows: PASS=True (55 events / 440 rows)
+- phase23_567_bundles_readable: PASS=True (567 bundles, missing=0)
+- raw_201_edfs_present: PASS=True (201)
+- phase24b_and_24c_deliverables_present: PASS=True (p24b=9, p24c=9)
+- disk_space_ge_5gib: PASS=True (279.35 GiB free)
+
+Overall Readiness Status: READY_FOR_COHORT_EXTRACTION

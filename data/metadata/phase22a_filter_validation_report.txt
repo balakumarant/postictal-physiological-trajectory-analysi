@@ -1,0 +1,39 @@
+NeuroPulse-AI — Phase 22A Independent Filter, Notch & Delta Validation Report
+==============================================================================
+
+1. Comparison Against Independent Time-Domain Bilinear Direct-Form Filtfilt Reference
+-------------------------------------------------------------------------------------
+- Test Configurations Audited : 7 filter pipelines across 64 frequency points ([0.05 .. 125.0 Hz])
+- Max RMS Discrepancy vs Time-Domain IIR Reference : 1.503937e-04
+- Max Gain Error vs Analytical Bilinear Theory      : 2.779234e-05
+- Max Zero-Phase Shift Error (passband)            : 1.935069e-05 rad (exact zero-phase)
+- Short-Segment DC Rejection & Passband Checks     : {"EMG_3.0s": {"finite": true, "dc_leak_mean": -1.101345035135759e-13, "passband_gain": 0.9842277399965669}, "EEG_5.0s": {"finite": true, "dc_leak_mean": 0.016403260436410876, "passband_gain": 0.9981418951390322}, "ACC_10.0s": {"finite": true, "dc_leak_mean": 0.027194584775620846, "passband_gain": 1.000083574217071}}
+- Edge Transient Attenuation (2500 uV jump, EMG 0.5 s trim): untrimmed=1683.449 uV -> post-trim=0.000 uV
+- Edge Transient Attenuation (2.0 g jump, ACC 2.0 s trim)   : untrimmed=1.8909 g -> post-trim=1.3599e-01 g
+
+2. EEG (0.5-45 Hz) and ECG (0.5-40 Hz) 50 Hz Notch Investigation
+----------------------------------------------------------------
+- EEG 0.5-45 Hz (order_lp=2) at 50 Hz ALONE     : gain=0.369461 (-8.649 dB) -> WITH notch50: 0.000000 (-194.479 dB)
+- ECG 0.5-40 Hz (order_lp=2) at 50 Hz ALONE     : gain=0.249124 (-12.072 dB) -> WITH notch50: 0.000000 (-194.452 dB)
+- EMG 20-120 Hz (order_lp=2) at 50 Hz ALONE     : gain=0.984228 (-0.138 dB) -> WITH notch50: 0.000000 (-207.301 dB)
+- Conditional Detector Pre-BP vs Post-BP Test   : {"raw_with_15uV_hum": {"triggered": true, "ratio_thresh": 4.0, "psd_segments_averaged": 19, "ratio_50hz": 1469.651, "ratio_60hz_diagnostic": 1.3941, "ratio_100hz_harmonic": 1.2793, "notch_50hz_triggered": true, "notch_100hz_triggered": false}, "after_0.5_45_bp_with_hum": {"triggered": true, "ratio_thresh": 4.0, "psd_segments_averaged": 19, "ratio_50hz": 1280.858, "ratio_60hz_diagnostic": 1.3827, "ratio_100hz_harmonic": 0.9839, "notch_50hz_triggered": true, "notch_100hz_triggered": false}, "after_0.5_45_bp_clean_bg_only": {"triggered": false, "ratio_thresh": 4.0, "psd_segments_averaged": 19, "ratio_50hz": 1.0777, "ratio_60hz_diagnostic": 1.3827, "ratio_100hz_harmonic": 0.9901, "notch_50hz_triggered": false, "notch_100hz_triggered": false}}
+- Evidence-Based Methodological Finding:
+  * Because Phase 22 uses order_lp=2 zero-phase (-6 dB at 45/40 Hz), 50 Hz gain is ONLY -8.69 dB on EEG and -12.02 dB on ECG (45 Hz LPF passes ~37% amplitude of 50 Hz!).
+  * Therefore, an additional conditional 50 Hz notch IS useful when strong European 50 Hz mains hum exists (as observed in sub-116/run-27 EEG & sub-121/run-64 ECG/EMG),
+    AND crucially, detect_50hz_line_interference MUST evaluate ratio_50hz carefully BEFORE steep LPF skews the 45-48 Hz vs 52-55 Hz flanks (see post-BP clean BG ratio!).
+  * For EMG (20-120 Hz), 50 Hz lies inside passband (0 dB attenuation), so the conditional 50 Hz notch is essential & justified (triggered naturally at 100.5x on sub-121/run-64).
+
+3. EEG 0.5 Hz High-Pass Effect on Delta Band (0.5-4.0 Hz)
+---------------------------------------------------------
+  * f=0.10 Hz -> amplitude gain=0.001597 (-55.932 dB), Welch PSD power retained=  0.0%
+  * f=0.25 Hz -> amplitude gain=0.058821 (-24.609 dB), Welch PSD power retained=  0.3%
+  * f=0.40 Hz -> amplitude gain=0.290575 (-10.735 dB), Welch PSD power retained=  8.4%
+  * f=0.50 Hz -> amplitude gain=0.500000 (-6.021 dB), Welch PSD power retained= 25.0%
+  * f=0.75 Hz -> amplitude gain=0.835060 (-1.566 dB), Welch PSD power retained= 69.7%
+  * f=1.00 Hz -> amplitude gain=0.941185 (-0.527 dB), Welch PSD power retained= 88.6%
+  * f=2.00 Hz -> amplitude gain=0.996109 (-0.034 dB), Welch PSD power retained= 99.2%
+  * f=4.00 Hz -> amplitude gain=0.999716 (-0.002 dB), Welch PSD power retained= 99.9%
+- Delta Limitation Conclusion:
+  * Right at 0.50 Hz, zero-phase HPF (order_hp=2) retains only 50.0% amplitude (25.0% spectral power, -6.02 dB amplitude).
+  * Combined with 4 s Hann Welch main-lobe width [0.00, 1.00] Hz, sub-1.0 Hz delta (0.5-1.0 Hz) is significantly attenuated.
+  * Recommended alternatives (documented, NOT selected on downstream models): compute primary delta over [1.0, 4.0] Hz OR lower EEG HPF cutoff to 0.30 Hz (retaining >88% PSD at 0.50 Hz) before cohort scaling.

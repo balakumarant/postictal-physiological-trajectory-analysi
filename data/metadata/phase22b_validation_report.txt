@@ -1,0 +1,70 @@
+NeuroPulse-AI — Phase 22B: Final Preprocessing Decisions and Configuration Freeze Validation Report
+====================================================================================================
+
+1. Objective & Strict Scope Guardrails
+--------------------------------------
+- Scope: Quantitative validation and configuration freeze prior to Phase 23 full-cohort preprocessing.
+- Unprocessed runs: Remaining 46 FBTCS runs remain unprocessed; 0 new features extracted; 0 ML models trained.
+- Immutability & Separation:
+  * All 201 raw EDF files (4,785,429,424 B) verified SHA-256 unchanged pre/post Phase 22B experiments.
+  * All 76 Phase 22 pilot bundles (152 files under data/processed/phase22/) remain intact and untouched.
+  * Production src/preprocessing/ modules and Phase 18/20 QC outputs were NOT silently modified.
+
+2. Task 1 — EEG Delta-Frequency Handling Decision (phase22b_delta_frequency_decision.txt)
+----------------------------------------------------------------------------------------
+Evaluated Alternative A (0.5–4.0 Hz unchanged), Alternative B (0.50 Hz HPF unchanged; [1.0, 4.0] Hz
+PRIMARY delta + [0.5, 1.0) Hz EXPLORATORY attenuated sub-delta), and Alternative C (0.30 Hz HPF):
+- Filter Skirt Comparison (zero-phase 2nd-order Butterworth, @ 256 Hz):
+  * 0.10 Hz drift: 0.50 Hz HPF passes 0.0016 (0.00% power) vs 0.30 Hz HPF 0.0122 (0.01% power) -> 58.3x more drift power passed.
+  * 0.20 Hz drift: 0.50 Hz HPF passes 0.0250 (0.06% power) vs 0.30 Hz HPF 0.1649 (2.72% power) -> 43.7x more drift power passed.
+  * 0.50 Hz boundary: 0.50 Hz HPF passes 0.5000 (25.00% power, -6.021 dB) vs 0.30 Hz HPF 0.8853 (78.37% power).
+  * 1.00 Hz core delta: 0.50 Hz HPF passes 0.9412 (88.58% power) vs 0.30 Hz HPF 0.9920 (98.40% power).
+  * 2.00 Hz delta: 0.50 Hz HPF passes 0.9961 (99.22% power) vs 0.30 Hz HPF 0.9995 (99.90% power).
+- Welch PSD 100 uV 0.20 Hz Drift Leakage (4 s symmetric Hann, 50% overlap, 0.25 Hz bin spacing):
+  * [0.50, 1.00] Hz bin leakage: 0.0654 uV^2 (0.50 Hz HPF) vs 2.8580 uV^2 (0.30 Hz HPF) -> 43.7x higher.
+  * [1.00, 4.00] Hz bin leakage: 0.000033 uV^2 (0.50 Hz HPF) vs 0.001439 uV^2 (0.30 Hz HPF).
+- 100 uV Step Edge Transient @ 0.2 s from boundary:
+  * At 0.5 s trim: 20.20 uV (0.50 Hz HPF) vs 42.41 uV (0.30 Hz HPF); at 1.0 s trim: 5.61 uV vs 7.92 uV.
+- Frozen Recommendation: Alternative B (APPROVED WITH LIMITATIONS). Keep production EEG 0.5–45.0 Hz
+  bandpass (0.5 s trim); define [1.0, 4.0] Hz as PRIMARY delta and [0.5, 1.0) Hz as EXPLORATORY sub-delta.
+
+3. Task 2 — Conditional 50 Hz Detector Audit (phase22b_line_interference_detector_validation.csv & _report.txt)
+-------------------------------------------------------------------------------------------------------------
+Benchmarked detect_50hz_line_interference (ratio_thresh = 4.0x) across 21 synthetic scenarios
+(clean 1/f EEG/ECG/EMG at 4 s, 20 s, 60 s; 1–40 uV 50 Hz hum; 45–48 Hz & 46.5 Hz bursts; 52–55 Hz bursts;
+20–120 Hz broadband EMG noise; and mixed scenarios):
+- Confusion Matrix (both pre-LPF and post-BP): TP=9, FP=0, FN=1, TN=11 (90.0% sensitivity, 0.0% FP rate).
+- Zero False Positives across all 11 hum-free cases (clean 4 s EEG=2.549x, 20 s EEG=1.5624x, 60 s EEG=0.9332x,
+  45–48 Hz band=1.1503x, 46.5 Hz tone=1.8025x, 52–55 Hz band=1.2606x, broadband EMG on EEG=1.025x).
+- Flanking Asymmetry Finding: On broadband EMG + ECG (S5_BROADBAND_HF_ECG), ECG 0.5–40 Hz LPF elevated the
+  post-BP ratio from 1.4327x (pre-LPF) to 2.5845x (post-BP) by tilting the 45–48 Hz vs 52–55 Hz skirts.
+- Single False Negative: Weak 5 uV 50 Hz hum buried in 15 uV 45–48 Hz neighbouring noise (S6_MIX_HUM5_PLUS_45_48:
+  3.2423x pre-LPF, 3.3504x post-BP < 4.0x).
+- Frozen Recommendation: Retain conditional 50 Hz notch for EEG, ECG, and EMG (ratio_thresh=4.0x; never blind
+  notching); schedule explicit pre-LPF (post-HPF) placement update for Phase 23 before cohort scaling.
+
+4. Task 3 — ACC Boundary Transient & Trim Analysis (phase22b_acc_boundary_transient_results.csv & _decision.txt)
+----------------------------------------------------------------------------------------------------------------
+Evaluated 0.25–10.0 Hz zero-phase Butterworth (@ 25 Hz) edge steps (0.25–2.00 g at 0.5 s from edge) and
+clean stationary / periodic 1.5 Hz movement across 10/15/30/60 s blocks and 2/3/4/5 s trims:
+- Residual peaks (0.25 g -> 2.00 g steps): 0.01339..0.10713 g @ 2 s; 0.00915..0.07324 g @ 3 s;
+  0.00161..0.01287 g @ 4 s; 0.00058..0.00464 g @ 5 s.
+- Retention Impact on Postictal 30 s Bins (750 samples) & 10 s Minimum Blocks:
+  * 2.0 s trim: 86.7% retained on 30 s bin (PASSES >=80% clean gate); 60.0% on 10 s block.
+  * 3.0 s trim: 80.0% retained on 30 s bin (0-margin boundary); 40.0% on 10 s block.
+  * 4.0 s trim: 73.3% retained on 30 s bin (FAILS >=80% gate cohort-wide); 20.0% on 10 s block.
+  * 5.0 s trim: 66.7% retained on 30 s bin; 0.0% (EMPTY_0S) on 10 s minimum blocks.
+- Non-Destructive Edge Flag: `evaluate_acc_boundary_flag` (edge 1.0 s step |dx| >= 0.25 g) flagged 12/12
+  step cases (`True`, exact dx matching 0.25..2.0 g) and 0/8 clean cases (`False`, dx=0.0 g stationary;
+  dx=0.11221 g smooth 1.5 Hz 0.30 g movement).
+- Frozen Recommendation: Retain 2.0 s edge trimming (`APPROVED WITH LIMITATIONS`) and pair with diagnostic
+  boundary-quality flagging rather than destructive 4–5 s trims.
+
+5. Task 4 — Consolidated Decision Matrix & Verification Summary
+---------------------------------------------------------------
+- Generated phase22b_final_preprocessing_decision_matrix.csv (11 decision entries across production,
+  production_with_pending_refinement, production_with_boundary_flag, exploratory_only, and prohibited scopes).
+- Automated Test Verification: `.venv\Scripts\python.exe -m pytest -v tests\test_qc_pipeline.py
+  tests\test_phase20_consolidation.py tests\test_phase22_preprocessing.py` -> 20 / 20 passed in 2.18 s
+  (18 existing Phase 18/20/22/22A tests + 2 new Phase 22B validation tests).
+- Next Step: Ready for human approval before authorizing Phase 23 full-cohort preprocessing.

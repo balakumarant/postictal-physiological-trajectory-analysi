@@ -1,0 +1,10 @@
+NeuroPulse-AI — Phase 22A Determinism & Raw EDF Integrity Report
+================================================================
+- Pilot Runs Executed Twice (runA vs runB) : 7 runs
+- Bundles Compared                          : 76 / 76
+- Normalized JSON Metadata Exact Matches    : 76 / 76
+- Numeric Arrays Compared (.npz entries)    : 262
+- Bit-Exact Numeric Array Matches           : 262 / 262
+- Max Absolute Numeric Difference           : 0.000000e+00
+- Raw EDF Files SHA-256 Verified Before/After: 201 / 201 (all unchanged = True)
+- Conclusion: Phase 22 preprocessing outputs are 100% bit-exact deterministic across independent runs, and 0 of 201 raw EDF files were altered.

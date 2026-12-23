@@ -1,0 +1,40 @@
+NeuroPulse-AI — Phase 22 Non-Destructive Signal Preprocessing Architecture
+===========================================================================
+
+1. Design Principles & Non-Negotiable Constraints
+-------------------------------------------------
+- **Zero Feature Computation:** No physiological features (`phase21a_feature_specification_matrix.csv` `36/36` `implementation_status = not implemented`) are calculated in Phase 22.
+- **Zero Raw Data Modification:** Original `201` EDF files under `data/raw/` (`4,785,429,424` B) are read strictly read-only (`rb`) and SHA-256 verified before and after execution.
+- **No Cross-Device Synchronization or Resampling:** Every processed array retains its native sampling rate (`256 Hz` EEG/ECG/EMG; `25 Hz` ACC/GYR) and its own EDF device clock reference; `cross_device_sync_status = UNVERIFIED` across all outputs.
+- **No Synthetic Data / No Gap Bridging:** Phase 20 QC masks are applied BEFORE filtering; invalid segments are dropped without interpolation, zero-padding, or bridging across gaps; truncated postictal runs (`< 300 s`) remain right-censored.
+- **Environment Constraints:** Implemented cleanly in Python 3.13 + NumPy (`2.5.5`) without introducing Pandas or external package installs.
+
+2. Modular Pipeline Architecture (`src/preprocessing/` + `scripts/run_phase22_preprocessing.py`)
+----------------------------------------------------------------------------------------------
+The pipeline separates each stage cleanly:
+
+1. **Stage 1–4 — Read-Only EDF Decoding, Verification & Mask Loading (`src/preprocessing/loader.py`):**
+   - `load_phase20_context()` reads authoritative Phase 20 governance tables (`phase20_cohort_recording_qc.csv`, `phase20_channel_eligibility_matrix.csv`, `phase20_cohort_interval_qc.csv`, `phase20_event_eligibility_matrix.csv`).
+   - `load_run_edf_and_masks()` reuses `scripts/qc_edf_header.validate_and_decode_edf` read-only, verifies EDF integrity and sampling frequencies, computes binary SHA-256 of each source EDF, and generates per-channel valid sample boolean masks via `build_valid_sample_mask()`.
+2. **Stage 5 — Gap-Preserving Contiguous Segmentation (`split_contiguous_valid_segments`):**
+   - Partitions signals at every `False` QC mask transition into exact `[start_sample, end_sample)` spans without merging across masked discontinuities (`HW_RAIL_SATURATION_2588UV`, `MID_RUN_EXACT_FLATLINE`, `EOF_PHYSICAL_ZERO_PAD`, `EOF_SHORT_PAD_BENIGN`, etc.).
+3. **Stage 6A — Zero-Phase Filter Engine (`src/preprocessing/filters.py`):**
+   - `zero_phase_butterworth_bandpass()`: Pure-NumPy bilinear-prewarped zero-phase Butterworth bandpass (`order_hp=2, order_lp=2 -> -6 dB` cutoff matching forward-backward `filtfilt` roll-off) with odd-symmetric boundary reflection padding (`pad_s = 4.0 s`).
+   - `zero_phase_iir_notch()` & `detect_50hz_line_interference()`: Zero-phase RBJ biquad notch (`Q = 35.0`) triggered **conditionally ONLY** when clean-block Welch PSD peak inside `[49.0, 51.0] Hz` exceeds flanking bands (`[45.0, 48.0]` & `[52.0, 55.0] Hz`) by `>= 4.0x` (plus `100 Hz` harmonic check and diagnostic `60 Hz` log).
+   - `hann_window(length, periodic=True)`: Explicitly configures periodic vs symmetric Hann windows for downstream spectral readiness without computing spectral features.
+4. **Stage 6B — EEG Preparation (`src/preprocessing/eeg.py`):**
+   - Enforces `256 Hz`, `uV`; preserves exact behind-the-ear/cross-head montage label (`montage_pair`); filters contiguous blocks `>= 5.0 s` (`0.5–45.0 Hz` + conditional `50 Hz` notch); trims `0.5 s` edges; logs ready Welch `4 s` (`1024`, `50%` overlap, `df = 0.25 Hz`, periodic Hann) and `8 s` (`2048`, `50%` overlap, `df = 0.125 Hz`) sub-window counts + `0.5 Hz` high-pass delta caveat without calculating PSD features.
+5. **Stage 6C — ECG Preparation (`src/preprocessing/ecg.py`):**
+   - Enforces `256 Hz`, `uV`; masks rail/flatline/EOF intervals first; filters contiguous blocks `>= 5.0 s` (`0.5–40.0 Hz` + conditional `50 Hz` notch); trims `0.5 s` boundary edges; sets explicit `gap_bridging_prohibited = True` and `downstream_rr_edge_guard_s = 0.25 s` metadata; computes zero R-peaks or HRV features.
+6. **Stage 6D — EMG Mask-First Pipeline (`src/preprocessing/emg.py`):**
+   - Enforces strict 8-step Phase 21A order: Phase 20 masks -> contiguous split -> **reject segments `< 3.0 s` (`768` samples)** -> `20–120 Hz` zero-phase bandpass -> conditional `50 Hz` notch (`>= 4.0x` flanking ratio) & explicit logging -> **`0.5 s` (`128` samples) edge trim** -> preserve exact original sample indices & time without touching saturated intervals or computing EMG metrics.
+7. **Stage 6E & Stage 7 — ACC Calibration-Aware Processing & GYR Preservation (`src/preprocessing/acc.py`):**
+   - Processes `EEG SD` (neck) and `ECGEMG SD` (chest) at `25 Hz` in completely separate bundles.
+   - Excludes all `CHANNEL_EXCLUSION_RECOMMENDED` channels (`6` stuck `ACC Z`) and `DEFECTIVE_PHYS_BOUNDS` channels (`2` unscaled `[-1.0, 0.0] g` `EEG SD ACC X`) from calibrated physical `g` arrays.
+   - Strictly separates `VM3_ELIGIBLE_3AXIS` (`[3, N]` aligned stack on intact 3-axis groups) vs `VM2_DEGRADED_2AXIS_SEPARATE` (`[2, N]` planar stack on degraded 2-axis groups) — never pooling `VM2` with `VM3`.
+   - Computes per-axis `0.25–10.0 Hz` high-pass dynamic arrays inside `>= 10.0 s` blocks with `2.0 s` edge trimming (`K=2` vs `K=3` stratified).
+   - Preserves experimental `R3` candidate indices (`axis_*_r3_candidate_indices`) read-only alongside unaltered calibrated signals.
+   - `preserve_gyr_raw_digital()`: Excludes `CHANNEL_EXCLUSION_RECOMMENDED` `GYR B` channels and preserves surviving `GYR` channels strictly as **unfiltered `int16` digital arrays** (`calibration_status = UNVERIFIED_PHYSICAL_UNIT_G_CALIBRATION_PROHIBITED`).
+8. **Stage 8 & 9 — Isolated Serialization & Manifest Verification (`src/preprocessing/storage.py` & `scripts/run_phase22_preprocessing.py`):**
+   - Outputs written exclusively under `data/processed/phase22/<participant>/<session>/<run>/` (with explicit path guard prohibiting writes into `data/raw/`).
+   - Each processed bundle emits `<stem>.npz` + `<stem>_meta.json` containing full provenance (`participant_id`, `session_id`, `run_id`, `event_ids`, `modality`, `channel_name`, `device_identity`, `original_sample_rate_hz`, `original_start_sample`, `original_end_sample`, device-relative times, `qc_eligibility`, `masked_sample_count`, `filter_parameters`, `processing_status`, `calibration_status`, `cross_device_sync_status`, `source_edf_path`, `source_sha256`).

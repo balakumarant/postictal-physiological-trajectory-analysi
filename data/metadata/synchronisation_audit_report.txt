@@ -1,0 +1,86 @@
+NeuroPulse-AI — SeizeIT2 Multimodal Availability & Synchronisation Audit Report
+================================================================================
+
+1. Audit Scope & Input Summary
+------------------------------
+- Dataset: SeizeIT2 (NEMAR ID: on005873, Version: v1.0.0)
+- Input inventory: data/metadata/fbtcs_event_inventory.csv (55 sz_foc_f2b events across 37 participants)
+- Unique FBTCS recording runs (participant/session/run): 53
+- Scope: Lightweight directory JSON and sidecar JSON inspection only (0 EDF downloads)
+
+2. Modality Availability Across Unique FBTCS Runs
+-------------------------------------------------
+- EEG available: 53 / 53 runs (sidecar JSONs: 53)
+- ECG available: 49 / 53 runs (sidecar JSONs: 49)
+- EMG available: 49 / 53 runs (sidecar JSONs: 49)
+- Movement (mov) available: 50 / 53 runs (sidecar JSONs: 50)
+- Runs with all 4 modalities (eeg, ecg, emg, mov): 46 / 53
+- Runs with partial modalities (<4): 7 / 53
+- Modality combination breakdown:
+  - eeg|ecg|emg: 3 run(s)
+  - eeg|ecg|emg|mov: 46 run(s)
+  - eeg|mov: 4 run(s)
+- Partial-modality run details:
+  - sub-049 / ses-01 / run-02: available=eeg|mov (events=1)
+  - sub-054 / ses-01 / run-04: available=eeg|mov (events=1)
+  - sub-058 / ses-01 / run-02: available=eeg|mov (events=1)
+  - sub-115 / ses-01 / run-12: available=eeg|mov (events=1)
+  - sub-121 / ses-01 / run-64: available=eeg|ecg|emg (events=1)
+  - sub-121 / ses-01 / run-66: available=eeg|ecg|emg (events=1)
+  - sub-121 / ses-01 / run-80: available=eeg|ecg|emg (events=1)
+
+3. Sampling-Frequency, Channel-Count & RecordingType Distributions
+------------------------------------------------------------------
+- EEG: SamplingFrequency(Hz)={'256': 53}, ChannelCount={'2': 53}, RecordingType={'discontinuous': 53}
+- ECG: SamplingFrequency(Hz)={'256': 49}, ChannelCount={'1': 49}, RecordingType={'discontinuous': 49}
+- EMG: SamplingFrequency(Hz)={'256': 49}, ChannelCount={'1': 49}, RecordingType={'discontinuous': 49}
+- MOV: SamplingFrequency(Hz)={'25': 50}, ChannelCount={'12': 39, '9': 7, '6': 4}, RecordingType={'discontinuous': 50}
+
+4. Recording-Duration Consistency & Synchronisation Feasibility
+---------------------------------------------------------------
+- Recording duration comparison across modalities and events.tsv:
+  - match: 53 run(s)
+- Synchronisation classification across runs:
+  - Synchronisation uncertain: 53 run(s)
+- Synchronisation evidence summary:
+  - Sidecar JSONs record matching RecordingDuration values where checked, OR reveal mismatches if any.
+  - Sidecar JSONs do NOT include start timestamps, sample counts, channel names, or explicit clock-synchronisation metadata.
+  - events.tsv dateTime is anonymised ('2000-01-01 00:00:00') and cannot establish real-time cross-device synchronisation.
+  - Multi-device architecture noted in TaskDescription/MOVPlacementScheme: Byteflies SensorDot on back of neck (EEG SD) and left chest (ECGEMG SD).
+  - Therefore, sample-level alignment cannot be claimed from JSON sidecars alone and must be empirically verified from EDF headers and cross-signal checks in a future stage.
+
+5. Sidecar Metadata Fields & Missingness
+----------------------------------------
+- Total sidecar JSON files inspected: 201
+- Extra non-EDF/non-JSON run files seen (e.g., channels.tsv): 0 []
+- Union of sidecar JSON keys observed (25): ['ECGChannelCount', 'ECGMontage', 'ECGPlacementScheme', 'ECGReference', 'EEGChannelCount', 'EEGMontage', 'EEGPlacementScheme', 'EEGReference', 'EMGChannelCount', 'EMGMontage', 'EMGPlacementScheme', 'EMGReference', 'HardwareFilters', 'InstitutionName', 'MOVChannelCount', 'MOVMontage', 'MOVPlacementScheme', 'MOVReference', 'PowerLineFrequency', 'RecordingDuration', 'RecordingType', 'SamplingFrequency', 'SoftwareFilters', 'TaskDescription', 'TaskName']
+- Presence/missingness across inspected sidecar JSONs (missing = empty or 'n/a'):
+  - ECGChannelCount: 49 present, 0 missing
+  - ECGMontage: 0 present, 49 missing
+  - ECGPlacementScheme: 49 present, 0 missing
+  - ECGReference: 0 present, 49 missing
+  - EEGChannelCount: 53 present, 0 missing
+  - EEGMontage: 53 present, 0 missing
+  - EEGPlacementScheme: 53 present, 0 missing
+  - EEGReference: 0 present, 53 missing
+  - EMGChannelCount: 49 present, 0 missing
+  - EMGMontage: 0 present, 49 missing
+  - EMGPlacementScheme: 49 present, 0 missing
+  - EMGReference: 0 present, 49 missing
+  - HardwareFilters: 0 present, 201 missing
+  - InstitutionName: 201 present, 0 missing
+  - MOVChannelCount: 50 present, 0 missing
+  - MOVMontage: 0 present, 50 missing
+  - MOVPlacementScheme: 50 present, 0 missing
+  - MOVReference: 0 present, 50 missing
+  - PowerLineFrequency: 0 present, 201 missing
+  - RecordingDuration: 201 present, 0 missing
+  - RecordingType: 201 present, 0 missing
+  - SamplingFrequency: 201 present, 0 missing
+  - SoftwareFilters: 0 present, 201 missing
+  - TaskDescription: 201 present, 0 missing
+  - TaskName: 201 present, 0 missing
+
+6. Errors & Incomplete Requests
+-------------------------------
+- None (0 HTTP, JSON, or parsing errors).

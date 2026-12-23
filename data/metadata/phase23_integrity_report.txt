@@ -1,0 +1,14 @@
+NeuroPulse-AI — Phase 23 Integrity & Verification Report
+========================================================
+- Overall Integrity Status        : PASS
+- Pipeline Configuration Version  : phase22c_frozen_v1.0
+- Output Directory                : data/processed/phase23/ (567 NPZ + 567 JSON = 1134 files, 6.5697 GiB compressed)
+- Total NPZ Arrays Finite-Checked : 4750 (nonfinite failures = 0)
+- Raw EDF Files SHA-256 Match     : 201 / 201 all unchanged = True
+- Phase 20 Eligibility Files      : 11 files unchanged = True
+- Phase 22 Pilot Output Files     : 152 / 152 files + manifest unchanged = True
+- Sample Index Bounds Violations  : 0
+- Invalid Interval Bridging Check : 0
+- VM2 vs VM3 Pooling Violations   : 0
+- Sync / Config Provenance Checks : 0 failures (UNVERIFIED enforced on all bundles)
+- Failed Runs                     : 0

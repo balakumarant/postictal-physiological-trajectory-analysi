@@ -1,0 +1,80 @@
+NeuroPulse-AI — Phase 14 Cohort-Wide Screening & EDF Quality-Control Strategy
+============================================================================
+
+1. Complete 53-Run Cohort Inventory Summary
+-----------------------------------------
+- Unique FBTCS participants: 37
+- Unique FBTCS runs: 53 (containing 55 total sz_foc_f2b events)
+- Multi-event runs (2 events in same run): sub-046/ses-01/run-01 (49920s, 55096s) and sub-110/ses-01/run-08 (3502s, 18655s)
+- Runs with all 4 modalities (eeg|ecg|emg|mov): 46 / 53 (86.79%)
+- Runs inspected directly via EDF (Phases 9-13): 4 / 53 (sub-085/run-42, sub-115/run-12, sub-121/run-64, sub-124/run-47)
+- Runs remaining without EDF inspection: 49 / 53
+
+2. Remote EDF Metadata & Storage Footprint (No Additional Downloads Executed)
+---------------------------------------------------------------------------
+- Total expected EDF files across all 53 runs: 201 (missing byte sizes: 0; unexpected extra run files in cached dirs: 0)
+- Total remote cohort FBTCS EDF footprint: 4785429424 bytes (4563.74 MiB / 4.457 GiB)
+- Currently downloaded locally (4 runs): 13 EDF files, 60404542 bytes (57.61 MiB)
+- Remaining uninspected EDF footprint (49 runs): 188 EDF files, 4725024882 bytes (4506.13 MiB / 4.401 GiB)
+
+3. Confirmed Findings vs Unverified Risks Register
+--------------------------------------------------
+- Total register items: 20 (11 confirmed in inspected runs, 9 unverified across remaining 49 runs).
+- Full item-by-item details saved in data/metadata/phase14_quality_risk_register.csv.
+
+4. Automated EDF Quality-Control (QC) Framework Architecture (Design Spec)
+--------------------------------------------------------------------------
+Target implementation: Pure-Python standard-library + NumPy read-only QC module
+producing non-destructive per-file and per-channel JSON/CSV quality manifests.
+
+Supported 14-Point Screening Pipeline:
+  1. EDF fixed header validation: 256-byte ASCII header, version, startdate/starttime, header_bytes == 256*(1+ns).
+  2. Record-byte-count validation: file_size == header_bytes + num_records * sum(samples_per_record) * 2.
+  3. Signed digital sample decoding: little-endian int16 (<h / <i2) cross-validated without modifying EDFs.
+  4. Physical scaling validation: verify dig_max > dig_min, finite phys_min/phys_max, gain = (pmax-pmin)/(dmax-dmin).
+  5. Channel-label & sampling-frequency extraction: separate physiological channels from 'EDF Annotations'; map montage labels (BTEleft/BTEright/CROSStop, neck vs chest MOV).
+  6. TAL timing & discontinuity inspection: parse EDF+ TAL record onsets to detect EDF+D gaps or non-uniform steps.
+  7. NaN/Inf detection: verify finite values after physical scaling.
+  8. Flatline & repeated-sample detection: separate short constant plateaus (10-255 samples, e.g. 47-66 ms) from >=1.0 s flatlines and 1-s constant records.
+  9. Sustained clipping detection: flag dig<=dig_min or dig>=dig_max runs >=0.1s separately from singleton export-bound hits.
+ 10. End-of-file physical-zero padding detection: detect trailing runs within 1 LSB of physical 0.0 continuing strictly to EOF.
+ 11. Abnormally low unique digital-value detection: flag channels with tiny unique level counts (e.g. <20 levels across >=60s active windows, catching stuck sub-124 GYR B).
+ 12. Abnormal physical-range detection: flag asymmetric zero-bounded ranges (e.g. phys_max <= 0 on bipolar sensors) or mismatched sibling-axis bounds.
+ 13. Modality-specific channel availability: check expected modality/channel subsets (2 EEG, 1 ECG, 1 EMG, 6/9/12 MOV) against BIDS sidecars.
+ 14. Per-channel quality flags: emit structured flags + exact sample/time intervals without modifying or interpolating raw signals.
+
+Mandatory Semantic Guardrails in QC Logic:
+  - Stationary accelerometer constant segments (non-zero gravity tilt) MUST NOT be flagged as missing data.
+  - Zero-valued gyroscope resting intervals (dig=0) MUST NOT be flagged as dropouts without concurrent sensor/EDF faults.
+  - Short constant plateaus (<1.0 s) MUST be tracked separately from >=1.0 s flatlines.
+  - End-of-recording physical-zero padding MUST be flagged separately from stationary physiology.
+  - GYR channels declaring 'g' MUST remain flagged as uncalibrated relative magnitude (never converted to deg/s or rad/s).
+
+5. Prioritised Remaining-Run Inspection Strategy
+-----------------------------------------------
+- Tier 1 (Next Recommended Controlled Batch — 11 runs from 11 distinct unrepresented participants, 893.74 MiB):
+  * Rank  1: sub-110/run-08 | eeg|ecg|emg|mov | run_events=2 (sub_events=2) | postictal=10940.00s | 87.8766 MiB
+  * Rank  2: sub-046/run-01 | eeg|ecg|emg|mov | run_events=2 (sub_events=2) | postictal=10671.00s | 194.9117 MiB
+  * Rank  3: sub-116/run-19 | eeg|ecg|emg|mov | run_events=1 (sub_events=5) | postictal=683.00s | 28.4297 MiB
+  * Rank  4: sub-125/run-21 | eeg|ecg|emg|mov | run_events=1 (sub_events=2) | postictal=406.00s | 17.5895 MiB
+  * Rank  5: sub-073/run-37 | eeg|ecg|emg|mov | run_events=1 (sub_events=2) | postictal=10634.00s | 39.1605 MiB
+  * Rank  6: sub-070/run-14 | eeg|ecg|emg|mov | run_events=1 (sub_events=2) | postictal=20012.00s | 60.2490 MiB
+  * Rank  7: sub-068/run-06 | eeg|ecg|emg|mov | run_events=1 (sub_events=2) | postictal=14678.00s | 72.2615 MiB
+  * Rank  8: sub-024/run-07 | eeg|ecg|emg|mov | run_events=1 (sub_events=2) | postictal=11551.00s | 204.0232 MiB
+  * Rank  9: sub-058/run-02 | eeg|mov | run_events=1 (sub_events=1) | postictal=32703.00s | 52.1307 MiB
+  * Rank 10: sub-049/run-02 | eeg|mov | run_events=1 (sub_events=1) | postictal=5011.00s | 53.1016 MiB
+  * Rank 11: sub-054/run-04 | eeg|mov | run_events=1 (sub_events=1) | postictal=45026.00s | 84.0032 MiB
+- Tier 2 (22 runs): Remaining unrepresented single-event 4-modality participants (prioritising long postictal intervals >=300s).
+- Tier 3 (16 runs): Secondary runs from already-represented participants (sub-115, sub-116, sub-121, etc.).
+
+6. Subject-Level Data Partition Feasibility Analysis
+----------------------------------------------------
+- FBTCS participants: 37 | FBTCS runs: 53 | FBTCS events: 55
+- Event-count distribution per participant: {1: 27, 2: 7, 3: 1, 5: 1, 6: 1}
+- Run-count distribution per participant: {1: 29, 2: 5, 3: 1, 5: 1, 6: 1}
+- Participants with multiple FBTCS events: 10 -> [('sub-024', 2, 2), ('sub-046', 2, 1), ('sub-068', 2, 2), ('sub-070', 2, 2), ('sub-073', 2, 2), ('sub-110', 2, 1), ('sub-115', 6, 6), ('sub-116', 5, 5), ('sub-121', 3, 3), ('sub-125', 2, 2)]
+- Partitioning Feasibility & Methodological Implications:
+  * Subject-level splitting (strict zero subject leakage across folds) is REQUIRED and FEASIBLE, but N=37 subjects (only 37 independent physiological profiles, with event counts skewed from 1 to 6 per subject) is modest for deep learning.
+  * A single fixed train/val/test split (e.g., ~22/7/8 subjects) yields very small validation/test cohorts (~7-8 subjects, ~10-12 events), creating high evaluation variance and sensitivity to outlier subjects (such as sub-115 with 6 events or sub-116 with 5 events).
+  * Therefore, **subject-level grouped/stratified k-fold cross-validation** (e.g., 5-fold or nested Leave-Few-Subjects-Out CV, stratified by modality completeness and single- vs multi-event subject status, plus Leave-One-Subject-Out where computationally practical) is strongly recommended over a single holdout split.
+  * With N=37 subjects (and even fewer with complete 4-modality + long clean postictal data after QC), model architectures must remain parameter-efficient, strongly regularised, uncertainty-aware (reporting calibrated confidence/epistemic intervals), and cautious with patient-adaptive layers (e.g., test-time or few-shot adaptation evaluated strictly on multi-seizure subjects held out during training).

@@ -1,0 +1,32 @@
+NeuroPulse-AI Phase 24B — Frozen ECG QRS & RR Detection Specification
+======================================================================
+
+1. Input & Preconditions
+------------------------
+- Input signal: Phase 23 preprocessed ECG SD segment (256 Hz, microvolts, zero-phase 0.5-40.0 Hz
+  Butterworth filtered, conditional pre-LPF 50 Hz notch where flagged, contiguous valid blocks only).
+- Never bridge masked intervals or gaps; minimum segment duration >= 2.00 s (512 samples).
+
+2. Frozen Pan-Tompkins-Style Detection Parameters
+-------------------------------------------------
+- QRS Emphasis Bandpass: 5.0-15.0 Hz zero-phase Butterworth (order_hp=2, order_lp=2).
+- 5-Point Derivative: centered (fs/8)*(2x[n]+x[n-1]-x[n-3]-2x[n-4]), then samplewise squared x^2.
+- Moving-Window Integration (MWI): centered zero-phase rectangular average of width 150 ms (39 samples @ 256 Hz).
+- Refractory Period: 200 ms (51 samples @ 256 Hz); prevents T-wave & biphasic double-peak triggering.
+- Adaptive Thresholding & Searchback: initialized over first 2.0 s (spki=0.25*max, npki=0.50*mean,
+  thr1=npki+0.25*(spki-npki), thr2=0.5*thr1); updates spki/npki on MWI peaks; triggers lookback
+  searchback using thr2 whenever RR > 1.66 * mean_last_8_RR.
+- R-Peak Localization: refined as argmax(|seg_p23|) within +/-75 ms of each accepted MWI peak.
+- Boundary Mask Margin: reject detected R-peaks within 0.25 s (64 samples) of internal mask edges.
+- Plausible Physiological RR Range: [0.30, 2.00] s (30-200 bpm); outside intervals rejected.
+
+3. Synthetic QRS Validation Suite (8/8 Scenarios)
+--------------------------------------------------
+- 1_regular_75bpm: PASS=True | details={'expected_beats': 73, 'detected_beats': 73, 'median_hr_bpm': 74.927}
+- 2_variable_rsa_hr: PASS=True | details={'expected_beats': 69, 'detected_beats': 69, 'nn_accept_frac': 1.0}
+- 3_premature_beat_5beat_reject: PASS=True | details={'detected_beats': 30, 'rejected_rr_count': 2, 'valid_nn_median_s': 1.0}
+- 4_missed_beat_2s_gap: PASS=True | details={'detected_beats': 29, 'max_raw_rr_s': 2.0, 'rejected_rr_count': 1}
+- 5_biphasic_no_double_detection: PASS=True | details={'expected_beats': 35, 'detected_beats': 35}
+- 6_noise_45uV_plus_drift_250uV: PASS=True | details={'expected_beats': 40, 'detected_beats': 40}
+- 7_short_segment_1.6s_safe_empty: PASS=True | details={'detected_beats': 0}
+- 8_masked_segments_no_gap_bridging: PASS=True | details={'segA_rej_edge': 1, 'segB_rej_edge': 1, 'segA_last_beat_s': 24.0, 'segB_first_beat_s': 31.0}

@@ -1,0 +1,13 @@
+NeuroPulse-AI — Phase 22C Determinism & Non-Overwriting Verification Report
+===========================================================================
+- Isolation Check: Dual runs executed in ephemeral temp directories (runA vs runB);
+  original Phase 22 pilot (152 files) & phase22_processing_manifest.csv untouched.
+- Pilot Runs Verified             : 7 / 7
+- Total Output Bundles Compared   : 76 / 76
+- Total NPZ Arrays Bit-Equal      : 262 / 262 (max_abs_diff = 0.0)
+- Normalized JSON Metadata Matches: 76 / 76 (exact equality)
+- Clean Unchanged Baseline Arrays : 111 ACC + 113 matching EEG/ECG/EMG arrays bit-identical to Phase 22 baseline
+- Pre-LPF vs Post-BP Decision Shifts vs Baseline: 3 (sub-125/run-37 eeg:CROSStop SD seg_0001: pre_LPF=(4.7648x -> True) vs post_BP=(3.7183x -> False); sub-116/run-27 eeg:BTEleft SD seg_0014: pre_LPF=(5.4992x -> True) vs post_BP=(3.3685x -> False); sub-116/run-27 eeg:CROSStop SD seg_0035: pre_LPF=(3.3333x -> False) vs post_BP=(4.4685x -> True))
+- Provenance Validation Matrix    : 76 / 76 bundles PASSED all 12 checks
+- Raw EDF SHA-256 Check           : 201 / 201 all unchanged = True
+- Original Pilot SHA-256 Check    : 152 / 152 files + manifest unchanged = True

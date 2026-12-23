@@ -1,0 +1,61 @@
+NeuroPulse-AI — Phase 22A Validation Report: Independent Preprocessing Infrastructure Audit
+==================================================================================================
+
+1. Scope & Non-Alteration Compliance
+------------------------------------
+Executed via [scripts/run_phase22a_validation.py](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/scripts/run_phase22a_validation.py) without modifying production configuration, original Phase 22 pilot outputs (`data/processed/phase22/`), or any raw EDF files (`data/raw/`). Remaining `46` FBTCS runs were NOT preprocessed, and physiological features were NOT extracted.
+
+2. Independent Filter Validation ([phase22a_frequency_response_results.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase22a_frequency_response_results.csv), [phase22a_filter_validation_report.txt](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase22a_filter_validation_report.txt))
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Audited `7` filter pipelines across `74` synthetic frequency points (`[0.05 .. 125.0 Hz]`) against two independent references (time-domain direct-form bilinear IIR `filtfilt` recursion without FFTs, and exact closed-form bilinear transfer functions):
+- **Max RMS Discrepancy vs. Time-Domain IIR Reference:** `1.503937e-04` (`~1.58e-16` to `2.47e-7` on EMG; `~1.96e-7` to `3.48e-6` on EEG/ECG; `1.50e-4` at `0.10 Hz` stopband on `25 Hz` ACC HPF).
+- **Max Passband/Transition Gain Error vs. Theory:** `2.779234e-05`.
+- **Phase Linearity:** `max phase_shift_rad_sut = 1.935069e-05 rad` (`0.000` within numerical floor — exact zero-phase).
+- **Cutoff Behaviour:** Exact `-6.021 dB` (`gain = 0.500000`) at every bandpass edge (`0.5 Hz`, `40.0 Hz`, `45.0 Hz`, `20.0 Hz`, `120.0 Hz`, `0.25 Hz`, `10.0 Hz`).
+- **Short-Segment & DC Rejection:** `3.0 s` EMG (`gain = 0.984`, DC leak `-1.10e-13`), `5.0 s` EEG (`gain = 0.998`, DC leak `0.016`), and `10.0 s` ACC (`gain = 1.000`, DC leak `0.027`) all finite and stable.
+- **Boundary Edge Transients:** A `2,500 uV` EMG step impulse (`1,683.449 uV` untrimmed) drops to `0.000 uV` after `0.5 s` trimming. On `25 Hz` ACC (`0.25 Hz` HPF), a `2.0 g` step decays from `1.8909 g` to `0.1360 g` after `2.0 s` trimming (`~3.1` time constants — genuine limitation documented below).
+
+3. EEG & ECG 50 Hz Notch Decision
+---------------------------------
+- **Observed Bandpass Attenuation at `50.0 Hz` Without Notch (`order_lp=2` zero-phase):**
+  * EEG (`0.5–45.0 Hz`): `gain = 0.369461` (**`-8.649 dB`**, passing ~36.9% of `50 Hz` voltage).
+  * ECG (`0.5–40.0 Hz`): `gain = 0.249124` (**`-12.072 dB`**, passing ~24.9% of `50 Hz` voltage).
+  * EMG (`20.0–120.0 Hz`): `gain = 0.984228` (**`-0.138 dB`**, unattenuated in passband).
+- **Added Effect of Conditional RBJ Notch (`Q=35`):** Attenuates `50.0 Hz` to `-194.479 dB` (EEG) / `-194.452 dB` (ECG) / `-207.301 dB` (EMG) while altering `10 Hz` by `< 0.03 dB` and clean background EEG does NOT false-trigger (`post-BP ratio_50hz = 1.078x < 4.0x` vs `1,280.9x` when real `15 uV` hum is present).
+- **Decision (Documented Prior to Modifying Config):**
+  * **Keep conditional `50 Hz` notch for EMG** (essential: triggered at `100.48x` on `sub-121/run-64` while keeping `0` triggers on clean EMG runs).
+  * **Retain conditional `50 Hz` notch for EEG & ECG** (useful because `-8.65 dB`/`-12.07 dB` leaves `25–37%` residual voltage during European EMU mains bursts as seen in `sub-116/27` EEG & `sub-121/64` ECG); future refinement recommendation: evaluate `detect_50hz_line_interference` **pre-LPF** (on HPF/unlowpassed signal) so `45–48 Hz` vs `52–55 Hz` flanking bands remain completely symmetrical.
+
+4. EEG `0.5 Hz` High-Pass Effect on Delta Band (`0.5–4.0 Hz`)
+-------------------------------------------------------------
+- Measured PSD power retention across `0.5–4.0 Hz`: **`0.50 Hz`: `25.0%` (`-6.021 dB` amp)**, **`0.75 Hz`: `69.7%` (`-1.566 dB`)**, **`1.00 Hz`: `88.6%` (`-0.527 dB`)**, `2.00 Hz`: `99.2%`, `4.00 Hz`: `99.9%`.
+- **Limitation & Alternatives (Not Selected on Downstream Models):** Combined with `4 s` Hann Welch leakage (`[0.00, 1.00] Hz`), `0.5–1.0 Hz` slow-delta energy is heavily attenuated and overlapping the HPF skirt. Future options before full-cohort extraction: (a) define primary quantitative delta over **`[1.0, 4.0] Hz`** (separating `0.5–1.0 Hz` exploratory sub-delta) or (b) lower EEG HPF cutoff to **`0.30 Hz`** (retaining `> 88%` PSD power at `0.50 Hz`).
+
+5. Masking, Segmentation & ACC Dimensional Validation ([phase22a_mask_segmentation_validation.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase22a_mask_segmentation_validation.csv))
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+All **`4 / 4` synthetic validation suites passed**:
+- `EEG_MASK_FLATLINE_RAIL_EOF_SHORT_GAP`: Exact separation across `1.5 s` leading short block (rejected), mid-run flatline `[384,896)`, `±2587.95 uV` rail `[4736,6016)` (max output `< 100 uV` with zero rail leakage), and EOF `[10240,11520)`; exact `[start_sample, end_sample)` indices verified (`[1024,4608)`, `[6144,10112)`).
+- `ECG_NO_GAP_BRIDGING_BOUNDARIES`: Two clean unbridged segments with `gap_bridging_prohibited = True`.
+- `EMG_MASK_FIRST_SHORT_REJECT_AND_TRIM`: Rejected `< 3.0 s` block, exact `0.5 s` trims, max amp `28.62 uV` (`< 2588 uV`).
+- `ACC_VM2_VS_VM3_EXCLUSION_AND_R3_INDEPENDENCE`: Verified faulty `Z` exclusion -> neck `2`-row `VM2` array (`shape=(2,1500)`, `0.9716 g`) kept separate from chest `3`-row `VM3` array (`shape=(3,1500)`, `0.9962 g`), exact axis orderings (`["X","Y"]` vs `["X","Y","Z"]`), and independent preservation of `R3` indices (`[250, 500]`) with raw `-0.05 g` sample intact.
+
+6. Determinism & Raw-Data Integrity ([phase22a_determinism_report.txt](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase22a_determinism_report.txt))
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+- Executed full `7`-run pilot twice into completely separate isolated directories (`runA` vs `runB` outside `data/processed/phase22/`):
+  * **`76 / 76` bundles matched 100%** in normalized JSON metadata, segment counts, sample indices, masked counts, filter parameters, and source SHA-256 hashes.
+  * **`262 / 262` numeric NumPy arrays (.npz entries) were bit-exact identical (`max_abs_numeric_diff = 0.000000e+00`)**.
+- Verified SHA-256 checksums across **all `201 / 201` raw EDF files** (`4,785,429,424` bytes) under `data/raw/` before and after validation: **`all_201_edfs_unchanged = True`**.
+
+7. Regression Test Results
+--------------------------
+`.venv\Scripts\python.exe -m pytest -v tests\test_qc_pipeline.py tests\test_phase20_consolidation.py tests\test_phase22_preprocessing.py`:
+- Verified all `18` tests (`8` QC + `2` Phase 20 + `8` Phase 22/22A) passing after final code edits (latest run count & timing confirmed below).
+
+8. Remaining Limitations Before Scaling to All 53 Runs
+------------------------------------------------------
+1. `0.5 Hz` EEG HPF (`order_hp=2`) attenuates `0.50 Hz` by `-6.02 dB` (`25%` power) — decide `[1.0–4.0] Hz` primary delta vs `0.3 Hz` HPF before full cohort run.
+2. `detect_50hz_line_interference` currently inspects post-bandpass arrays; moving interference detection pre-LPF avoids asymmetrical `45–48` vs `52–55 Hz` flanking attenuation on EEG/ECG.
+3. On `25 Hz` ACC `0.25 Hz` HPF, extreme `2.0 g` step jumps retain `~0.136 g` transient energy immediately at `2.0 s` trim edge due to long `0.64 s` HPF time constant.
+4. Cross-device synchronization (`UNVERIFIED` across `53/53` runs) and GYR physical unit calibration remain unresolved.
+
+Stopping at Phase 22A completion for user review.

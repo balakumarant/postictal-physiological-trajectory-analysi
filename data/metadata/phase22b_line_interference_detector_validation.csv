@@ -1,0 +1,22 @@
+scenario_id,modality,duration_s,expected_50hz_present,hum_50hz_amp_uV,pre_lpf_ratio_50hz,pre_lpf_triggered,post_bp_ratio_50hz,post_bp_triggered,rms_post_bp_uV,rms_post_bp_plus_notch50_uV,delta_rms_notch_pct,notes
+S1_CLEAN_BG,eeg,20.0,False,0.0,1.3897,False,1.5624,False,11.423,11.422,-0.00,Clean 1/f EEG background (20 s)
+S1_CLEAN_BG_4S,eeg,4.0,False,0.0,2.2382,False,2.549,False,10.772,10.772,-0.01,Clean 1/f EEG short block (4 s)
+S1_CLEAN_BG_60S,eeg,60.0,False,0.0,0.9537,False,0.9332,False,11.013,11.012,-0.00,Clean 1/f EEG long block (60 s)
+S1_CLEAN_ECG,ecg,20.0,False,0.0,0.9776,False,1.1001,False,106.311,106.310,-0.00,Clean synthetic ECG QRS+1/f (20 s)
+S1_CLEAN_EMG,emg,20.0,False,0.0,1.0027,False,1.0027,False,23.938,23.631,-1.28,Clean broadband sEMG (20 s)
+S2_HUM50_1UV,eeg,20.0,True,1.0,315.763,True,339.7722,True,12.364,12.360,-0.03,Weak 1 uV 50 Hz line hum
+S2_HUM50_3UV,eeg,20.0,True,3.0,3837.3694,True,4175.8076,True,12.074,12.047,-0.22,Moderate 3 uV 50 Hz line hum
+S2_HUM50_10UV,eeg,20.0,True,10.0,29014.5502,True,32229.4502,True,12.075,11.788,-2.37,Clear 10 uV 50 Hz line hum
+S2_HUM50_10UV_4S,eeg,4.0,True,10.0,42030.4931,True,45717.1265,True,11.016,10.695,-2.91,10 uV 50 Hz line hum on 4 s segment
+S2_HUM50_ECG_15UV,ecg,20.0,True,15.0,29397.146,True,31811.471,True,104.684,104.649,-0.03,15 uV 50 Hz hum on 120 uV RMS ECG
+S2_HUM50_ECG_40UV,ecg,20.0,True,40.0,262134.3161,True,223006.7267,True,104.113,103.873,-0.23,Strong 40 uV 50 Hz hum on ECG
+S2_HUM50_EMG_20UV,emg,20.0,True,20.0,41.0819,True,41.0822,True,27.691,23.602,-14.77,20 uV 50 Hz hum on broadband EMG
+S3_45_48_BAND,eeg,20.0,False,0.0,1.0862,False,1.1503,False,15.203,15.026,-1.16,"Strong 45-48 Hz band burst (20 uV RMS, no 50 Hz)"
+S3_TONE_46.5HZ,eeg,20.0,False,0.0,1.6989,False,1.8025,False,11.398,11.350,-0.42,Strong narrowband 46.5 Hz burst (flag check)
+S4_52_55_BAND,eeg,20.0,False,0.0,1.1934,False,1.2606,False,14.012,13.845,-1.19,"Strong 52-55 Hz band burst (20 uV RMS, no 50 Hz)"
+S4_52_55_ECG,ecg,20.0,False,0.0,0.969,False,1.1196,False,106.260,106.239,-0.02,Strong 52-55 Hz EMG noise on ECG
+S5_BROADBAND_HF_EEG,eeg,20.0,False,0.0,1.0687,False,1.025,False,16.107,16.009,-0.61,Broadband 20-120 Hz EMG contamination on EEG
+S5_BROADBAND_HF_ECG,ecg,20.0,False,0.0,1.4327,False,2.5845,False,105.624,105.608,-0.02,Broadband 20-120 Hz EMG contamination on ECG
+S6_MIX_HUM5_PLUS_45_48,eeg,20.0,True,5.0,3.2423,False,3.3504,False,13.537,13.362,-1.29,Mixed 5 uV 50 Hz hum + strong 45-48 Hz burst
+S6_MIX_HUM5_PLUS_BB_EMG,eeg,20.0,True,5.0,6.725,True,7.5292,True,13.442,13.288,-1.15,Mixed 5 uV 50 Hz hum + broadband EMG
+S6_MIX_ECG_HUM15_BB,ecg,20.0,True,15.0,12.7884,True,13.0199,True,103.109,103.069,-0.04,Mixed 15 uV 50 Hz hum + 30 uV broadband EMG on ECG

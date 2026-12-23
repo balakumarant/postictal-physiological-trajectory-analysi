@@ -1,0 +1,7 @@
+modality,total_rows,eligible_rows,ineligible_rows,missing_channel_rows,right_censored_rows,eligible_pct
+acc,6880,5127,1753,480,165,74.52
+acc_r3_diagnostic,2336,2251,85,0,55,96.36
+ecg,2640,1234,1406,192,72,46.74
+eeg,9680,8999,681,0,242,92.96
+emg,3520,3003,517,256,88,85.31
+mov_gyr,2232,1494,738,0,66,66.94

@@ -1,0 +1,5 @@
+NeuroPulse-AI Phase 24C — EMG Feature Implementation & Validation Report (8 Features)
+====================================================================================
+- Module: src/features/emg_features.py
+- 60Hz Burst (20-120Hz): RMS=14.912 uV, MedAbs=14.912 uV, Var=222.40 uV^2, IEMG_Rate=13.414 uV, WL_Rate=4617.0 uV/s, ZCR_Schmitt=59.967 Hz, MF=60.000 Hz, RailFrac=0.1000
+- Quiet Thermal Floor (4.3 uV): ZCR=0.383 Hz, MF_status=BELOW_NOISE_FLOOR (BELOW_THERMAL_RMS_FLOOR_6.0UV)

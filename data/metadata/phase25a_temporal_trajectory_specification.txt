@@ -1,0 +1,39 @@
+NeuroPulse-AI Phase 25A — Trajectory Time Points, Non-Monotonicity & Persistence Spec
+=======================================================================================
+
+1. Discrete Unequal Postictal Time Bins
+---------------------------------------
+- Bins: post_000_030 (t=15s), post_030_060 (t=45s), post_060_120 (t=90s),
+  post_120_180 (t=150s), post_180_300 (t=240s).
+- Represented strictly by each bin's standalone Phase 24D clean value F(w_k) at midpoint t_k.
+- NEVER interpolate across missing middle bins; missing/ineligible bins remain explicit NaN.
+
+1B. Explicit Distinction: Five-Bin Coverage vs Complete 300-s Observation
+-------------------------------------------------------------------------
+- Five-bin coverage (`all_5_bins_have_eligible_observation`): at least one ELIGIBLE feature
+  observation exists in each of the 5 bins (plus eligible pre_60s). Includes late-truncated
+  right-censored runs whose 180-300 s bin meets the >=70% partial clean coverage gate
+  (e.g., 52/55 events for EEG spectral = 49 complete + 3 late right-censored partial final bins).
+- Complete 300-second observation (`complete_300s_observation`): all 5 bins are ELIGIBLE AND
+  post_180_300 has `censoring_status == FULL_WINDOW_OBSERVED` (full 120.0 s observed in 180-300 s;
+  strictly bounded by 49/55 events cohort-wide).
+- Final-bin partial observation (`partial_final_bin_observations`): usable >=70% clean data exists
+  in post_180_300 without observing the full 120.0 s (e.g., 277s sub-025/run-04 = 97s/80.8%,
+  297s sub-116/run-24 = 117s/97.5%, 299s sub-121/run-80 = 119s/99.2%). Preserved as right-censored;
+  NEVER counted as a complete 300-second observation, never padded, never extrapolated.
+
+2. Non-Monotonic Slope Handling (`TRAJ_POSTICTAL_SLOPE`)
+---------------------------------------------------------
+- Theil-Sen median pairwise slope over observed eligible (t_k/60, Delta(w_k)) pairs ONLY;
+  requires >=3 observed bins spanning >=120.0 s (never extrapolates past observed horizon).
+- Unequal widths handled naturally via exact continuous midpoint coordinates t_k (minutes).
+- Paired mandatorily with Spearman rank correlation (rho) so biphasic/rebound dynamics
+  (e.g. suppression -> delta surge -> decline) are exposed rather than mistaken for monotone.
+
+3. Persistence Rule & Statistical Return (`TRAJ_TIME_TO_BASELINE_CENSORED`)
+-------------------------------------------------------------------------
+- Statistical envelope: |F(w_k) - F_pre_loc| <= max(1.5 * IQR_pre_sub, eps_floor).
+- MANDATORY >=2 CONSECUTIVE ADJACENT POSTICTAL BINS within tolerance (never bridged over missing
+  intermediate bins, never confirmed by a single early bin or lone 180-300s terminal bin).
+- Event time T_stat_ret = midpoint t_k of the FIRST bin of the earliest confirmed consecutive pair.
+- Strictly statistical preictal-envelope return; NEVER a clinical recovery or safety threshold.

@@ -1,0 +1,47 @@
+NeuroPulse-AI — Phase 19B Case 2 Report: sub-096/ses-01/run-30 EEG SD ACC X Investigation
+=========================================================================================
+
+1. Independent EDF Header & Scaling Verification (Tasks 2.1 & 2.2)
+------------------------------------------------------------------
+- File: data/raw/sub-096/ses-01/run-30/sub-096_ses-01_task-szMonitoring_run-30_mov.edf (2901 x 1.0 s = 2901.0 s @ 25 Hz)
+- Raw Signal[0] `EEG SD ACC X`: dim='g', phys=[-1, 0], dig=[-32768, 32767]
+- Independent linear formula: phys = 0.0000152590 * dig + (-0.4999923705) (max diff vs parser: 5.551e-17)
+- Confirmed gain distortion: scale = 1/65535 = 0.0000152590 g/LSB (HALF of symmetric [-1, +1] gain 0.0000305180 g/LSB); 0.000000 g pins to dig_max = +32767 (EOF pad dig=32767 -> 0.000000 g).
+
+2. Digital Sample Distribution & Event-Window Comparison (Tasks 2.3 & 2.4)
+--------------------------------------------------------------------------
+- Body (`[0, 2900 s)`): uniq=184, dig=[17366, 32701], mode_pct=46.40%, phys=[-0.235004, -0.001007] g
+- Top 8 body digital codes:
+  * dig= 25296 -> phys= -0.114000 g | count=33,637 (46.40%)
+  * dig= 25361 -> phys= -0.113008 g | count= 8,053 (11.11%)
+  * dig= 26082 -> phys= -0.102007 g | count= 4,275 ( 5.90%)
+  * dig= 25099 -> phys= -0.117006 g | count= 3,195 ( 4.41%)
+  * dig= 25033 -> phys= -0.118013 g | count= 2,926 ( 4.04%)
+  * dig= 25689 -> phys= -0.108003 g | count= 1,875 ( 2.59%)
+  * dig= 25230 -> phys= -0.115007 g | count= 1,522 ( 2.10%)
+  * dig= 25623 -> phys= -0.109010 g | count= 1,245 ( 1.72%)
+- Preictal / Ictal / Postictal ACC comparison across both sensors:
+  * EEG SD ACC X     | PREICTAL_60S         | uniq=  2 | dig_std=   7.75 | dig_iqr=   0.0 | mode%=98.60 | hdr=[-1.0, 0.0]
+  * EEG SD ACC X     | ICTAL_45S            | uniq=116 | dig_std=1930.42 | dig_iqr=2949.0 | mode%= 6.67 | hdr=[-1.0, 0.0]
+  * EEG SD ACC X     | EARLY_POSTICTAL_300S | uniq= 77 | dig_std= 372.59 | dig_iqr= 590.0 | mode%=24.97 | hdr=[-1.0, 0.0]
+  * EEG SD ACC Y     | PREICTAL_60S         | uniq=  2 | dig_std=   3.49 | dig_iqr=   0.0 | mode%=98.87 | hdr=[-1.0, 1.0]
+  * EEG SD ACC Y     | ICTAL_45S            | uniq=191 | dig_std=1793.01 | dig_iqr=3046.0 | mode%= 6.31 | hdr=[-1.0, 1.0]
+  * EEG SD ACC Y     | EARLY_POSTICTAL_300S | uniq= 86 | dig_std= 364.79 | dig_iqr= 557.0 | mode%=20.68 | hdr=[-1.0, 1.0]
+  * EEG SD ACC Z     | PREICTAL_60S         | uniq=  2 | dig_std=  91.87 | dig_iqr= 190.0 | mode%=62.73 | hdr=[-0.157, 0.188]
+  * EEG SD ACC Z     | ICTAL_45S            | uniq=213 | dig_std=10677.00 | dig_iqr=13297.0 | mode%= 7.64 | hdr=[-0.157, 0.188]
+  * EEG SD ACC Z     | EARLY_POSTICTAL_300S | uniq= 82 | dig_std=1141.89 | dig_iqr= 950.0 | mode%=26.97 | hdr=[-0.157, 0.188]
+  * ECGEMG SD ACC X  | PREICTAL_60S         | uniq= 13 | dig_std= 107.26 | dig_iqr= 197.0 | mode%=28.40 | hdr=[-1.0, 1.0]
+  * ECGEMG SD ACC X  | ICTAL_45S            | uniq=214 | dig_std=2360.85 | dig_iqr=4882.0 | mode%= 2.22 | hdr=[-1.0, 1.0]
+  * ECGEMG SD ACC X  | EARLY_POSTICTAL_300S | uniq= 92 | dig_std= 229.28 | dig_iqr= 196.0 | mode%=14.91 | hdr=[-1.0, 1.0]
+  * ECGEMG SD ACC Y  | PREICTAL_60S         | uniq=  9 | dig_std=  26.82 | dig_iqr=  32.0 | mode%=48.33 | hdr=[-1.0, 1.0]
+  * ECGEMG SD ACC Y  | ICTAL_45S            | uniq=127 | dig_std= 882.46 | dig_iqr=1114.0 | mode%= 5.07 | hdr=[-1.0, 1.0]
+  * ECGEMG SD ACC Y  | EARLY_POSTICTAL_300S | uniq= 48 | dig_std= 255.22 | dig_iqr= 197.0 | mode%=23.92 | hdr=[-1.0, 1.0]
+  * ECGEMG SD ACC Z  | PREICTAL_60S         | uniq=  6 | dig_std= 797.12 | dig_iqr=   0.0 | mode%=74.60 | hdr=[-0.21, 0.086]
+  * ECGEMG SD ACC Z  | ICTAL_45S            | uniq=162 | dig_std=11279.59 | dig_iqr=17712.0 | mode%= 6.67 | hdr=[-0.21, 0.086]
+  * ECGEMG SD ACC Z  | EARLY_POSTICTAL_300S | uniq= 36 | dig_std= 708.68 | dig_iqr= 221.0 | mode%=50.16 | hdr=[-0.21, 0.086]
+
+3. Consistency with sub-093/run-63 & Scientific Verdict (Tasks 2.5, 2.6 & 2.7)
+------------------------------------------------------------------------------
+- Exact structural match to `sub-093/run-63` (`Phase 19A Case 2`): identical defective `[-1.0, 0.0]` EDF bounds, identical gain halving, identical `0.0000 g -> dig=+32767` clamping, and similarly retained dynamic movement variation (`184` unique body digital values vs `155` in `sub-093`).
+- Dynamic sensitivity check: During quiet baseline, `EEG SD ACC X` rests primarily at `dig=25296` (`-0.114000 g`, `46.40%` over `[0, 2900 s)`). During `ICTAL_45S` (`2395-2440 s`), raw digital variation surges ~249x (`PREICTAL_60S` `dig_std=7.75`, `uniq=2` -> `ICTAL_45S` `dig_std=1930.42`, `uniq=116`, correlating with `EEG SD ACC Y` r=0.155 and `Z` r=0.647) and subsides in `EARLY_POSTICTAL_300S` (`dig_std=372.59`, `uniq=77`).
+- Decision: Quantitative calibrated physical-unit (`g`) use is **NOT defensible** without vendor calibration metadata. Do NOT invent a factor or copy gain/offset from `ACC Y` or `ECGEMG SD ACC X`. Retain `REVIEW_REQUIRED` and exclude from calibrated triaxial ACC features unless upstream recalibration becomes available.

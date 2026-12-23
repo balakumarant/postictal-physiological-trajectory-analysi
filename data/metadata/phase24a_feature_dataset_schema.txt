@@ -1,0 +1,61 @@
+NeuroPulse-AI — Phase 24A: Feature Dataset Schema, Anti-Leakage Rules & Storage Architecture
+================================================================================================
+
+1. Long-Format Event-Window Feature Dataset Schema (`data/features/phase24/values/`)
+------------------------------------------------------------------------------------
+Every row in the future cohort feature table MUST conform to this exact schema (no wide-format silent NaN filling):
+
+  1.  participant_id                (str)   : BIDS participant ID (e.g. `sub-085`). IDENTIFIER ONLY — STRICTLY PROHIBITED AS MODEL PREDICTOR.
+  2.  session_id                    (str)   : BIDS session ID (`ses-01`).
+  3.  run_id                        (str)   : BIDS run ID (`run-42`).
+  4.  event_id                      (str)   : Unique FBTCS event ID (`sub-085_ses-01_run-42_ev01`).
+  5.  modality                      (str)   : `eeg` | `ecg` | `emg` | `acc` | `mov_gyr` (exploratory dim only).
+  6.  device_group                  (str)   : `SensorDot_EEG_SD` (neck/head) | `SensorDot_ECGEMG_SD` (chest). NEVER mixed across clocks.
+  7.  channel                       (str)   : Exact channel or axis group (`BTEleft SD`, `ECG SD`, `EMG SD`, `EEG SD ACC [X,Y,Z]`, etc.).
+  8.  montage_or_dimensional_stratum(str)   : Exact EEG montage pair (`BTEleft SD + CROSStop SD`, etc.) OR ACC stratum (`VM3_ELIGIBLE_3AXIS`, `VM2_XY`, `VM2_YZ`).
+  9.  event_phase                   (str)   : `preictal` | `ictal` | `postictal_sub_bin` | `postictal_pooled`.
+  10. event_window_name             (str)   : `pre_60s`, `ictal`, `post_000_030`, `post_030_060`, `post_060_120`, `post_120_180`, `post_180_300`, `post_000_300_pooled`.
+  11. window_start_s                (float) : Window start relative to EDF start (seconds).
+  12. window_end_s                  (float) : Observed window end (`min(nominal_end_s, recording_duration_s)` — never padded past EOF).
+  13. feature_id                    (str)   : Canonical ID from `phase21a_feature_specification_matrix.csv`.
+  14. feature_value                 (float) : Extracted value, or `NaN` when ineligible / masked / insufficient clean data.
+  15. feature_unit                  (str)   : Physical unit (`dimensionless`, `uV`, `uV^2`, `uV/s`, `Hz`, `bpm`, `ms`, `g`, `g^2`, `fraction`).
+  16. valid_sample_count            (int)   : Exact surviving post-mask, post-trim clean samples inside the window.
+  17. valid_duration_s              (float) : `valid_sample_count / fs_hz`.
+  18. coverage_fraction             (float) : `valid_duration_s / nominal_window_duration_s` in `[0.0, 1.0]`.
+  19. qc_status                     (str)   : Channel/window QC status (`PASS`, `PASS_WITH_MASKS`, `REVIEW_CONDITIONAL`, `INELIGIBLE_*`, `EXCLUDED_*`).
+  20. notch_decision                (str)   : Pre-LPF conditional `50 Hz` detector provenance (`TRIGGERED` | `NOT_TRIGGERED` | `MIXED_SEGMENTS` | `N/A`), plus `max_ratio`.
+  21. acc_boundary_flags            (str)   : Non-destructive ACC leading/trailing boundary jump provenance (`LEAD=False|TRAIL=False`, `max_jump_g`) or `N/A`.
+  22. censoring_status              (str)   : `FULL_WINDOW_OBSERVED` | `PARTIALLY_OBSERVED_RIGHT_CENSORED_<X>S` | `UNOBSERVED_RIGHT_CENSORED_<X>S`.
+  23. source_bundle_identity        (str)   : Relative path + `source_sha256` of originating Phase 23 processed bundle (`data/processed/phase23/..._meta.json`).
+  24. cross_device_sync_status      (str)   : Strictly `UNVERIFIED` across every row.
+
+2. Statistical, Multiplicity & Data-Leakage Safeguards (Mandatory)
+--------------------------------------------------------------------
+1. **Strict Prohibition on `participant_id` as Predictor:** `participant_id` MUST ONLY be used as the clustering/grouping key (`GroupKFold` / mixed-effects random intercept) — NEVER as a model input feature or surrogate encoding.
+2. **Mandatory Participant-Grouped Validation Splits (`n = 37` Subjects, `55` Events):**
+   - `10` subjects contribute `> 1` FBTCS event (`sub-115`: `6`, `sub-116`: `5`, `sub-121`: `3`, `7` subjects: `2`; `27` subjects: `1`), including `2` single-run dual-event recordings (`sub-046/run-01`, `sub-110/run-08`).
+   - All events/runs belonging to a participant MUST reside strictly in the same CV fold (`StratifiedGroupKFold` / `GroupKFold` keyed on `participant_id`). Random event-level train/test splitting is STRICTLY PROHIBITED.
+3. **Subject-Clustered Estimands:** Population estimates must use GEE / mixed-effects or `1 / n_events_subject` inverse multiplicity sensitivity checks so multi-event participants (`14/55 = 25.5%` from 3 subjects) do not dominate single-event estimates.
+4. **Stratified Sensitivity & Multiple Testing:** Primary hypothesis sweeps use compact pre-specified primary features controlled via Benjamini-Hochberg FDR (`q < 0.05`) across (`a`) full-300 s complete-window (`49` events), (`b`) right-censored full cohort (`55` events), and (`c`) modality-complete strata.
+
+3. Target Output Storage Layout Under `data/features/phase24/` (Planned Only — ZERO Files Written Now)
+--------------------------------------------------------------------------------------------------------
+  data/features/phase24/
+  |-- values/
+  |   |-- phase24_cohort_features_long.csv        # All extracted feature values (one row per event x window x channel x feature_id)
+  |   `-- by_modality/
+  |       |-- eeg_features.csv                    # EEG primary/secondary spectral, Hjorth, IQR + exploratory sub-delta/PGES/inter-ch
+  |       |-- ecg_features.csv                    # ECG HR/RR/SQI/RMSSD/SDNN + exploratory LF/HF
+  |       |-- emg_features.csv                    # EMG RMS/MAV/IEMG/WL/ZCR/VAR/MF + rail fraction covariate
+  |       `-- acc_features.csv                    # Neck vs chest calibrated ACC + separated VM2 exploratory + GYR exclusion log
+  |-- eligibility/
+  |   `-- phase24_feature_eligibility_matrix.csv  # Binary eligibility flag + exact exclusion/insufficient reason per row
+  |-- qc/
+  |   |-- phase24_feature_qc_covariates.csv       # ECG SQI, EMG rail fraction, EEG/ECG/EMG pre-LPF notch log, ACC boundary & R3 density
+  |   `-- phase24_r3_sensitivity_comparison.csv   # Parallel Pass1 raw vs Pass2 R3-masked deltas in low-motion bins only
+  |-- provenance/
+  |   |-- phase24_bundle_provenance.csv           # Phase 23 `.npz`/`_meta.json` SHA-256 + `phase22c_frozen_v1.0` config lock
+  |   `-- phase24_extraction_manifest.json        # Code git/version hash, deterministic seed, extraction parameters
+  `-- missingness/
+      `-- phase24_missingness_and_censoring.csv   # Missing samples, <min block drops, and exact 6 right-censored truncations

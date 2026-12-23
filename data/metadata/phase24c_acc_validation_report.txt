@@ -1,0 +1,7 @@
+NeuroPulse-AI Phase 24C — ACC, R3 & GYR Validation Report (8 Features)
+========================================================================
+- Module: src/features/acc_features.py
+- Neck Intact 3-Axis: Z_mean=1.0000 g, VM3_mean=1.0078 g, ENMO=0.0273 g, Immobility=0.5000, HP_DynVar=0.00708 g^2 (flags=('STRATUM_K3_INTACT_3AXIS', 'ACC_BOUNDARY_JUMP_LEAD_FLAG'))
+- Chest Degraded 2-Axis: VM2_mean=0.0795 g, VM3_status=INELIGIBLE, Immobility_reason=EXCLUDED_FROM_ACC_IMMOBILITY_FRACTION
+- Read-Only R3 Diagnostic: rate=0.8667%, rel_var_delta=0.5759
+- GYR Exploratory: raw_ratio=4.0000 (deg/s=False); phys_request_reason=GYR_PHYSICAL_ANGULAR_VELOCITY_UNITS_PROHIBITED

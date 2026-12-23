@@ -1,0 +1,63 @@
+investigation,participant_id,run,modality,channel_label,sample_index,edf_record_index,sample_in_record,time_s,digital_value,physical_value,note
+sub121_tail_flatline,sub-121,run-64,eeg,BTEleft SD,471468,1841,172,1841.671875,-6449,100.018769,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,eeg,BTEleft SD,471469,1841,173,1841.675781,-6293,103.018082,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,eeg,BTEleft SD,471470,1841,174,1841.679688,-6137,106.017395,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,eeg,BTEleft SD,471471,1841,175,1841.683594,-6137,106.017395,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,eeg,BTEleft SD,471472,1841,176,1841.687500,-11599,1.002976,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,eeg,BTEleft SD,471473,1841,177,1841.691406,-11651,0.003204,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,eeg,BTEleft SD,471474,1841,178,1841.695312,-11651,0.003204,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,eeg,BTEleft SD,471475,1841,179,1841.699219,-11651,0.003204,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,eeg,BTEleft SD,471476,1841,180,1841.703125,-11651,0.003204,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,eeg,BTEleft SD,471477,1841,181,1841.707031,-11651,0.003204,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,eeg,BTEleft SD,471805,1842,253,1842.988281,-11651,0.003204,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,eeg,BTEleft SD,471806,1842,254,1842.992188,-11651,0.003204,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,eeg,BTEleft SD,471807,1842,255,1842.996094,-11651,0.003204,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,eeg,CROSStop SD,471467,1841,171,1841.667969,3946,76.993774,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,eeg,CROSStop SD,471468,1841,172,1841.671875,4083,79.978988,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,eeg,CROSStop SD,471469,1841,173,1841.675781,4038,78.998444,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,eeg,CROSStop SD,471470,1841,174,1841.679688,4175,81.983658,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,eeg,CROSStop SD,471471,1841,175,1841.683594,4175,81.983658,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,eeg,CROSStop SD,471472,1841,176,1841.687500,412,-0.011673,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,eeg,CROSStop SD,471473,1841,177,1841.691406,412,-0.011673,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,eeg,CROSStop SD,471474,1841,178,1841.695312,412,-0.011673,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,eeg,CROSStop SD,471475,1841,179,1841.699219,412,-0.011673,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,eeg,CROSStop SD,471476,1841,180,1841.703125,412,-0.011673,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,eeg,CROSStop SD,471805,1842,253,1842.988281,412,-0.011673,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,eeg,CROSStop SD,471806,1842,254,1842.992188,412,-0.011673,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,eeg,CROSStop SD,471807,1842,255,1842.996094,412,-0.011673,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,ecg,ECG SD,471467,1841,171,1841.667969,334,-56.085191,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,ecg,ECG SD,471468,1841,172,1841.671875,326,-57.063722,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,ecg,ECG SD,471469,1841,173,1841.675781,351,-54.005814,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,ecg,ECG SD,471470,1841,174,1841.679688,351,-54.005814,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,ecg,ECG SD,471471,1841,175,1841.683594,342,-55.106661,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,ecg,ECG SD,471472,1841,176,1841.687500,792,-0.064317,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,ecg,ECG SD,471473,1841,177,1841.691406,792,-0.064317,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,ecg,ECG SD,471474,1841,178,1841.695312,792,-0.064317,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,ecg,ECG SD,471475,1841,179,1841.699219,792,-0.064317,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,ecg,ECG SD,471476,1841,180,1841.703125,792,-0.064317,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,ecg,ECG SD,471805,1842,253,1842.988281,792,-0.064317,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,ecg,ECG SD,471806,1842,254,1842.992188,792,-0.064317,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,ecg,ECG SD,471807,1842,255,1842.996094,792,-0.064317,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,emg,EMG SD,471467,1841,171,1841.667969,1377,-65.109026,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,emg,EMG SD,471468,1841,172,1841.671875,1561,-39.076402,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,emg,EMG SD,471469,1841,173,1841.675781,1660,-25.069718,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,emg,EMG SD,471470,1841,174,1841.679688,1582,-36.105287,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,emg,EMG SD,471471,1841,175,1841.683594,1448,-55.063828,pre_flatline_sample
+sub121_tail_flatline,sub-121,run-64,emg,EMG SD,471472,1841,176,1841.687500,1837,-0.027466,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,emg,EMG SD,471473,1841,177,1841.691406,1837,-0.027466,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,emg,EMG SD,471474,1841,178,1841.695312,1837,-0.027466,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,emg,EMG SD,471475,1841,179,1841.699219,1837,-0.027466,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,emg,EMG SD,471476,1841,180,1841.703125,1837,-0.027466,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,emg,EMG SD,471805,1842,253,1842.988281,1837,-0.027466,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,emg,EMG SD,471806,1842,254,1842.992188,1837,-0.027466,in_tail_flatline
+sub121_tail_flatline,sub-121,run-64,emg,EMG SD,471807,1842,255,1842.996094,1837,-0.027466,in_tail_flatline
+sub124_gyr_b_tail_and_clip,sub-124,run-47,mov,EEG SD GYR B,74965,2998,15,2998.600000,28638,-0.063005,pre_end_quantized
+sub124_gyr_b_tail_and_clip,sub-124,run-47,mov,EEG SD GYR B,74966,2998,16,2998.640000,28572,-0.064012,pre_end_quantized
+sub124_gyr_b_tail_and_clip,sub-124,run-47,mov,EEG SD GYR B,74967,2998,17,2998.680000,28572,-0.064012,pre_end_quantized
+sub124_gyr_b_tail_and_clip,sub-124,run-47,mov,EEG SD GYR B,74968,2998,18,2998.720000,28638,-0.063005,pre_end_quantized
+sub124_gyr_b_tail_and_clip,sub-124,run-47,mov,EEG SD GYR B,74969,2998,19,2998.760000,28507,-0.065003,pre_end_quantized
+sub124_gyr_b_tail_and_clip,sub-124,run-47,mov,EEG SD GYR B,74970,2998,20,2998.800000,28638,-0.063005,pre_end_quantized
+sub124_gyr_b_tail_and_clip,sub-124,run-47,mov,EEG SD GYR B,74971,2998,21,2998.840000,28572,-0.064012,pre_end_quantized
+sub124_gyr_b_tail_and_clip,sub-124,run-47,mov,EEG SD GYR B,74972,2998,22,2998.880000,28638,-0.063005,pre_end_quantized
+sub124_gyr_b_tail_and_clip,sub-124,run-47,mov,EEG SD GYR B,74973,2998,23,2998.920000,32767,0.000000,hits_dig_max_32767
+sub124_gyr_b_tail_and_clip,sub-124,run-47,mov,EEG SD GYR B,74974,2998,24,2998.960000,32767,0.000000,hits_dig_max_32767

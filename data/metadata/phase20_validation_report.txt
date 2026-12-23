@@ -1,0 +1,81 @@
+NeuroPulse-AI — Phase 20 Validation Report: Full-Cohort QC Consolidation & Research Eligibility
+=====================================================================================================
+
+1. Full-Cohort Accounting Reconciliation
+----------------------------------------
+Executed via [run_phase20_consolidation.py](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/scripts/run_phase20_consolidation.py):
+- **FBTCS Runs:** `53 / 53` runs reconciled 1-to-1 across [phase14_cohort_screening_inventory.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase14_cohort_screening_inventory.csv), `data/raw/`, and Phase 18 + Phase 19 Batch 1–7 QC outputs (`0` missing runs, `0` duplicates).
+- **Unique Participants:** `37 / 37` (`100.0%`).
+- **FBTCS Events (`sz_foc_f2b`):** `55 / 55` reconciled against `fbtcs_event_inventory.csv` (`51` single-event runs + `2` two-event runs: `sub-046/run-01`, `sub-110/run-08`).
+- **Local EDF Inventory & Byte Verification:** `201 / 201` EDF files under `data/raw/`, totaling **`4,785,429,424` bytes (`4.4568 GiB`)** — exact `0`-mismatch agreement against `phase14_cohort_screening_inventory.csv`, Phase 9 `representative_recording_plan.csv` (`sub-085/run-42`, `10,960,160` B), `phase12_download_manifest.csv`, `phase15_download_manifest.csv`, and `phase19_batch01..07_download_manifest.csv`.
+- **Source Event-Window Reconciliation Discrepancy Reported & Resolved:**
+  * `phase17_event_window_usability.csv` (the legacy pre-Phase-19 window file) retained `36` stale `channel_category = PASS_WITH_MASKS` entries across `11` MOV channels in `sub-046/run-01` (2 events), `sub-049/run-02`, and `sub-085/run-42` because Phase 18 eliminated stationary-MOV EOF false positives in `phase18_channel_quality_flags.csv` (`PASS`) without regenerating a Phase 18 window CSV. Window usability (`100.00%`) and overlap counts (`0`) were unchanged. In [phase20_event_window_usability.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase20_event_window_usability.csv), all `36` entries were reconciled to match the authoritative Phase 18 `PASS` classifications.
+
+2. Consolidated Production QC (Unchanged Phase 18 Config v1.1.0)
+------------------------------------------------------------------
+- **Recordings (`53`):** `5` `PASS` (`9.4%`), `39` `PASS_WITH_MASKS` (`73.6%`), `9` `REVIEW_REQUIRED` (`17.0%`), `0` `STRUCTURAL_FAILURE` (`0.0%`). All `201/201` EDFs structurally valid (`EDF+C`, `1.0 s` records, `0` NaN/Inf, `0` TAL discontinuities) — [phase20_cohort_recording_qc.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase20_cohort_recording_qc.csv).
+- **Channels (`759`):** `477` `PASS` (`62.8%`), `268` `PASS_WITH_MASKS` (`35.3%`), `6` `REVIEW_REQUIRED` (`0.8%`), `8` `CHANNEL_EXCLUSION_RECOMMENDED` (`1.1%`) — [phase20_cohort_channel_qc.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase20_cohort_channel_qc.csv).
+- **Intervals (`5,372`):** `4,911` `HW_RAIL_SATURATION_2588UV` (`4,126` MODERATE, `785` HIGH), `244` `EOF_SHORT_PAD_BENIGN` (`INFO`), `197` `EOF_PHYSICAL_ZERO_PAD` (`136` HIGH, `61` LOW), `9` `NEAR_BOUND_PINNING` (`6` CRITICAL, `3` MODERATE), `8` `STUCK_QUANTIZED_CHANNEL` (`CRITICAL`), `3` `MID_RUN_EXACT_FLATLINE` (`HIGH`, `sub-098/run-03`) — [phase20_cohort_interval_qc.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase20_cohort_interval_qc.csv), [phase20_cohort_qc_summary.txt](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase20_cohort_qc_summary.txt).
+
+3. Channel Eligibility Matrix (`n = 759` Channels)
+---------------------------------------------------
+Constructed in [phase20_channel_eligibility_matrix.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase20_channel_eligibility_matrix.csv), preserving separate columns for availability (`759`), structural validity (`759`), defensible physical calibration (`484` `True`: `106` EEG, `49` ECG, `49` EMG, `280` ACC vs `275` `False`: `265` unverified-unit GYR + `2` defective `GYR B` + `6` stuck `ACC Z` + `2` uncalibrated `ACC X`), QC status, event-window eligibility, and feature family:
+- **Verified Exclusions (`8` channels, `FALSE_EXCLUDED`):**
+  * Dual `ACC Z` (`EEG SD ACC Z` & `ECGEMG SD ACC Z`): `sub-125/run-21`, `sub-125/run-37`, `sub-068/run-05`.
+  * `EEG SD GYR B` (`[-1.0, 0.0] g` + stuck/quantized): `sub-124/run-47`, `sub-125/run-21`.
+  * Sibling healthy channels in all 5 runs remain preserved via channel-level eligibility rather than dropping entire recordings.
+- **Verified Conditional / Review Channels (`6` channels):** `2` uncalibrated `EEG SD ACC X` (`sub-093/run-63`, `sub-096/run-30`, `CONDITIONAL_UNSCALED_EXCLUDED_FROM_PHYS`) and `4` `uV`-calibrated electrophysiology channels (`sub-110/run-08 BTEleft SD`, `sub-064/run-01 EMG SD`, `sub-098/run-03 ECG SD` & `EMG SD`, `CONDITIONAL_MASKED`).
+
+4. Event-Window Eligibility Matrix (`n = 55` Events)
+----------------------------------------------------
+Constructed in [phase20_event_eligibility_matrix.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase20_event_eligibility_matrix.csv):
+- **Preictal 60 s & Ictal:** `55 / 55` events (`100.0%`) structurally available (`eligible_preictal_60s_eeg = 55/55`, `eligible_ictal_eeg = 55/55`).
+- **Full 300 s Early-Postictal:** `49 / 55` events (`47 / 53` runs) structurally complete (`43` events have all 4 modalities + full `300 s` postictal recovery).
+- **Retained Truncated Postictal Events (`6 / 55`, kept as `eligible_partial_postictal_censored = True`, never zero-filled):** `sub-115/run-52` (`1.00 s` / `0.33%`), `sub-125/run-37` (`10.00 s` / `3.33%`), `sub-093/run-63` (`49.00 s` / `16.33%`), `sub-025/run-04` (`277.00 s` / `92.33%`), `sub-116/run-24` (`297.00 s` / `99.00%`), `sub-121/run-80` (`299.00 s` / `99.67%`).
+- **Modality Event Coverage:** `ECG` `51/55`, `EMG` `51/55`, calibrated `ACC` `52/55` (`sub-121`'s `3` runs lack MOV). Worst-case full-window electrophysiology usability is `72.54%` (`sub-121/run-64` postictal `ECG SD`).
+
+5. Full-Cohort Experimental ACC Anomaly (`R3`) Assessment
+---------------------------------------------------------
+Consolidated across all **`288` ACC channels (`50` MOV runs)** in [phase20_acc_anomaly_cohort_summary.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase20_acc_anomaly_cohort_summary.csv) without adding R3 to Phase 18 production config:
+- `99 / 288` ACC channels across **`36 / 50` MOV runs** satisfy `HIGH_PERIODIC_ATTENUATION_MORPHOLOGY` (isolated 1-sample dips toward `0.0 g`, adjacent 2-sample sum `~1.000`).
+- Highest-burden runs are non-integer-second lock runs across Batches 3–4 & Pre-19: `sub-016/run-03` (**`32,204` R3 hits**; neck `127/109`, chest `559/595`), `sub-015/run-04` (`30,555`; neck `82/91`), and `sub-017/run-01` (`20,950`; neck `91/73`, chest `55/73`), followed by integer-second (`25*k`) runs (`sub-025/run-04` `1,049`, `sub-023/run-03` `1,042`, `sub-027/run-07` `925`, etc.).
+- Confounding (`LOW_MIXED_ACTIVE_MOTION` on `29` ch; `HIGH_QUANTIZED_CHANNEL_FAULT` on `6` excluded `ACC Z` ch) prohibits blind masking; root hardware/firmware cause remains unresolved.
+
+6. Synchronisation, Calibration & Measurement Limitations
+---------------------------------------------------------
+Detailed in [phase20_measurement_limitations.txt](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase20_measurement_limitations.txt):
+- `EDF+C` vs BIDS `discontinuous` discrepancy (`201/201` EDFs).
+- `50/53` direct `EEG/ECG/EMG` (`01.01.00`) vs `MOV` (`20.02.25`) header clock mismatch; `3/53` uniform `01.01.00`; **`UNVERIFIED` cross-device synchronization across all `53/53` runs**.
+- `267/267` `GYR` channels report unverified `g` units (`-1.0`..`1.0`); `2` defective `ACC X` (`[-1.0, 0.0] g`); absent SpO2 & respiratory belts; inhomogeneous EEG montage (`BTEleft`/`BTEright`/`CROSStop`) and partial MOV/ECG/EMG subsets.
+
+7. Research Analysis-Family Eligibility
+---------------------------------------
+Detailed in [phase20_research_eligibility_report.txt](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase20_research_eligibility_report.txt):
+- `A` EEG-only: Eligible (`55/55` pre/ictal, `49/55` full 300 s postictal; interval masks + montage awareness).
+- `B` ECG-only: Eligible (`51/55` events pre/ictal, `45/51` full postictal; interval masks).
+- `C` EMG-only: Eligible (`51/55` events pre/ictal; heavy rail burst masking required).
+- `D` Movement ACC: Eligible (`52/55` events; `6` `ACC Z` excluded, `2` `ACC X` excluded from physical `g`, separate neck/chest device clocks, R3 sensitivity awareness).
+- `E` Movement GYR: Ineligible for physical `deg/s`; relative scale-agnostic features only (`2` `GYR B` excluded).
+- `F` Within-modality temporal recovery: Eligible with right-censored handling of the `6` truncated postictal runs.
+- `G` Cross-modal sample-aligned temporal graph: **INELIGIBLE (`False_SYNC_UNVERIFIED` across all `55/55` events)**; only coarse macro-window/late fusion may be explored against single-modality baselines.
+
+8. Statistical & Validation Constraints
+---------------------------------------
+Documented in Section 3 of [phase20_research_eligibility_report.txt](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase20_research_eligibility_report.txt): `n = 37` patients (`55` events; skewed `1..6` events/subject with `sub-115/116/121` owning `14/55` events); mandatory strict participant-level CV folds (zero patient leakage); non-random modality missingness; and conservative low-dimensional complexity bounds.
+
+9. Tests & Integrity Verification
+---------------------------------
+Executed **`.venv\Scripts\python.exe -m pytest -v tests\test_qc_pipeline.py tests\test_phase20_consolidation.py`** after all CSV consolidation edits:
+- **`tests/test_qc_pipeline.py`:** **`8 / 8` PASSED** (Phase 18 regression suite intact).
+- **`tests/test_phase20_consolidation.py`:** **`2 / 2` PASSED** (`53` runs / `37` subjects / `55` events / `759` channels / `5,372` intervals / `2,373` windows / `288` ACC rows; exact `8` exclusions; `6` truncated postictal runs; `UNVERIFIED` sync; unchanged `phase18_qc_configuration.json` v1.1.0; zero modified EDFs).
+- **Combined Result:** **`10 passed in 1.64s`** (`0` failures, `0` skipped).
+
+10. Remaining Scientific Uncertainties & Hold
+---------------------------------------------
+Unresolved items requiring explicit methodological decisions prior to preprocessing:
+1. Down-stream handling policy for `6` `REVIEW_REQUIRED` channels (`2` unscaled `EEG SD ACC X`, `2` high-rail electrics, `2` `sub-098` exact-flatline channels).
+2. Censoring vs fixed-horizon exclusion rule for the `6` postictal-truncated events (`< 60 s` in `3` runs).
+3. Whether any read-only periodicity-gated attenuation mitigation is applied to `high-R3` stationary ACC segments (`sub-016`, `sub-015`, `sub-017`, etc.) after active-motion protection.
+4. Restriction of multimodal graph/fusion hypotheses strictly to clock-unaligned late/macro-window designs unless cross-device synchronization is proven independently.
+
+Stopping at Phase 20 completion for user review. Do not begin preprocessing, resampling, feature extraction, or model training without explicit approval.

@@ -1,0 +1,30 @@
+NeuroPulse-AI — Phase 22 Validation Report: Non-Destructive Preprocessing Infrastructure
+=============================================================================================
+
+1. Scope & Representative Validation Batch (`7` Runs, `76` Bundles, `152` Output Files)
+----------------------------------------------------------------------------------------
+Executed via [scripts/run_phase22_preprocessing.py](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/scripts/run_phase22_preprocessing.py) (`--verify-all-raw-hashes`) strictly without computing any physiological features (`phase21a_feature_specification_matrix.csv` `36/36` `not implemented`) and without modifying any raw EDF files:
+
+| Run | QC Category & Key Conditions Tested | Bundles | Processed Outputs | Key Verified Phase 22 Behaviour |
+|---|---|---:|---:|---|
+| `sub-085/ses-01/run-42` | `PASS` clean baseline (`4` mods, `3,529 s`) | 12 | `12 .npz` + `12 .json` | `0` rail saturation; benign short MOV/EEG tails masked cleanly; neck & chest `VM3_ELIGIBLE_3AXIS`; `45` chest R3 ticks preserved read-only. |
+| `sub-093/ses-01/run-63` | Defective `ACC X [-1, 0]` + rail + EOF + `49.00 s` postictal truncation | 12 | `12 .npz` + `12 .json` | `EEG SD ACC X` excluded from physical `g` -> neck = `VM2_DEGRADED_2AXIS_SEPARATE_YZ`; chest = `VM3_ELIGIBLE_3AXIS` (`90` non-excluded R3 preserved); `49.00 s` truncation flagged. |
+| `sub-125/ses-01/run-37` | Dual stuck `ACC Z` + rail + EOF + `10.00 s` postictal truncation | 12 | `12 .npz` + `12 .json` | Both neck & chest `ACC Z` excluded (`CHANNEL_EXCLUSION_RECOMMENDED`) -> both `VM2_DEGRADED_2AXIS_SEPARATE_XY`; `10.00 s` truncation preserved right-censored. |
+| `sub-124/ses-01/run-47` | Defective `EEG SD GYR B` + rail saturation (`2,999 s`) | 12 | `12 .npz` + `12 .json` | `EEG SD GYR B` marked `EXCLUDED_GYR_DEFECTIVE` (`0` segments exported); sibling GYR kept `RAW_DIGITAL_PRESERVED_UNFILTERED_UNCALIBRATED`. |
+| `sub-070/ses-01/run-12` | Coordinated `36.5 s` dual-device EOF zero-pad + `490` periodic R3 ticks | 12 | `12 .npz` + `12 .json` | Clean body split at `~36.5 s` trailing EOF masks (`9,352` EEG / `9,330` ECG/EMG samples masked); exact `255 + 235 = 490` R3 indices preserved read-only. |
+| `sub-116/ses-01/run-27` | Rail saturation + staggered EOF (`0.86 s` EEG / `0.35 s` ECG/EMG) + R3 | 12 | `12 .npz` + `12 .json` | `BTEleft SD` split into `27` unbridged clean segments (`38,839` masked); `CROSStop SD` into `37` segments (`66,902` masked); `1` CROSStop `50 Hz` notch triggered. |
+| `sub-121/ses-01/run-64` | Non-MOV (`3` mods: EEG/ECG/EMG) + heavy ECG/EMG rail + `50 Hz` mains | 4 | `4 .npz` + `4 .json` | Zero MOV fabricated; ECG split into `3` non-bridged segments (`27,286` masked); EMG split into `9` valid segments (`20,751` masked); **conditional `50 Hz` notch triggered naturally on `5/9` EMG segments (`max_ratio = 100.478x`)**. |
+
+Total across `7` runs: **`76` bundles** (`14` EEG, `7` ECG, `7` EMG, `12` ACC, `36` GYR -> `152` isolated files, `197,620,170` bytes / `188.47 MiB` under `data/processed/phase22/`), documented in [phase22_processing_manifest.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase22_processing_manifest.csv).
+
+2. Verification Against All Section 12 Guardrails
+-------------------------------------------------
+- **Raw EDF Immutability:** SHA-256 checksums verified across **all `201 / 201` raw EDF files** (`4,785,429,424` bytes) under `data/raw/` before and after processing: **`hash_unchanged = True` (`201/201` exact match)**.
+- **No Gap Bridging & No Synthetic Observations:** Saturated/flatline/EOF intervals partition clean segments cleanly into disjoint NPZ arrays (`e.g., 27/37` clean EEG segments in `sub-116/run-27`; `9` clean EMG segments in `sub-121/run-64`); zero interpolation across masks and zero missing-postictal zero-filling (`sub-093/63` `49.00 s`, `sub-125/37` `10.00 s` preserved explicitly).
+- **Exact Sample Indices & Timing Preserved:** Every segment records `original_start_sample`, `original_end_sample`, `original_start_time_s`, `original_end_time_s`, `untrimmed_start_sample`, and `untrimmed_end_sample` traceable to source EDFs and SHA-256.
+- **Mask-First EMG Pipeline & Conditional Notch Verified:** Clean runs (`notch_applied_segments = 0`) remain untouched at `50 Hz`, while true European `50 Hz` interference in `sub-121/run-64` triggered the `>= 4.0x` conditional notch on `5` EMG & `1` ECG segments.
+- **ACC & GYR Restrictions Intact:** Neck vs chest devices strictly isolated; faulty `ACC Z` / `ACC X` excluded from physical `g`; `VM2` and `VM3` arrays strictly separated (`2` vs `3` axes); `R3` indices preserved read-only (`490` in `sub-070/run-12`, `90` valid in `sub-093/run-63`, `45` in `sub-085/run-42`); `35` valid GYR channels preserved as raw `int16` digital values (`UNVERIFIED_PHYSICAL_UNIT_G_CALIBRATION_PROHIBITED`).
+- **Synchronisation Safeguard:** `cross_device_sync_status = UNVERIFIED` on `76 / 76` processed bundles; no cross-modal arrays created.
+- **Zero Features Calculated:** All bundles contain strictly prepared signal segments (`processing_status = PREPROCESSED_SEGMENTS_READY_NO_FEATURES_COMPUTED`), with zero PSD, HRV, RMS, ENMO, or trajectory values computed.
+
+Stopping at Phase 22 validation completion. Awaiting user review before cohort-wide preprocessing or Phase 23 feature extraction.

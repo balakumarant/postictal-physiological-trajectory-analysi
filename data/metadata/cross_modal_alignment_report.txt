@@ -1,0 +1,110 @@
+NeuroPulse-AI — Phase 11 Cross-Modal Synchronisation Feasibility Report
+======================================================================
+Recording: sub-085 / ses-01 / run-42 (4 EDF files read-only; no Pandas; no extra downloads)
+
+======================================================================
+SECTION A — OBSERVED FACTS
+======================================================================
+1. Sensor Groups & Header Verification (MOV EDF):
+   - File: sub-085_ses-01_task-szMonitoring_run-42_mov.edf (2523290 bytes, EDF+C, 3529 records x 1.0 s = 3529.0 s).
+   - Header startdate/starttime: 20.02.25 / 18.28.48 (Recording ID: 'Startdate 20-FEB-2025 X X X').
+   - Contrast with electrophysiology EDFs: EEG/ECG/EMG headers carry startdate '01.01.00' / starttime '00.00.00' (EDF+C, 3529 records x 1.0 s).
+   - Neck Sensor Group (EEG SD, 6 channels @ 25.0 Hz, 88,225 samples each):
+     * EEG SD ACC X: fs=25 Hz, spr=25, dim='g', phys=[-1.0, 1.0], dig=[-32768, 32767], gain=3.05180438e-05
+     * EEG SD ACC Y: fs=25 Hz, spr=25, dim='g', phys=[-1.0, 1.0], dig=[-32768, 32767], gain=3.05180438e-05
+     * EEG SD ACC Z: fs=25 Hz, spr=25, dim='g', phys=[-0.181, 0.161], dig=[-32768, 32767], gain=5.21858549e-06
+     * EEG SD GYR A: fs=25 Hz, spr=25, dim='g', phys=[-1.0, 1.0], dig=[-32768, 32767], gain=3.05180438e-05
+     * EEG SD GYR B: fs=25 Hz, spr=25, dim='g', phys=[-1.0, 1.0], dig=[-32768, 32767], gain=3.05180438e-05
+     * EEG SD GYR C: fs=25 Hz, spr=25, dim='g', phys=[-1.0, 1.0], dig=[-32768, 32767], gain=3.05180438e-05
+   - Chest Sensor Group (ECGEMG SD, 6 channels @ 25.0 Hz, 88,225 samples each):
+     * ECGEMG SD ACC X: fs=25 Hz, spr=25, dim='g', phys=[-1.0, 1.0], dig=[-32768, 32767], gain=3.05180438e-05
+     * ECGEMG SD ACC Y: fs=25 Hz, spr=25, dim='g', phys=[-1.0, 1.0], dig=[-32768, 32767], gain=3.05180438e-05
+     * ECGEMG SD ACC Z: fs=25 Hz, spr=25, dim='g', phys=[-0.213, 0.221], dig=[-32768, 32767], gain=6.62241550e-06
+     * ECGEMG SD GYR A: fs=25 Hz, spr=25, dim='g', phys=[-1.0, 1.0], dig=[-32768, 32767], gain=3.05180438e-05
+     * ECGEMG SD GYR B: fs=25 Hz, spr=25, dim='g', phys=[-1.0, 1.0], dig=[-32768, 32767], gain=3.05180438e-05
+     * ECGEMG SD GYR C: fs=25 Hz, spr=25, dim='g', phys=[-1.0, 1.0], dig=[-32768, 32767], gain=3.05180438e-05
+
+2. Task 6 — GYR Unit Discrepancy Investigation:
+   - All 6 GYR channels consistently report physical_dimension='g' in the EDF header.
+   - Sidecar JSON (mov.json) fields: SamplingFrequency=25, MOVChannelCount=12, MOVPlacementScheme='Back of the neck (EEG SD) and left chest (ECGEMG SD)', MOVReference='n/a', MOVMontage='n/a'. It provides NO physical unit definition.
+   - Dataset-level files inspected locally (dataset_description.json, events.json) contain NO sensor unit specifications for MOV/GYR channels.
+   - Decision: Current GYR values are NOT converted to deg/s or rad/s and are NOT interpreted as calibrated physical angular velocities.
+
+3. Task 1 — Review of Existing Implementation Limitations:
+   - inspect_sub085_run42_edf.py: Parses fixed/signal headers and TAL record onsets (0.0..3528.0 s) accurately, but cannot detect sub-second inter-device clock offsets or clock drift.
+   - inspect_sub085_run42_signals.py: Uses uniform sample-index time mapping (t = i / fs) and whole-window std summaries, without lagged alignment checks or handling of asymmetric ACC Z scaling / GYR unit ambiguity.
+
+======================================================================
+SECTION B — EXPLORATORY STATISTICAL FINDINGS
+======================================================================
+1. Movement-Pattern Correspondence & Temporal Lag Across Windows:
+   (Additional windows selected outside [688, 1120]s: active=('extra_active_120s', 2520.0, 2640.0), quiet=('extra_quiet_120s', 420.0, 540.0))
+   - preictal_60s [688.0-748.0s] | acc_jerk_mag_25hz (25.0 Hz): r(0)=0.183800, max_r=0.183800 at lag=+0.000s, active=(0.3693, 0.1787), low_act=False
+   - preictal_60s [688.0-748.0s] | gyr_mag_25hz_nominal (25.0 Hz): r(0)=0.059260, max_r=0.327637 at lag=-0.960s, active=(0.0913, 0.0167), low_act=True
+   - preictal_60s [688.0-748.0s] | acc_1s_ac_rms_1hz (1.0 Hz): r(0)=0.507972, max_r=0.507972 at lag=+0.000s, active=(1.0000, 0.6833), low_act=False
+   - preictal_60s [688.0-748.0s] | emg_vs_neck_acc_1hz (1.0 Hz): r(0)=0.099374, max_r=0.357480 at lag=+16.000s, active=(1.0000, 1.0000), low_act=False
+   - preictal_60s [688.0-748.0s] | emg_vs_chest_acc_1hz (1.0 Hz): r(0)=0.172050, max_r=0.331338 at lag=-23.000s, active=(1.0000, 0.6833), low_act=False
+   - ictal_72s [748.0-820.0s] | acc_jerk_mag_25hz (25.0 Hz): r(0)=0.639803, max_r=0.720037 at lag=+0.160s, active=(0.8606, 0.8533), low_act=False
+   - ictal_72s [748.0-820.0s] | gyr_mag_25hz_nominal (25.0 Hz): r(0)=0.667593, max_r=0.728543 at lag=+0.120s, active=(0.8067, 0.7511), low_act=False
+   - ictal_72s [748.0-820.0s] | acc_1s_ac_rms_1hz (1.0 Hz): r(0)=0.960394, max_r=0.960394 at lag=+0.000s, active=(1.0000, 1.0000), low_act=False
+   - ictal_72s [748.0-820.0s] | emg_vs_neck_acc_1hz (1.0 Hz): r(0)=0.887960, max_r=0.953511 at lag=+10.000s, active=(1.0000, 1.0000), low_act=False
+   - ictal_72s [748.0-820.0s] | emg_vs_chest_acc_1hz (1.0 Hz): r(0)=0.810911, max_r=0.923214 at lag=+22.000s, active=(1.0000, 1.0000), low_act=False
+   - early_postictal_300s [820.0-1120.0s] | acc_jerk_mag_25hz (25.0 Hz): r(0)=0.388420, max_r=0.418832 at lag=+0.120s, active=(0.7104, 0.8587), low_act=False
+   - early_postictal_300s [820.0-1120.0s] | gyr_mag_25hz_nominal (25.0 Hz): r(0)=0.542025, max_r=0.569509 at lag=+0.120s, active=(0.5504, 0.8783), low_act=False
+   - early_postictal_300s [820.0-1120.0s] | acc_1s_ac_rms_1hz (1.0 Hz): r(0)=0.756053, max_r=0.756053 at lag=+0.000s, active=(1.0000, 1.0000), low_act=False
+   - early_postictal_300s [820.0-1120.0s] | emg_vs_neck_acc_1hz (1.0 Hz): r(0)=0.326400, max_r=0.326400 at lag=+0.000s, active=(1.0000, 1.0000), low_act=False
+   - early_postictal_300s [820.0-1120.0s] | emg_vs_chest_acc_1hz (1.0 Hz): r(0)=0.424549, max_r=0.424549 at lag=+0.000s, active=(1.0000, 1.0000), low_act=False
+   - peri_ictal_432s [688.0-1120.0s] | acc_jerk_mag_25hz (25.0 Hz): r(0)=0.698799, max_r=0.750219 at lag=+0.160s, active=(0.6881, 0.7633), low_act=False
+   - peri_ictal_432s [688.0-1120.0s] | gyr_mag_25hz_nominal (25.0 Hz): r(0)=0.644794, max_r=0.680864 at lag=+0.120s, active=(0.5294, 0.7374), low_act=False
+   - peri_ictal_432s [688.0-1120.0s] | acc_1s_ac_rms_1hz (1.0 Hz): r(0)=0.905424, max_r=0.905424 at lag=+0.000s, active=(1.0000, 0.9560), low_act=False
+   - peri_ictal_432s [688.0-1120.0s] | emg_vs_neck_acc_1hz (1.0 Hz): r(0)=0.718987, max_r=0.726334 at lag=+1.000s, active=(1.0000, 1.0000), low_act=False
+   - peri_ictal_432s [688.0-1120.0s] | emg_vs_chest_acc_1hz (1.0 Hz): r(0)=0.723384, max_r=0.723384 at lag=+0.000s, active=(1.0000, 0.9560), low_act=False
+   - extra_active_120s [2520.0-2640.0s] | acc_jerk_mag_25hz (25.0 Hz): r(0)=0.394852, max_r=0.424016 at lag=+0.080s, active=(0.7007, 0.6447), low_act=False
+   - extra_active_120s [2520.0-2640.0s] | gyr_mag_25hz_nominal (25.0 Hz): r(0)=0.740125, max_r=0.745326 at lag=+0.040s, active=(0.5510, 0.5487), low_act=False
+   - extra_active_120s [2520.0-2640.0s] | acc_1s_ac_rms_1hz (1.0 Hz): r(0)=0.756583, max_r=0.756583 at lag=+0.000s, active=(1.0000, 1.0000), low_act=False
+   - extra_active_120s [2520.0-2640.0s] | emg_vs_neck_acc_1hz (1.0 Hz): r(0)=0.522734, max_r=0.773024 at lag=-1.000s, active=(1.0000, 1.0000), low_act=False
+   - extra_active_120s [2520.0-2640.0s] | emg_vs_chest_acc_1hz (1.0 Hz): r(0)=0.523218, max_r=0.747679 at lag=-1.000s, active=(1.0000, 1.0000), low_act=False
+   - extra_quiet_120s [420.0-540.0s] | acc_jerk_mag_25hz (25.0 Hz): r(0)=-0.002818, max_r=0.069087 at lag=-5.480s, active=(0.2820, 0.1820), low_act=False
+   - extra_quiet_120s [420.0-540.0s] | gyr_mag_25hz_nominal (25.0 Hz): r(0)=-0.011502, max_r=0.086465 at lag=-0.960s, active=(0.0460, 0.0130), low_act=True
+   - extra_quiet_120s [420.0-540.0s] | acc_1s_ac_rms_1hz (1.0 Hz): r(0)=-0.059706, max_r=0.206593 at lag=-16.000s, active=(0.9833, 0.7917), low_act=False
+   - extra_quiet_120s [420.0-540.0s] | emg_vs_neck_acc_1hz (1.0 Hz): r(0)=0.126303, max_r=0.194299 at lag=+17.000s, active=(1.0000, 0.9833), low_act=False
+   - extra_quiet_120s [420.0-540.0s] | emg_vs_chest_acc_1hz (1.0 Hz): r(0)=0.079871, max_r=0.244132 at lag=+15.000s, active=(1.0000, 0.7917), low_act=False
+   - full_recording_3529s [0.0-3529.0s] | acc_jerk_mag_25hz (25.0 Hz): r(0)=0.560606, max_r=0.594864 at lag=+0.160s, active=(0.5598, 0.5426), low_act=False
+   - full_recording_3529s [0.0-3529.0s] | gyr_mag_25hz_nominal (25.0 Hz): r(0)=0.670381, max_r=0.693645 at lag=+0.120s, active=(0.2585, 0.4032), low_act=False
+   - full_recording_3529s [0.0-3529.0s] | acc_1s_ac_rms_1hz (1.0 Hz): r(0)=0.782789, max_r=0.782789 at lag=+0.000s, active=(0.9949, 0.9328), low_act=False
+   - full_recording_3529s [0.0-3529.0s] | emg_vs_neck_acc_1hz (1.0 Hz): r(0)=0.479249, max_r=0.486072 at lag=-1.000s, active=(1.0000, 0.9949), low_act=False
+   - full_recording_3529s [0.0-3529.0s] | emg_vs_chest_acc_1hz (1.0 Hz): r(0)=0.413266, max_r=0.413266 at lag=+0.000s, active=(1.0000, 0.9328), low_act=False
+
+2. Task 5 — Movement Activity vs Provisional Event Annotation (onset=748s, dur=72s, end=820s):
+   (Threshold = max(0.005 g, 5x preictal median 1-s ACC RMS): neck=0.0050 g, chest=0.0050 g)
+   - neck_preictal_688_748: {'active_secs': 0, 'first_s': None, 'last_s': None, 'peak_s': 743, 'peak_val': 0.0020865520593059284}
+   - chest_preictal_688_748: {'active_secs': 0, 'first_s': None, 'last_s': None, 'peak_s': 738, 'peak_val': 0.0005989585876765163}
+   - neck_ictal_748_820: {'active_secs': 46, 'first_s': 774, 'last_s': 819, 'peak_s': 818, 'peak_val': 0.06872432691909365}
+   - chest_ictal_748_820: {'active_secs': 46, 'first_s': 773, 'last_s': 819, 'peak_s': 818, 'peak_val': 0.07906143837291646}
+   - neck_postictal_820_1120: {'active_secs': 45, 'first_s': 820, 'last_s': 1059, 'peak_s': 842, 'peak_val': 0.06322060138925165}
+   - chest_postictal_820_1120: {'active_secs': 77, 'first_s': 820, 'last_s': 1082, 'peak_s': 854, 'peak_val': 0.04551111900192494}
+   - emg_ictal_748_820: {'active_secs': 40, 'first_s': 780, 'last_s': 819, 'peak_s': 816, 'peak_val': 681.4810582157885}
+   - emg_postictal_820_1120: {'active_secs': 33, 'first_s': 820, 'last_s': 1063, 'peak_s': 854, 'peak_val': 783.130542206468}
+
+======================================================================
+SECTION C — INTERPRETATION
+======================================================================
+- Approximate macro-temporal correspondence: During active intervals (ictal [748-820s], early postictal [820-1120s], and extra active rest interval), neck and chest movement envelopes and 25 Hz dynamic acceleration magnitudes rise and fall in the same broad time windows, and 1-s EMG std also rises alongside movement intensity.
+- Effect of stationary/low-activity intervals: In low-movement intervals (e.g., preictal [688-748s] and quiet resting windows), zero-valued gyroscope periods and quantized static accelerometer segments yield weak, unstable, or undefined correlations and erratic lag estimates.
+- Event-timing relationship: Movement burst transitions in both neck and chest sensors begin inside the annotated event window (after 748s) and remain strongly elevated well after the annotated 820s end (into early postictal recovery), confirming that movement bursts do not equate to seizure onset/offset.
+- Synchronisation verdict: Approximate temporal alignment at the multi-second / event-window scale is plausible where strong shared movement bursts occur, BUT sample-level synchronisation between the neck SensorDot (EEG SD) and chest SensorDot (ECGEMG SD) is NOT established.
+
+======================================================================
+SECTION D — UNRESOLVED LIMITATIONS
+======================================================================
+1. EDF header timestamps mismatch (01.01.00 00.00.00 vs 20.02.25 18.28.48) and provide no clock-sync metadata.
+2. Correlation of movement envelopes or jerk magnitudes cannot prove sub-sample/sample-level clock lock and may still reflect variable lags or clock drift across the 3,529 s recording.
+3. GYR channels carry an unverified 'g' physical_dimension across all 6 axes and lack scaling documentation in sidecar JSONs.
+4. ACC Z channels have asymmetric, narrow full-scale physical bounds compared to ACC X/Y, affecting un-normalized 3D vector magnitude.
+5. Findings from a single run (sub-085/run-42) do not verify alignment behaviour across the remaining 52 FBTCS runs (especially partial-modality runs like sub-115/run-12 and sub-121/run-64).
+
+Generated SVG visualisations under results/synchronisation/:
+- results/synchronisation/sub085_run42_neck_vs_chest_acc_envelope.svg
+- results/synchronisation/sub085_run42_neck_vs_chest_gyr_envelope.svg
+- results/synchronisation/sub085_run42_emg_vs_mov_envelope.svg
+- results/synchronisation/sub085_run42_neck_vs_chest_lag_crosscorr.svg

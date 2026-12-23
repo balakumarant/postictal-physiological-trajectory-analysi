@@ -1,0 +1,69 @@
+NeuroPulse-AI — Phase 20 Research Eligibility Framework & Statistical Design Constraints
+========================================================================================
+
+1. Overview
+-----------
+This report evaluates downstream research eligibility per physiological analysis family (`A`–`G`) across all **53 FBTCS runs (`37` participants, `55` events, `759` channels)** based on consolidated Phase 20 evidence ([phase20_channel_eligibility_matrix.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase20_channel_eligibility_matrix.csv), [phase20_event_eligibility_matrix.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase20_event_eligibility_matrix.csv), [phase20_measurement_limitations.txt](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase20_measurement_limitations.txt)).
+
+---
+
+2. Analysis-Family Eligibility Evaluations (`A`–`G`)
+----------------------------------------------------
+
+### A. EEG-Only Analysis — **ELIGIBLE (WITH INTERVAL MASKS & MONTAGE AWARENESS)**
+- **Available Measurements:** `106` EEG channels (`256 Hz`, `uV`) across **`53 / 53` runs / `55 / 55` events** (`37` `BTEleft SD`, `42` `CROSStop SD`, `27` `BTEright SD`).
+- **Exclusions / Masks:** `0` excluded EEG channels (`0` `CHANNEL_EXCLUSION_RECOMMENDED`). `38` channels are `EEG_CLEAN` (`PASS`), `67` are `EEG_INTERVAL_MASKED` (`PASS_WITH_MASKS`), and `1` is `REVIEW_REQUIRED` (`sub-110/run-08 BTEleft SD`, conditionally usable with strict late rail & EOF masks).
+- **Physical Units & Sync:** Calibrated `uV` units are defensible; within-EEG pair (`ch1`, `ch2`) shares a single SensorDot `eeg_sd` clock (`01.01.00` placeholder), so intra-modal timing requires no cross-device sync.
+- **Event-Window Coverage:** `55/55` events (`100%`) eligible for `preictal_60s` and `ictal`; **`49/55` events** eligible for full `300 s` `early_postictal_300s` (`6` postictal-truncated events kept as censored/partial).
+- **Supported Claims & Unresolved Limits:** Supports bilateral/behind-the-ear/cross-head seizure onset-to-suppression characterization (e.g., PGES/postictal slowing) **provided montage channel differences (`BTEleft`/`BTEright`/`CROSStop`) and localized ±2587.95 µV rail masks are handled explicitly**. High-frequency scalp coverage outside wearable `SD` positions is absent.
+
+### B. ECG-Only Analysis — **ELIGIBLE (49 RUNS / 51 EVENTS, WITH INTERVAL MASKS)**
+- **Available Measurements:** `49` `ECG SD` single-lead channels (`256 Hz`, `uV`) across **`49 / 53` runs (`51 / 55` events)**; absent in `4` runs (`sub-049/run-02`, `sub-054/run-04`, `sub-058/run-02`, `sub-115/run-12`).
+- **Exclusions / Masks:** `0` excluded ECG channels. `24` `ECG_CLEAN` (`PASS`), `24` `ECG_INTERVAL_MASKED` (`PASS_WITH_MASKS`), and `1` `REVIEW_REQUIRED` (`sub-098/run-03 ECG SD`, conditionally usable if masking the two `~1.0–1.2 s` exact mid-run flatlines).
+- **Physical Units & Sync:** Calibrated `uV`; single-channel self-contained sampling.
+- **Event-Window Coverage:** `51/51` ECG events cover `preictal_60s` and `ictal` (`worst-case full window usable = 72.54%` in `sub-121/run-64` postictal); **`45 / 51` ECG events** have full `300 s` postictal (`6` ECG-equipped runs experience postictal truncation: `sub-115/run-52`, `sub-125/run-37`, `sub-093/run-63`, `sub-025/run-04`, `sub-116/run-24`, `sub-121/run-80` — all 6 truncated runs happen to carry ECG!).
+- **Supported Claims & Unresolved Limits:** Supports single-lead heart-rate, HRV, and postictal autonomic acceleration/recovery shifts inside unmasked windows. **Cannot evaluate multi-lead morphology or direct respiratory/SpO2 coupling** (absent).
+
+### C. EMG-Only Analysis — **ELIGIBLE (49 RUNS / 51 EVENTS, WITH HEAVY RAIL MASKING CAUTION)**
+- **Available Measurements:** `49` `EMG SD` surface channels (`256 Hz`, `uV`) across **`49 / 53` runs (`51 / 55` events)**.
+- **Exclusions / Masks:** `0` excluded channels (`7` `EMG_CLEAN`, `40` `EMG_INTERVAL_MASKED`, `2` `REVIEW_REQUIRED`: `sub-064/run-01` high rail `23.58%`, `sub-098/run-03` 3.01 s mid-run flatline). Must mask all `HW_RAIL_SATURATION_2588UV` bursts (`min ictal usable = 76.66%` in `sub-115/run-55`; `81.90%` in `sub-121/run-64`) rather than mistaking clipped plateaus for tonic contraction amplitudes.
+- **Physical Units & Sync:** Calibrated `uV`; single-channel self-contained sampling.
+- **Supported Claims & Unresolved Limits:** Supports convulsive tonic-clonic EMG burst duration, clonic-to-postictal-atonia transition timing, and rail-aware duty-cycle metrics; clipped peaks truncate true maximum RMS power during intense convulsions.
+
+### D. Movement ACC Analysis — **ELIGIBLE WITH CHANNEL EXCLUSIONS & EXPERIMENTAL R3 AWARENESS (50 RUNS / 52 EVENTS)**
+- **Available Measurements:** `288` ACC channels (`25 Hz`) across **`50 / 53` runs (`52 / 55` events)**; absent in `sub-121`'s `3` runs.
+- **Exclusions / Masks:**
+  * **Excluded (`6` ch):** Dual stuck/quantized `[-32.768, 32.767/22.0] g` `ACC Z` axes (`sub-125/run-21`, `sub-125/run-37`, `sub-068/run-05`). Sibling calibrated `X`/`Y` axes in those runs remain eligible!
+  * **Excluded from calibrated `g` (`2` ch, `REVIEW_REQUIRED`):** `EEG SD ACC X` with defective bounds `[-1.0, 0.0] g` (`sub-093/run-63`, `sub-096/run-30`).
+  * **Eligible calibrated ACC (`280` ch):** Across `50` MOV runs (`>= 4` valid calibrated ACC axes per run even in faulty runs).
+- **Physical Units & Sync:** Valid calibrated `g` (`280/288` ch); **each SensorDot (`EEG SD` neck vs `ECGEMG SD` chest) must initially be treated on its own device clock (`UNVERIFIED` neck-to-chest alignment)**.
+- **Experimental R3 Limitation:** `99 / 288` ACC channels (`36 / 50` MOV runs, notably `sub-016/run-03` `32,204` hits, `sub-015/run-04` `30,555`, `sub-017/run-01` `20,950`) contain recurring periodic 1-sample attenuation dips toward `0.0 g`. Sub-second jerk/zero-crossing or spectral features without robust outlier resistance (e.g., short-window medians validated separately against real ictal motion) remain sensitive to this unresolved phenomenon.
+
+### E. Movement GYR Analysis — **INELIGIBLE FOR CALIBRATED PHYSICAL UNITS; CONDITIONALLY ELIGIBLE FOR SCALE-AGNOSTIC RELATIVE FEATURES ONLY**
+- **Available Measurements:** `267` `GYR` channels (`25 Hz`) across `49 / 50` MOV runs (`sub-098/run-03` has 0 GYR; `7` runs lack `EEG SD GYR`; `3` lack `ECGEMG SD GYR`).
+- **Exclusions / Masks:** `2` defective stuck/quantized `EEG SD GYR B` channels (`sub-124/run-47`, `sub-125/run-21`) excluded (`CHANNEL_EXCLUSION_RECOMMENDED`).
+- **Physical Units Limitation:** **`265 / 265` surviving GYR channels declare unverified `physical_dimension = g` (`[-1.0, 1.0]`).** True conversion to `deg/s` or `rad/s` is unavailable.
+- **Supported Claims & Unresolved Limits:** Calibrated rotational-velocity magnitudes and cross-participant unit-based thresholds are **INELIGIBLE**. Only dimensionless within-channel relative descriptors (e.g., normalized variance ratios, temporal activity envelopes relative to preictal baseline) may be explored cautiously if explicitly flagged as uncalibrated.
+
+### F. Within-Modality Temporal Recovery Analysis — **ELIGIBLE WITH EXPLICIT RIGHT-CENSORING (6 TRUNCATED RUNS)**
+- **Available Measurements & Coverage:** Within any single calibrated modality (`EEG` `53` runs/`55` events; `ECG` & `EMG` `49` runs/`51` events; within-device `ACC` `50` runs/`52` events), `preictal_60s` (`100%`) -> `ictal` (`100%`) -> `early_postictal_300s` (`49/55` events full `300 s`; `6/55` events truncated `1.00–299.00 s`) can be analyzed cleanly on a single-device timeline.
+- **Strict Rules:** Never zero-pad or impute missing postictal intervals; exclude the 3 severely truncated events (`sub-115/run-52` `1 s`, `sub-125/run-37` `10 s`, `sub-093/run-63` `49 s`) from fixed-`300 s` fixed-horizon endpoints (or analyze via survival/right-censored time-to-recovery metrics alongside `sub-025/run-04` `277 s`, `sub-116/run-24` `297 s`, `sub-121/run-80` `299 s`). Also account for the two multi-event runs (`sub-046/run-01`, `sub-110/run-08`) where windows overlap/occur in the same recording.
+
+### G. Cross-Modal Temporal Graph Analysis — **NOT CURRENTLY ELIGIBLE FOR SAMPLE-ALIGNED CROSS-DEVICE EDGES (`False_SYNC_UNVERIFIED`)**
+- **Synchronisation Status:** **UNVERIFIED across all `53 / 53` runs** (`50/53` direct `01.01.00` vs `20.02.25` clock mismatch; `3/53` placeholder `01.01.00`; staggered termination gaps up to `~5.9 s`; `EDF+C` vs BIDS `discontinuous`).
+- **Crucial Intra-Device vs Cross-Device Distinction:**
+  * **`eeg` + neck `EEG SD ACC`** OR **`ecg`/`emg` + chest `ECGEMG SD ACC`** share physical SensorDot enclosures, yet EDF splitting still gave them separate `01.01.00` vs `20.02.25` file headers and no verified sample-index proof in the Phase 11 pilot (`sub-085/run-42` showed signal-dependent lag ambiguity).
+  * **Sample-level cross-modal graph edges (e.g., millisecond EEG-ECG phase locking or sample-synchronous EEG-ACC graphs) are NOT ELIGIBLE.**
+- **Permissible Alternative (Hypothesis / Future Design):** If multimodal fusion is attempted without synchronization proof, it must be restricted to **coarse window-level / event-level late fusion** (e.g., summary statistics over `>= 30–60 s` macro-windows or device-independent encoders) accompanied by explicit ablation against single-modality baselines — never claiming sample-level temporal coupling.
+
+---
+
+3. Statistical & Validation Considerations (`37` Participants, `55` Events)
+--------------------------------------------------------------------------
+- **Small Effective Sample Size (`n = 37` patients, `55` events):** With only 37 independent subjects, deep high-capacity multi-branch architectures face severe overfitting risk; feature counts and model degrees of freedom must remain low-dimensional, heavily regularized, and hypothesis-driven.
+- **Mandatory Subject-Level Grouping (Zero Patient Leakage):**
+  * Event multiplicity is skewed: `27` participants contribute `1` event; `7` participants contribute `2` events (`14` events); `sub-121` contributes `3` events; `sub-116` contributes `5` events; `sub-115` contributes `6` events. Together, **3 participants (`sub-115`, `sub-116`, `sub-121`) generate `14 / 55` (25.5%) of all cohort events!**
+  * **Rule:** All runs and events from a single participant MUST stay strictly in the same train, validation, or test fold (e.g., GroupKFold / stratified subject-level CV by modality & truncation availability). Random event-level splitting would leak patient-specific baseline EEG/ECG/motion fingerprints and inflate validation metrics.
+- **Within-Run Overlapping Windows (`2` runs):** `sub-046/run-01` (`2` events) and `sub-110/run-08` (`2` events) contain two events in the same recording; window normalization must prevent postictal states of Event 1 from contaminating preictal baselines of Event 2 without accounting for proximity.
+- **Non-Random Missingness & Modality Confounding:** Modality absence (`4` no-ECG/EMG runs; `3` no-MOV `sub-121` runs), montage variation (`BTEleft`/`BTEright`/`CROSStop`), and postictal truncations (`6` runs) correlate with participant IDs and run lengths. Downstream evaluations must report per-modality sample counts transparently and verify robustness on complete-case vs masked/censored cohorts rather than imputing missing sensors.
+- **No Model Selection or Performance Reporting Yet:** Per Phase 20 rules, no baselines, architectures, or performance scores are evaluated or reported here.

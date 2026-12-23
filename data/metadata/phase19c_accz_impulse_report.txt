@@ -1,0 +1,74 @@
+NeuroPulse-AI — Phase 19C Report: sub-015/ses-01/run-04 mov:EEG SD ACC Z Impulse Investigation
+==============================================================================================
+
+1. Independent EDF Header, Scaling & Raw Structure (Case 1)
+-----------------------------------------------------------
+- File: data/raw/sub-015/ses-01/run-04/sub-015_ses-01_task-szMonitoring_run-04_mov.edf (72621 x 1.0 s = 72,621.0 s @ 25 Hz)
+- Channel[2] `EEG SD ACC Z`: dim='g', phys=[-0.803, 0.268] g (span=1.071 g), dig=[-32768, 32767]
+- Independent linear mapping: phys = 0.000016342412 * dig + (-0.2674918288) (max diff vs parser = 1.110e-16)
+- EOF physical-zero pad tail: last 92 samples (3.68 s) pinned at dig=16367 -> -0.000016 g (active body = 1,815,433 samples).
+
+2. Impulse Detection Counts, Widths, Amplitudes & Periodicity (Case 1)
+----------------------------------------------------------------------
+- Adjacent step count (>25% span = 0.26775 g): 16,181 transitions (pairs of up+down edges).
+- Multi-threshold 3-point median residual counts across 1,815,433 active samples:
+  * |res3| >= 3,000 LSB (0.0490 g): 17,856 events (10,698 exceeding Batch 3 >25% span)
+  * |res3| >= 5,000 LSB (0.0817 g): 15,743 samples
+  * |res3| >= 10,000 LSB (0.1634 g): 10,440 samples
+  * |res3| >= 15,000 LSB (0.2451 g): 6,352 samples
+- Duration / width breakdown (|res3| >= 0.0490 g): {1: 17850, 2: 6} -> **99.97% strictly 1-sample (40.0 ms)!**
+- Duration breakdown (>25% span subset): {1: 10695, 2: 3}
+- Median 3-point residual amplitude: median=0.1900 g, p95=0.4150 g, max=0.4890 g
+- Return-to-baseline accuracy |phys[next] - phys[prev]|: median=0.07098 g, p90=0.16499 g
+- **MAJOR STRUCTURAL DISCOVERY — DETERMINISTIC ALTERNATING `82 / 91` SAMPLE PERIODICITY:**
+  * Inter-impulse spacing is NOT random noise and NOT burst-clustered: out of 17,855 gaps, **9,814 (`54.96%`) equal exact `82` samples (`3.28 s`)** and **7,811 (`43.75%`) equal exact `91` samples (`3.64 s`)** (combined 82 or 91 = 98.71% of all gaps; occasional 173=82+91 or longer multiples occur ONLY when baseline shifts near peak amplitude!).
+  * Mean period across the dominant `82/91` lattice: 85.99 samples (~3.44 s).
+  * Peak trajectory exhibits a slow triangular ramp-up/down around `0.000 g` (`dig=16367`) in ~61-123 LSB (`1-2 mg`) increments between impulses.
+- **EDF Record Boundary Check (`sample % 25`):**
+  * Distribution across offsets 0..24 (`>=0.049 g`): min=693, max=739, mean=714.2 (chi2=3.66, df=24) — UNIFORM, NOT aligned to 1.0 s EDF record boundaries.
+  * Distribution (`>25% span` subset): min=411, max=441, mean=427.9 (chi2=5.03, df=24) — UNIFORM.
+- Temporal stability across 4-hour blocks (0..20.17 h):
+  *  0.0- 4.0 h: all_ge049g=3721 ( 930.2/hr) | batch3_gt25pct=3323 ( 830.8/hr)
+  *  4.0- 8.0 h: all_ge049g=3728 ( 932.0/hr) | batch3_gt25pct=3412 ( 853.0/hr)
+  *  8.0-12.0 h: all_ge049g=3618 ( 904.5/hr) | batch3_gt25pct=2662 ( 665.5/hr)
+  * 12.0-16.0 h: all_ge049g=3285 ( 821.2/hr) | batch3_gt25pct= 239 (  59.8/hr)
+  * 16.0-20.0 h: all_ge049g=3349 ( 837.2/hr) | batch3_gt25pct= 932 ( 233.0/hr)
+  * 20.0-20.2 h: all_ge049g= 155 ( 903.9/hr) | batch3_gt25pct= 130 ( 758.1/hr)
+
+3. Cross-Axis & Cross-Device Comparison (Case 2)
+------------------------------------------------
+  * EEG SD ACC X     | run_jumps>25%=     1 | run_med3>25%=    0 | at_ACCZ_b3_spikes: med_res=0.000000 g, >5%_span=3.09%, >25%_span=0.00%
+  * EEG SD ACC Y     | run_jumps>25%=     1 | run_med3>25%=    0 | at_ACCZ_b3_spikes: med_res=0.000000 g, >5%_span=0.29%, >25%_span=0.00%
+  * EEG SD ACC Z     | run_jumps>25%= 16181 | run_med3>25%= 5469 | at_ACCZ_b3_spikes: med_res=0.270974 g, >5%_span=99.97%, >25%_span=51.12%
+  * EEG SD GYR A     | run_jumps>25%=     3 | run_med3>25%=    0 | at_ACCZ_b3_spikes: med_res=0.000000 g, >5%_span=0.02%, >25%_span=0.00%
+  * EEG SD GYR B     | run_jumps>25%=    19 | run_med3>25%=    0 | at_ACCZ_b3_spikes: med_res=0.000000 g, >5%_span=0.01%, >25%_span=0.00%
+  * EEG SD GYR C     | run_jumps>25%=     1 | run_med3>25%=    0 | at_ACCZ_b3_spikes: med_res=0.000000 g, >5%_span=0.00%, >25%_span=0.00%
+  * ECGEMG SD ACC X  | run_jumps>25%=     1 | run_med3>25%=    0 | at_ACCZ_b3_spikes: med_res=0.000000 g, >5%_span=0.00%, >25%_span=0.00%
+  * ECGEMG SD ACC Y  | run_jumps>25%=     0 | run_med3>25%=    0 | at_ACCZ_b3_spikes: med_res=0.000000 g, >5%_span=0.00%, >25%_span=0.00%
+  * ECGEMG SD ACC Z  | run_jumps>25%=     1 | run_med3>25%=    0 | at_ACCZ_b3_spikes: med_res=0.000000 g, >5%_span=0.01%, >25%_span=0.00%
+  * ECGEMG SD GYR A  | run_jumps>25%=     4 | run_med3>25%=    1 | at_ACCZ_b3_spikes: med_res=0.000000 g, >5%_span=0.00%, >25%_span=0.00%
+  * ECGEMG SD GYR B  | run_jumps>25%=     0 | run_med3>25%=    0 | at_ACCZ_b3_spikes: med_res=0.000000 g, >5%_span=0.00%, >25%_span=0.00%
+  * ECGEMG SD GYR C  | run_jumps>25%=     0 | run_med3>25%=    0 | at_ACCZ_b3_spikes: med_res=0.000000 g, >5%_span=0.00%, >25%_span=0.00%
+
+4. Phenomenological Determination (Case 3)
+------------------------------------------
+- The impulses are **strictly isolated to `EEG SD ACC Z`** (`0.00%` simultaneous `>25%`-span excursions on any other channel; during Batch 3 `ACC Z` spikes, neck `ACC X` and `Y` show `0.000 g` median residual and `< 0.5%` movement overlap).
+- Evidence strongly **rules out** normal stationary posture adjustment, mechanical movement shocks, or random bit noise: a genuine mechanical shock rotates/accelerates multiple triaxial axes over multi-sample widths, whereas these are 99.9%+ single-sample (`40 ms`) excursions locked onto an exact alternating `82 / 91` sample (`3.28 / 3.64 s`) periodic beat independent of 1 s EDF record boundaries, even continuing through motionless preictal sleep (`52413–52473 s`).
+- Consistent with a periodic single-channel acquisition/multiplexing or sample-injection artifact on `EEG SD ACC Z`; exact upstream firmware/ADC mechanism remains unverified without SensorDot internal documentation.
+
+5. Evaluation of Candidate Future QC Detection Strategies (Case 4)
+------------------------------------------------------------------
+- Adjacent `|diff| > 25% span` alone (`sub-015` hits=16,181): misses low-amplitude periods of the periodic spike (~15,743 >= 0.082 g vs ~8,089 pairs) AND falsely triggers on genuine high-speed seizure oscillations (`sub-096 ictal`: 1 hits!).
+- Median-filter `|res3| >= 0.082 g` alone (`sub-015` = 15,743 samples / 15,710 events): detects small spikes cleanly, while triggering only once (`1 / 1,123` samples) on `sub-096/run-30` ictal `EEG SD ACC Z` (`[-0.157, +0.188] g` span).
+- **Isolated `med3` + opposite-sign step + small neighbor return (`|x[i+1]-x[i-1]| < 0.05 g`):** preserves `6,293` true single-sample spikes in `sub-015` (`82.70%` occurring while `ACC X` and `Y` stay flat `< 0.02 g`), while rejecting step/monotonic movement edges (though capping neighbor return at `< 0.05 g` misses ~60% of `sub-015` spikes whose adjacent background `|phys_next - phys_prev|` median = `0.07098 g`, leaving `1` boundary excursion in `sub-096` ictal).
+- Notice the hourly contrast (`batch3_gt25pct = 853.0/hr` in 4–8 h vs `59.8/hr` in 12–16 h while `all_ge049g = 821.2/hr` stays stable; similarly `PREICTAL_60S` shows only `1` impulse >= `0.049 g` before rebounding to `87` in `EARLY_POSTICTAL_300S`): posture changes near `0.0 g` shrink spike-to-baseline amplitude contrast without stopping the underlying ~3.44 s periodic source, so amplitude-only thresholds undercount depending on sleeping posture.
+- Adding cross-axis consistency (quiescent sibling ACC/GYR channels) and 25 Hz single/double-sample duration gating (`<= 80 ms`) provides stronger discrimination against genuine rapid movements without setting premature universal cutoffs.
+
+6. Event-Window Impact Summary (Case 5)
+---------------------------------------
+  * FULL_RECORDING         (0.00->72621.00 s): avail=1815433 | eof_masked= 92 | imp>=0.049g=17856 ( 0.98%) | clean=1797571 ( 99.01%) | ACC_X_std=0.13055g
+  * PREICTAL_60S           (52413.00->52473.00 s): avail=   1500 | eof_masked=  0 | imp>=0.049g=    1 ( 0.07%) | clean=   1499 ( 99.93%) | ACC_X_std=0.04224g
+  * ICTAL_30S              (52473.00->52503.00 s): avail=    750 | eof_masked=  0 | imp>=0.049g=    6 ( 0.80%) | clean=    744 ( 99.20%) | ACC_X_std=0.07898g
+  * EARLY_POSTICTAL_300S   (52503.00->52803.00 s): avail=   7500 | eof_masked=  0 | imp>=0.049g=   87 ( 1.16%) | clean=   7413 ( 98.84%) | ACC_X_std=0.03517g
+  * SZ_FOC_IA_M_TONIC_1    (13311.00->13330.00 s): avail=    475 | eof_masked=  0 | imp>=0.049g=    8 ( 1.68%) | clean=    467 ( 98.32%) | ACC_X_std=0.07711g
+  * SZ_FOC_IA_M_TONIC_2    (23038.00->23081.00 s): avail=   1075 | eof_masked=  0 | imp>=0.049g=   15 ( 1.40%) | clean=   1060 ( 98.60%) | ACC_X_std=0.06020g

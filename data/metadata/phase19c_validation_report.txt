@@ -1,0 +1,26 @@
+NeuroPulse-AI — Phase 19C Targeted Investigation Summary & Validation Report
+===========================================================================
+
+1. Strict Compliance
+--------------------
+- Read-only inspection on `sub-015/ses-01/run-04` MOV EDF; 0 downloads, 0 EDF changes, 0 Phase 18 threshold changes, 0 Batch 3 classification edits.
+
+2. Core Findings
+----------------
+- **Exact Impulse Count & Width:** Across 72,617.32 s active body (`1,815,433` samples), detected `17,856` residual excursions >= 0.0490 g (`>= 3,000 LSB`), including `10,698` exceeding Batch 3's >25% header-span check (`0.26775 g`). `99.97%` are strictly 1-sample (`40 ms`) isolated spikes returning cleanly to baseline (median return diff `0.07098 g`).
+- **Deterministic Periodic Origin & Boundary Independence:** `9,814` gaps = exact 82 samples (`3.28 s`) and `7,811` = exact 91 samples (`3.64 s`) — `98.71%` of all gaps follow an exact `~3.44 s` alternating lattice while EDF `mod 25` offsets are statistically uniform (chi2=3.66).
+- **Channel Isolation:** Strictly confined to `EEG SD ACC Z` (`0.00%` simultaneous `>25%` excursions on `ACC X`, `ACC Y`, `GYR A/B/C`, or chest `ECGEMG SD`).
+- **Event-Window Integrity:** PREICTAL_60S=1 imp (0.07% contam, 99.93% clean); ICTAL_30S=6 imp (0.80% contam, 99.20% clean); EARLY_POSTICTAL_300S=87 imp (1.16% contam, 98.84% clean).
+- **Future QC Recommendation (Not Applied):** Isolated 3-point median residual (`>= 0.082 g`) + opposite-sign step + neighbor return check captures `6,293` `sub-015` spikes (`82.70%` with quiescent X/Y; vs `1` hit on `sub-096` ictal `EEG SD ACC Z`), whereas strict `< 0.05 g` return tolerance misses ~60% of spikes (`median return diff = 0.07098 g`); pairing median residual + duration `<= 80 ms` + cross-axis quiescence is recommended over amplitude-only thresholds.
+
+3. Automated Regression Validation
+----------------------------------
+- Executed `.venv\Scripts\python.exe -m pytest -v tests\test_qc_pipeline.py` (no thresholds or Batch 3 labels altered): 8/8 passed in 0.74 s (0 failures, 0 skipped).
+
+4. Deliverables
+---------------
+- data/metadata/phase19c_accz_impulse_inventory.csv
+- data/metadata/phase19c_accz_impulse_report.txt
+- data/metadata/phase19c_cross_axis_comparison.csv
+- data/metadata/phase19c_event_window_impact.csv
+- data/metadata/phase19c_validation_report.txt

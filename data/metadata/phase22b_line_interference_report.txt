@@ -1,0 +1,12 @@
+NeuroPulse-AI — Phase 22B Task 2: 50 Hz Conditional Line-Interference Detector Audit
+====================================================================================
+- Scenarios Evaluated (21 cases across EEG, ECG, EMG; durations 4 s, 20 s, 60 s):
+  * Pre-LPF detector  (HPF only, before LPF): {'TP': 9, 'FP': 0, 'FN': 1, 'TN': 11} (Sensitivity=90.0%, FP=0.0%)
+  * Post-BP detector  (after full bandpass) : {'TP': 9, 'FP': 0, 'FN': 1, 'TN': 11} (Sensitivity=90.0%, FP=0.0%)
+- Exact Observed Diagnostic Highlights:
+  * Zero False Positives across all 11 non-hum scenarios: clean 1/f EEG (4 s=2.549x, 20 s=1.5624x, 60 s=0.9332x), clean ECG (1.1001x), clean EMG (1.0027x), strong 45-48 Hz band (1.1503x), strong 46.5 Hz tone (1.8025x), strong 52-55 Hz band (1.2606x), and broadband EMG.
+  * Asymmetric flank LPF distortion documented on broadband EMG + ECG (S5_BROADBAND_HF_ECG): pre-LPF ratio=1.4327x vs post-BP ratio=2.5845x (0.5-40 Hz LPF elevates ratio by suppressing 52-55 Hz more than 45-48 Hz, though still below 4.0x).
+  * Single False Negative observed when small 5 uV 50 Hz hum was buried inside 15 uV neighbouring 45-48 Hz energy (S6_MIX_HUM5_PLUS_45_48: pre=3.2423x, post=3.3504x < 4.0x threshold).
+  * Strong genuine 50 Hz hum (1-40 uV) triggered reliably at 4 s & 20 s (41.1x to >262,000x).
+  * EMG 20-120 Hz conditional notch (S2_HUM50_EMG_20UV: -14.77% RMS hum removal vs -1.28% on clean) remains justified.
+  * Production config NOT altered during Phase 22B; pre-LPF evaluation recommended before Phase 23 full-cohort scaling while retaining ratio_thresh=4.0 and avoiding blind notching.

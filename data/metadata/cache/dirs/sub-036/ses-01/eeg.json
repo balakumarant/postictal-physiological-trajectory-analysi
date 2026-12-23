@@ -1,0 +1,1 @@
+{"dataset_id":"on005873","version":"v1.0.0","path":"sub-036/ses-01/eeg","kind":"directory","children":[{"kind":"file","name":"sub-036_ses-01_task-szMonitoring_run-01_eeg.edf","size":82342152},{"kind":"file","name":"sub-036_ses-01_task-szMonitoring_run-01_eeg.json","size":538},{"kind":"file","name":"sub-036_ses-01_task-szMonitoring_run-01_events.tsv","size":681}]}

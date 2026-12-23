@@ -1,0 +1,29 @@
+NeuroPulse-AI — Phase 22C Task 2: Pre-Low-Pass 50 Hz Detector Integration Report
+==================================================================================
+- Detector Placement Frozen: pre_low_pass_post_high_pass
+- Threshold Preserved      : >= 4.0x flanking median PSD ([45-48] & [52-55] Hz vs [49-51] Hz)
+- Implementation Path      : src/preprocessing/filters.py::bandpass_with_conditional_pre_lpf_notch shared across eeg.py, ecg.py, emg.py
+
+1. Synthetic Task 2 Regression Benchmarks (Production Path vs Legacy Post-BP)
+---------------------------------------------------------------------------
+  * 1_CLEAN_EEG                         mod=EEG prod_ratio=  1.7108x (pre=  1.7108x -> False | post_BP=  1.5612x -> False) applied=False placement=pre_low_pass_post_high_pass
+  * 1_CLEAN_ECG                         mod=ECG prod_ratio=  1.2618x (pre=  1.2618x -> False | post_BP=  1.4418x -> False) applied=False placement=pre_low_pass_post_high_pass
+  * 2_STRONG_50HZ_EEG                   mod=EEG prod_ratio=97171.4950x (pre=97171.4950x -> True  | post_BP=100453.0610x -> True ) applied=True placement=pre_low_pass_post_high_pass
+  * 2_STRONG_50HZ_ECG                   mod=ECG prod_ratio=5818.1874x (pre=5818.1874x -> True  | post_BP=5761.4449x -> True ) applied=True placement=pre_low_pass_post_high_pass
+  * 3_WEAK_5UV_50HZ_WITH_45_48HZ_EEG    mod=EEG prod_ratio=  2.8285x (pre=  2.8285x -> False | post_BP=  2.9032x -> False) applied=False placement=pre_low_pass_post_high_pass
+  * 4_STRONG_45_48HZ_CLEAN_EEG          mod=EEG prod_ratio=  1.2827x (pre=  1.2827x -> False | post_BP=  1.0606x -> False) applied=False placement=pre_low_pass_post_high_pass
+  * 5_STRONG_52_55HZ_CLEAN_EEG          mod=EEG prod_ratio=  1.0320x (pre=  1.0320x -> False | post_BP=  1.1815x -> False) applied=False placement=pre_low_pass_post_high_pass
+  * 6_MIXED_HF_AND_50HZ_ECG             mod=ECG prod_ratio= 12.1231x (pre= 12.1231x -> True  | post_BP= 12.2170x -> True ) applied=True placement=pre_low_pass_post_high_pass
+  * 6B_BROADBAND_HF_CLEAN_ECG_NO_50HZ   mod=ECG prod_ratio=  1.5212x (pre=  1.5212x -> False | post_BP=  1.6051x -> False) applied=False placement=pre_low_pass_post_high_pass
+  * 7_EMG_CONDITIONAL_NOTCH_TRIGGER     mod=EMG prod_ratio=419.3009x (pre=419.3009x -> True  | post_BP=419.3132x -> True ) applied=True placement=pre_low_pass_post_high_pass
+
+2. Real 7-Run Phase 22 Pilot Comparison (Pre-LPF Production vs Legacy Post-BP)
+------------------------------------------------------------------------------
+- EEG segments audited: 85 | triggered pre-LPF: 2 | triggered post-BP: 1
+- ECG segments audited: 9 | triggered pre-LPF: 1 | triggered post-BP: 1 (max post-BP flank delta: +0.1428x)
+- EMG segments audited: 22 | triggered pre-LPF: 5 | triggered post-BP: 5 (sub-121/run-64 5/9 preserved cleanly)
+- Segment-level decision shifts between pre-LPF & post-BP:
+    - DECISION DIFF sub-125/run-37 eeg:CROSStop SD seg_0001: pre=4.7648x (True) vs post=3.7183x (False)
+    - DECISION DIFF sub-116/run-27 eeg:BTEleft SD seg_0014: pre=5.4992x (True) vs post=3.3685x (False)
+    - DECISION DIFF sub-116/run-27 eeg:CROSStop SD seg_0035: pre=3.3333x (False) vs post=4.4685x (True)
+- Limitation Retained: Low-amplitude 5 uV 50 Hz hum buried in strong 45-48 Hz burst (3.24x < 4.0x) remains un-notched under preserved 4.0x threshold.

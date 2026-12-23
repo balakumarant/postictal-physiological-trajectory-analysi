@@ -1,0 +1,16 @@
+NeuroPulse-AI — Phase 22B Task 3: ACC High-Pass Boundary Transient & Trim Analysis
+==================================================================================
+- Filter: 0.25-10.0 Hz zero-phase Butterworth @ 25 Hz.
+- Measured 0.5 s Boundary-Step Residual Peak (g) at Trims 2 s / 3 s / 4 s / 5 s:
+  * 0.25 g step (flag=True, dx=0.25 g): 0.01339 -> 0.00915 -> 0.00161 -> 0.00058 g
+  * 2.00 g step (flag=True, dx=2.0 g): 0.10713 -> 0.07324 -> 0.01287 -> 0.00464 g
+  * Clean Stationary 1.0 g (flag=False, dx=0.0 g): 0.00057 g @ 2 s
+  * Clean Periodic 1.5 Hz 0.30 g (flag=False, dx=0.11221 g): 0.00005 g @ 2 s (no false edge flag)
+- Practical Segment Retention Consequences for Early-Postictal 30 s Bins (750 samp) & 10 s Min Blocks:
+  * 2.0 s trim: removes 4.0 s -> keeps 86.7% of a 30 s bin (PASSES >=80% clean gate); keeps 60.0% of 10 s block.
+  * 3.0 s trim: removes 6.0 s -> keeps 80.0% of a 30 s bin (marginal 0-margin razor edge); keeps 40.0% of 10 s block.
+  * 4.0 s trim: removes 8.0 s -> keeps 73.3% of a 30 s bin (FAILS >=80% clean gate cohort-wide on ALL 0-30 s & 30-60 s bins!).
+  * 5.0 s trim: removes 10.0 s -> keeps 66.7% of a 30 s bin & WIPES OUT 100% of 10 s minimum contiguous ACC blocks (0 s retained!).
+- Decision & Boundary-Quality Flag Alternative:
+  * Increasing trim to 4-5 s destroys early postictal 30 s ACC coverage.
+  * RECOMMENDATION: Retain production 2.0 s edge trimming (`APPROVED WITH LIMITATIONS`), and adopt a non-destructive diagnostic boundary-quality flag (`evaluate_acc_boundary_flag`, untrimmed 1.0 s step |dx| >= 0.25 g) so abrupt edge steps are flagged explicitly without discarding clean 0-30 s data.

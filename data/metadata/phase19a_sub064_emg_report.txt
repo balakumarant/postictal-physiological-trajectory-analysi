@@ -1,0 +1,66 @@
+NeuroPulse-AI — Phase 19A Case 1 Report: sub-064/ses-01/run-01 EMG SD Investigation
+====================================================================================
+
+1. EDF Header & BIDS Sidecar Verification (Tasks 1.1 & 1.3)
+-----------------------------------------------------------
+- File: data/raw/sub-064/ses-01/run-01/sub-064_ses-01_task-szMonitoring_run-01_emg.edf
+- Format / Records: 0 | reserved='EDF+C' | 34231 x 1.0 s = 34231.0 s
+- Signal[0]: label='EMG SD', dim='uV', spr=256 Hz, phys=[-5381, 5782], dig=[-32768, 32767]
+- Independent linear scaling: scale=0.17033646 uV/LSB, offset=200.585168 uV (matches qc_edf_header scaling: gain=0.17033646, offset=200.585168)
+- Theoretical 0.00 uV digital code = -1177.58; observed EOF zero-pad mode = -1177 (+0.099 uV)
+- Sidecar JSON (sub-064_ses-01_task-szMonitoring_run-01_emg.json): SamplingFrequency=256 Hz, EMGPlacementScheme='Single channel with electrodes on the left deltoid muscle', RecordingType='discontinuous', RecordingDuration=34231.0 s
+
+2. Sample Distribution & Rail Concentration Analysis (Tasks 1.2, 1.3 & 1.4)
+---------------------------------------------------------------------------
+- Total samples: 8,763,136 (unique digital values overall: 41,931)
+- Positive rail band (+2587.95 +/- 2.5 uV; theoretical dig ~ +14015.6): 2,074,127 samples (23.67%)
+- Negative rail band (-2587.95 +/- 2.5 uV; theoretical dig ~ -16370.7): 11,319 samples (0.13%)
+- Total inside +/-2587.95 uV rail bands: 2,085,446 samples (23.80%)
+- Strictly beyond rail bands (|phys| > 2590.45 uV): +49,927 above +rail, -30,320 below -rail (combined 0.9157%)
+- Top 15 most frequent digital codes across the ENTIRE 9.51-hour recording:
+  * dig= 14015 -> phys=+2587.8507 uV | count=2,060,418 (23.512%)
+  * dig=     0 -> phys= +200.5852 uV | count= 12,634 ( 0.144%)
+  * dig=-16371 -> phys=-2587.9930 uV | count= 10,286 ( 0.117%)
+  * dig=  -119 -> phys= +180.3151 uV | count=  7,348 ( 0.084%)
+  * dig=   -97 -> phys= +184.0625 uV | count=  7,331 ( 0.084%)
+  * dig=   -96 -> phys= +184.2329 uV | count=  7,291 ( 0.083%)
+  * dig=  -138 -> phys= +177.0787 uV | count=  7,278 ( 0.083%)
+  * dig=  -127 -> phys= +178.9524 uV | count=  7,268 ( 0.083%)
+  * dig=  -126 -> phys= +179.1228 uV | count=  7,254 ( 0.083%)
+  * dig=   -85 -> phys= +186.1066 uV | count=  7,251 ( 0.083%)
+  * dig=  -102 -> phys= +183.2108 uV | count=  7,249 ( 0.083%)
+  * dig=   -73 -> phys= +188.1506 uV | count=  7,245 ( 0.083%)
+  * dig=  -145 -> phys= +175.8864 uV | count=  7,230 ( 0.083%)
+  * dig=  -140 -> phys= +176.7381 uV | count=  7,227 ( 0.082%)
+  * dig=   -98 -> phys= +183.8922 uV | count=  7,212 ( 0.082%)
+  -> Key structural proof: Check the top 15 cumulative digital codes directly above. Observe which clusters sit near +/-2587.95 uV versus the interior/zero baseline.
+
+3. Flagged vs Unflagged & Temporal Comparison (Tasks 1.5 & 1.6)
+---------------------------------------------------------------
+- Observed: 150 flagged `HW_RAIL_SATURATION_2588UV` intervals, union = 2,065,983 samples (8070.25 s / 23.58% of recording)
+- First flagged rail block begins t = 7552.7734 s (pre-seizure brief spike bursts around 7552.77 s); first ictal block begins t = 14226.35 s (127.35 s into FBTCS onset=14099 s); last flagged rail block ends t = 30117.2891 s.
+- Detailed segment comparisons saved in phase19a_sub064_emg_investigation.csv:
+  * FULL_RECORDING (0.0000->34231.0000 s): phys=[-5380.6593, 5781.1483] uV | mean=739.1237 | std=1102.3611 | in_rail=23.80% | zero_step=24.14% | uniq=41931
+  * FLAGGED_HW_RAIL_UNION_150 (0.0000->8070.2461 s): phys=[-2590.2074, 2590.4057] uV | mean=2563.9481 | std=350.9210 | in_rail=100.00% | zero_step=99.70% | uniq=55
+  * UNFLAGGED_BODY_EXCL_EOF (0.0000->26157.4336 s): phys=[-5380.6593, 5781.1483] uV | mean=176.2118 | std=456.0219 | in_rail=0.29% | zero_step=0.81% | uniq=41931
+  * REP_EARLY_UNFLAGGED_BASELINE (1000.0000->1060.0000 s): phys=[-13.5278, 291.0338] uV | mean=131.8917 | std=44.2781 | in_rail=0.00% | zero_step=0.98% | uniq=1411
+  * PREICTAL_60S (14039.0000->14099.0000 s): phys=[29.2267, 342.8161] uV | mean=173.0704 | std=41.7502 | in_rail=0.00% | zero_step=1.33% | uniq=1342
+  * ICTAL_FULL_288S (14099.0000->14387.0000 s): phys=[-4499.8495, 4168.0620] uV | mean=80.3862 | std=792.8018 | in_rail=0.83% | zero_step=1.45% | uniq=17136
+  * ICTAL_FLAGGED_BLOCK_NEG (14226.3477->14228.6797 s): phys=[-2590.0371, -2585.9490] uV | mean=-2587.9885 | std=0.1445 | in_rail=100.00% | zero_step=93.62% | uniq=10
+  * EARLY_POSTICTAL_300S (14387.0000->14687.0000 s): phys=[-4371.5861, 5042.7398] uV | mean=315.9259 | std=1588.3913 | in_rail=11.55% | zero_step=10.06% | uniq=26544
+  * POSTICTAL_FLAGGED_NEG_10S (14600.1406->14610.0977 s): phys=[-2588.5041, -2587.8227] uV | mean=-2587.9928 | std=0.0143 | in_rail=100.00% | zero_step=99.29% | uniq=4
+  * LATE_FLAGGED_POS_LOCKUP_634S (17053.3086->17687.0820 s): phys=[2585.6363, 2589.7244] uV | mean=2587.8507 | std=0.0129 | in_rail=100.00% | zero_step=99.98% | uniq=15
+  * LATE_FLAGGED_POS_LOCKUP_675S (20123.1797->20797.9570 s): phys=[2585.9770, 2590.4057] uV | mean=2587.8507 | std=0.0113 | in_rail=100.00% | zero_step=99.98% | uniq=15
+  * LATE_UNFLAGGED_RECOVERY_60S (31000.0000->31060.0000 s): phys=[104.8561, 334.8103] uV | mean=215.2603 | std=34.9262 | in_rail=0.00% | zero_step=1.57% | uniq=1127
+  * EOF_ZERO_PAD_TAIL (34227.6797->34231.0000 s): phys=[0.0992, 0.0992] uV | mean=0.0992 | std=0.0000 | in_rail=0.00% | zero_step=100.00% | uniq=1
+
+4. Scientific Determination & Threshold Assessment (Tasks 1.7 & 1.8)
+------------------------------------------------------------------
+- Genuine SensorDot Amplifier Rail Saturation (NOT high-amplitude physiological EMG and NOT detector miscalibration):
+  1. Physiological EMG is zero-mean AC bursts; here `dig` locks onto +/-1 LSB dither around the exact SensorDot amplifier saturation ceiling (+2587.95 uV / -2587.95 uV) despite EDF header nominal range [-5381, +5782] uV.
+  2. Notice `[-16384..-16359]` (~ -2588 uV) and `[+14001..+14030]` (~ +2588 uV) are asymmetric in raw digital integers ONLY because the channel's DC zero offset sits at dig = -1177.58 (`offset = +200.585 uV`); centered relative to zero voltage, BOTH clusters lie at +/-15,193 LSB (+/-2,587.95 uV), proving true symmetric physical hardware-rail saturation!
+  3. During multi-minute postictal lockups (e.g., 17053-17687 s [633.77 s], 20123-20798 s [674.78 s], 25962-26606 s [643.78 s]), std collapses to 0.011-0.013 uV with 99.98% zero-step samples pinned at +2587.85 uV. Meanwhile unflagged baseline/preictal/recovery windows exhibit 0.00% rail samples and continuous physiological EMG (std 34.9-44.3 uV, only ~1.0-1.6% zero steps).
+  4. See exact above-rail sample counts above (`Strictly beyond rail bands`) confirming that extreme header bounds [-5381, +5782] uV reflect rare transient spikes/excursions while sustained blocks clamp strictly at the 2587.95 uV rail.
+- Threshold & Status Verdict:
+  * The Phase 18 HW_RAIL_SATURATION_2588UV detector (`nominal_uv=2587.95`, `tolerance_uv=2.5`, `min_dur=1.0 s`) performed accurately.
+  * Retain ALL 150 interval masks AND retain `emg:EMG SD` as `REVIEW_REQUIRED` (`hw_rail_pct = 23.58% > 1.0%`), which keeps the other 15 channels (`BTEleft SD`, `CROSStop SD`, `ECG SD`, and 12 `MOV` channels) usable while flagging postictal EMG risk.

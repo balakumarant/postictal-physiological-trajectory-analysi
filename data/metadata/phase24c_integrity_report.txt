@@ -1,0 +1,9 @@
+NeuroPulse-AI Phase 24C — Immutability & Restriction Verification Report
+=========================================================================
+- Raw EDF files (`data/raw/`): 201 (expected 201)
+- Phase 22 pilot files (`data/processed/phase22/`): 152 (expected 152)
+- Phase 23 full-cohort bundles (`data/processed/phase23/`): 567 bundles / 1134 files (expected 567 / 1134)
+- Phase 20 eligibility files (`data/metadata/phase20_*`): 11 (expected 11)
+- Cohort feature directory (`data/features/` exists): False (expected False)
+- Deferred recovery trajectory features (`TRAJ_*`): 3/3 not implemented
+- Pandas imports in `src/features/`: 0

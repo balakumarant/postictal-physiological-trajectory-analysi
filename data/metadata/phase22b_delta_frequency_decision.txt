@@ -1,0 +1,30 @@
+NeuroPulse-AI — Phase 22B Task 1: EEG Delta-Frequency Handling Decision
+========================================================================
+
+1. Quantitative Comparison: 0.50 Hz HPF vs 0.30 Hz HPF (@ 256 Hz, order_hp=2)
+-----------------------------------------------------------------------------
+Freq (Hz) | 0.50 Hz HPF Gain (PSD %) | 0.30 Hz HPF Gain (PSD %) | Drift Suppression Advantage of 0.50 Hz
+     0.10 | 0.0016 (  0.00%)       | 0.0122 (  0.01%)       | 58.3x drift leaked by 0.30 Hz
+     0.20 | 0.0250 (  0.06%)       | 0.1649 (  2.72%)       | 43.7x drift leaked by 0.30 Hz
+     0.25 | 0.0588 (  0.35%)       | 0.3253 ( 10.59%)       | 30.6x drift leaked by 0.30 Hz
+     0.30 | 0.1147 (  1.32%)       | 0.5000 ( 25.00%)       | 19.0x drift leaked by 0.30 Hz
+     0.40 | 0.2906 (  8.44%)       | 0.7596 ( 57.71%)       | -
+     0.50 | 0.5000 ( 25.00%)       | 0.8853 ( 78.37%)       | -
+     0.75 | 0.8351 ( 69.73%)       | 0.9750 ( 95.07%)       | -
+     1.00 | 0.9412 ( 88.58%)       | 0.9920 ( 98.40%)       | -
+     2.00 | 0.9961 ( 99.22%)       | 0.9995 ( 99.90%)       | -
+     4.00 | 0.9997 ( 99.94%)       | 0.9999 ( 99.99%)       | -
+
+2. Welch Leakage & Boundary Transient Consequences (4 s Hann, df=0.25 Hz, main lobe [0.00, 1.00] Hz)
+----------------------------------------------------------------------------------------------------
+- 0.20 Hz 100 uV Drift Leakage into [0.50, 1.00] Hz Welch bins : 0.50 Hz HPF = 0.0654 uV^2 vs 0.30 Hz HPF = 2.8580 uV^2 (43.7x higher)
+- 0.20 Hz 100 uV Drift Leakage into [1.00, 4.00] Hz Welch bins : 0.50 Hz HPF = 0.000033 uV^2 vs 0.30 Hz HPF = 0.001439 uV^2
+- Step Transient (100 uV jump @ 0.2 s) after 0.5 s trim       : 0.50 Hz HPF = 20.20 uV vs 0.30 Hz HPF = 42.41 uV
+- Step Transient (100 uV jump @ 0.2 s) after 1.0 s trim       : 0.50 Hz HPF = 5.61 uV vs 0.30 Hz HPF = 7.92 uV
+
+3. Evaluation of Alternatives A, B, and C
+-----------------------------------------
+- Alternative A (Retain 0.5-4.0 Hz single delta with warning): Zero rework, strong drift rejection, but merges heavily attenuated 0.5-1.0 Hz (25% PSD @ 0.5 Hz) with unattenuated 1-4 Hz.
+- Alternative B (Retain 0.50 Hz HPF; PRIMARY delta = 1.0-4.0 Hz, EXPLORATORY sub-delta = 0.5-1.0 Hz): Preserves validated 0.50 Hz HPF + 0.5 s trim + 5.0 s min segment, keeps sub-0.5 Hz drift leakage ~44x lower than 0.30 Hz HPF, eliminates -6.02 dB skirt attenuation from primary delta (88.6%-99.9% power fidelity), and avoids postictal sweating drift bias across 0-30/30-60/60-120 s comparisons.
+- Alternative C (Lower EEG HPF to 0.30 Hz): Raises 0.50 Hz PSD retention to 78.4%, BUT leaks ~44x more 0.20 Hz movement/sweating drift into [0.50, 1.00] Hz Hann lobes and doubles edge-step decay tail; not automatically better.
+- RECOMMENDATION: Adopt Alternative B (`APPROVED WITH LIMITATIONS`). Keep production EEG filter (0.5-45.0 Hz, 0.5 s trim) unchanged.

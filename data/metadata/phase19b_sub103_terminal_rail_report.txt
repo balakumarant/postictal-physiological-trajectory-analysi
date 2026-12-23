@@ -1,0 +1,58 @@
+NeuroPulse-AI — Phase 19B Case 3 Report: sub-103/ses-01/run-07 Terminal Rail & EOF Transition
+=============================================================================================
+
+1. Context: Full-Run Rail Totals & BIDS `impd` Annotations
+--------------------------------------------------------
+- Events TSV (`sub-103_ses-01_task-szMonitoring_run-07_events.tsv`): FBTCS seizure 22661.00->22733.00 s; FOUR `impd` (impedance check) events at [('8257.00', '8267.0'), ('15011.00', '15019.0'), ('15061.00', '15073.0'), ('23077.00', '24513.0')].
+- BTEright SD : total HW_RAIL = 466.28 s | overlapping `impd` = 344.37 s | in final 30 s [24970, 25000] = 24.22 s
+- CROSStop SD : total HW_RAIL = 302.44 s | overlapping `impd` = 195.66 s | in final 30 s [24970, 25000] = 2.04 s
+
+2. Final 30 Seconds (`24970.00 -> 25000.00 s`) Rail Intervals
+  * eeg `BTEright SD `: 24930.6445 -> 24984.9648 s (dur=54.3203 s, phys=[2585.9971, 2588.8368])
+  * eeg `BTEright SD `: 24990.2500 -> 24999.5039 s (dur=9.2539 s, phys=[2586.9994, 2589.8390])
+  * eeg `CROSStop SD `: 24997.0156 -> 24999.0547 s (dur=2.0391 s, phys=[2586.8625, 2589.9464])
+  * ecg `ECG SD      `: 24979.0703 -> 24990.4922 s (dur=11.4219 s, phys=[2585.9355, 2589.8853])
+  * emg `EMG SD      `: 24921.7969 -> 24990.5859 s (dur=68.7891 s, phys=[2585.9168, 2589.8938])
+
+3. Sample-Level EOF Transition Analysis (`EEG`, `ECG`, `EMG`)
+
+- EEG `BTEright SD`:
+  * Last rail end: t = 24999.5039 s | EOF zero start: sample=6399883 (t=24999.5430 s) | gap rail->EOF = 0.0391 s
+  * EOF tail: 117 constant samples (0.4570 s) at dig=-1446 -> phys=0.042939 uV (theoretical 0.00 uV code=-1446.26); abrupt step entry = 7.0157 uV
+  * 6 samples before EOF: [(6399877, 2567.96, 13927), (6399878, 2614.9, 14208), (6399879, 2557.93, 13867), (6399880, 2624.92, 14268), (6399881, 2546.91, 13801), (6399882, 7.06, -1404)]
+  * First 4 EOF samples : [(6399883, 0.0429, -1446), (6399884, 0.0429, -1446), (6399885, 0.0429, -1446), (6399886, 0.0429, -1446)]
+
+- EEG `CROSStop SD`:
+  * Last rail end: t = 24999.0547 s | EOF zero start: sample=6399883 (t=24999.5430 s) | gap rail->EOF = 0.4883 s
+  * EOF tail: 117 constant samples (0.4570 s) at dig=-163 -> phys=0.124590 uV (theoretical 0.00 uV code=-163.77); abrupt step entry = 6.9793 uV
+  * 6 samples before EOF: [(6399877, 2566.9, 15651), (6399878, 2614.94, 15947), (6399879, 2557.97, 15596), (6399880, 2624.84, 16008), (6399881, 2546.93, 15528), (6399882, 7.1, -120)]
+  * First 4 EOF samples : [(6399883, 0.1246, -163), (6399884, 0.1246, -163), (6399885, 0.1246, -163), (6399886, 0.1246, -163)]
+
+- ECG `ECG SD`:
+  * Last rail end: t = 24990.4922 s | EOF zero start: sample=6399883 (t=24999.5430 s) | gap rail->EOF = 9.0508 s
+  * EOF tail: 117 constant samples (0.4570 s) at dig=116 -> phys=-0.132464 uV (theoretical 0.00 uV code=116.97); abrupt step entry = 0.9534 uV
+  * 6 samples before EOF: [(6399877, 1397.98, 10381), (6399878, -83.9, -499), (6399879, -1042.9, -7540), (6399880, -403.97, -2849), (6399881, -459.95, -3260), (6399882, -1.09, 109)]
+  * First 4 EOF samples : [(6399883, -0.1325, 116), (6399884, -0.1325, 116), (6399885, -0.1325, 116), (6399886, -0.1325, 116)]
+
+- EMG `EMG SD`:
+  * Last rail end: t = 24997.5742 s | EOF zero start: sample=6399883 (t=24999.5430 s) | gap rail->EOF = 1.9688 s
+  * EOF tail: 117 constant samples (0.4570 s) at dig=439 -> phys=-0.049989 uV (theoretical 0.00 uV code=439.28); abrupt step entry = 3.9770 uV
+  * 6 samples before EOF: [(6399877, 126.85, 1141), (6399878, -969.0, -4921), (6399879, -1160.98, -5983), (6399880, -1292.94, -6713), (6399881, -1292.94, -6713), (6399882, -4.03, 417)]
+  * First 4 EOF samples : [(6399883, -0.05, 439), (6399884, -0.05, 439), (6399885, -0.05, 439), (6399886, -0.05, 439)]
+
+4. MOV Channels Final 30 s Termination Comparison
+  * `EEG SD ACC X    `: eof_start=24999.2800 s (dur=0.7200 s), dig=0 -> phys=0.000015 g (0-code=-0.50), step=0.0060 g
+  * `EEG SD ACC Y    `: eof_start=24999.2800 s (dur=0.7200 s), dig=0 -> phys=0.000015 g (0-code=-0.50), step=0.0020 g
+  * `EEG SD ACC Z    `: eof_start=24999.3200 s (dur=0.6800 s), dig=3847 -> phys=-0.000012 g (0-code=3847.91), step=0.1810 g
+  * `ECGEMG SD ACC X `: eof_start=24999.3200 s (dur=0.6800 s), dig=0 -> phys=0.000015 g (0-code=-0.50), step=0.0710 g
+  * `ECGEMG SD ACC Y `: eof_start=24999.3200 s (dur=0.6800 s), dig=0 -> phys=0.000015 g (0-code=-0.50), step=0.0090 g
+  * `ECGEMG SD ACC Z `: eof_start=24999.3600 s (dur=0.6400 s), dig=1420 -> phys=-0.000011 g (0-code=1420.83), step=0.1320 g
+  * `ECGEMG SD GYR A `: eof_start=24999.2400 s (dur=0.7600 s), dig=0 -> phys=0.000031 g (0-code=-0.50), step=0.1249 g
+  * `ECGEMG SD GYR B `: eof_start=24999.2400 s (dur=0.7600 s), dig=0 -> phys=0.000031 g (0-code=-0.50), step=0.1750 g
+  * `ECGEMG SD GYR C `: eof_start=24999.2400 s (dur=0.7600 s), dig=0 -> phys=0.000031 g (0-code=-0.50), step=0.1530 g
+
+5. Scientific Verdict & Lookback Evaluation (Tasks 3.6 & 3.7)
+-------------------------------------------------------------
+- Genuine physical-zero EOF padding: After oscillating across `~2547-2625 uV` (`6399877-6399881`), both EEG channels step down through one transition sample (`6399882`: `7.06 / 7.10 uV`) onto exact `117`-sample (`0.4570 s`) bit-identical zero codes (`-1446 -> +0.0429 uV`; `-163 -> +0.1246 uV`) through `t = 25000.0000 s` — completely distinct from physiological activity.
+- Strictly coordinated EEG termination: Both `BTEright SD` and `CROSStop SD` terminate at the IDENTICAL sample index `6,399,883` (t = `24999.5430 s`, `117` samples = `0.4570 s`), while the neck MOV channels (`EEG SD ACC X/Y/Z`) drop between `24999.28` and `24999.32 s` (~0.22-0.26 s earlier at 25 Hz), and chest ECG/EMG also end at `6,399,883` (`0.4570 s`) after earlier ACC/GYR stops (`24999.24-24999.36 s`).
+- Appropriateness of the `5.0 s` lookback (`pre_eof_rail_lookback_s = 5.0`): APPROPRIATE and validated cleanly here! Both EEG channels had `>= 1.0 s` rail-saturation blocks extending right up to `0.0391 s` (`BTEright SD`) and `0.4883 s` (`CROSStop SD`) before zero drop — clearly terminating under active hardware saturation. Meanwhile `ECG SD` exited its final `>= 1.0 s` rail block `9.05 s` before EOF (`24990.4922 s`) and `EMG SD` exited its final `>= 1.0 s` rail block `8.96 s` before EOF (`24990.5859 s`, with only isolated `< 1.0 s` high-amplitude excursions up to `24997.5742 s`), explaining why the `>= 1.0 s` rail-lookback detector kept ECG/EMG as `EOF_SHORT_PAD_BENIGN` and upgraded only the two EEG channels to `EOF_PHYSICAL_ZERO_PAD LOW`. Do NOT change the 5.0 s threshold.

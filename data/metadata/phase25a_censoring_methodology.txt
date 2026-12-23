@@ -1,0 +1,29 @@
+NeuroPulse-AI Phase 25A — Right-Censoring Governance & Survival-Analysis Defensibility
+======================================================================================
+
+1. Handling of the 6 Verified Right-Censored Postictal Runs
+-----------------------------------------------------------
+- Severely truncated (<120s: sub-115/run-52=1s, sub-125/run-37=10s, sub-093/run-63=49s):
+  * TRAJ_DELTA_PREICTAL_BASELINE: unobserved postictal bins remain NaN (RIGHT_CENSORED).
+  * TRAJ_POSTICTAL_SLOPE: STRICTLY DISALLOWED/INELIGIBLE (<3 bins / <120s span).
+  * TRAJ_TIME_TO_BASELINE_CENSORED: censored at exact available end (1s, 10s, 49s), event=0.
+- Late truncated (277s sub-025/run-04 -> 97s in 180-300s [80.8%], 297s sub-116/run-24 -> 117s [97.5%],
+  299s sub-121/run-80 -> 119s [99.2%]):
+  * Early bins [0-30..120-180s] remain valid; post_180_300 exceeds the >=70% clean coverage
+    threshold (`PARTIALLY_OBSERVED_RIGHT_CENSORED`), yielding an ELIGIBLE 5th bin for `all_5_bins_have_eligible_observation`
+    (hence 52/55 EEG 5-bin coverage = 49 complete + 3 partial-final).
+  * STRICTLY EXCLUDED from `complete_300s_observation` (49/55): never padded, extrapolated, or
+    treated as a full 300-second observation; censored strictly at <=obs_end (277s, 297s, 299s).
+
+2. Critical Defensibility Review: Survival Analysis on 55 Events / 37 Subjects
+------------------------------------------------------------------------------
+- VERDICT: STRICTLY EXPLORATORY / DESCRIPTIVE ONLY — NOT CONFIRMATORY INFERENTIAL SURVIVAL.
+- Four structural statistical constraints:
+  1) Coarse Discrete Interval Censoring: 5 unequal bins + >=2-bin persistence forces all observed
+     return times onto only 4 discrete points (15, 45, 90, 150 s), violating continuous-time Cox/KM.
+  2) Heavy Administrative Censoring at 300 s: Genuine physiological slowing/immobility often lasts
+     >5-15 min, truncating most events before return can be observed.
+  3) Subject Clustering & Multiplicity: 55 events come from 37 patients (10 subjects contribute >1
+     event: sub-115=6, sub-116=5, sub-121=3), violating standard i.i.d. survival variance.
+  4) Modality-Dependent Missingness (e.g. ECG 46.7% row eligibility vs EEG 93.0%): Ictal/early
+     EMG/tachycardia noise preferentially removes early bins -> non-ignorable informative censoring risk.

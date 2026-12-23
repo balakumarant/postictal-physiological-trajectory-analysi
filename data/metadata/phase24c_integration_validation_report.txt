@@ -1,0 +1,9 @@
+NeuroPulse-AI Phase 24C — Multimodal Integration & Phase 23 Schema Compatibility Report
+=======================================================================================
+- Verified shared 17-field FeatureResult schema compatibility against Phase 23 metadata JSON ONLY
+  (sub-085/ses-01/run-42 eeg/ecg/emg/acc *_meta.json; ZERO Phase 23 .npz signal arrays read).
+- EEG channel provenance: BTEright SD | montage=BTEright SD + CROSStop SD | notch=NOT_TRIGGERED (max_ratio=0.90)
+- ECG channel provenance: ECG SD | cross_device_sync_status=UNVERIFIED
+- EMG channel provenance: EMG SD | notch_applied=False
+- ACC channel provenance: ECGEMG SD ACC [X,Y,Z] | axes=['X', 'Y', 'Z'] | placement=chest
+- Shared FeatureResult integration check: FeatureResult(feature_id='EEG_REL_DELTA', feature_name='Relative Delta Band Power (1.0-4.0 Hz) [Primary]', feature_value=0.9238643731586162, feature_unit='dimensionless (0-1)', eligibility_status='ELIGIBLE', missing_reason='', valid_sample_count=15360, valid_duration_s=60.0, coverage_fraction=1.0, source_modality='eeg', source_channel='BTEright SD', device_group='SensorDot_EEG_SD', event_window='pre_60s', filter_provenance='Phase23_0.5_45Hz | Welch_4s_Hann_periodic_50pct', notch_decision='NOT_TRIGGERED (max_ratio=0.90)', qc_flags=('PASS',), censoring_status='FULL_WINDOW_OBSERVED', details={'n_welch_segments': 29, 'band_power_uv2': 793.7868310376259, 'p_total_uv2': 859.2027727227256, 'win_s': 4.0})

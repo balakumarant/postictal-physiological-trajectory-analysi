@@ -1,0 +1,111 @@
+NeuroPulse-AI — Controlled EDF Download & Header Inspection Report
+==================================================================
+
+1. Target Recording & Download Verification
+-------------------------------------------
+- Subject / Session / Run: sub-085 / ses-01 / run-42
+- Destination Directory: data/raw/sub-085/ses-01/run-42
+- EDF Reader Tooling: Pure Python standard library binary EDF/EDF+ header parser (no external EDF package installed)
+
+- [EEG] sub-085_ses-01_task-szMonitoring_run-42_eeg.edf: status=downloaded, http_status=200, bytes=4017026 (expected=4017026, match=True)
+- [ECG] sub-085_ses-01_task-szMonitoring_run-42_ecg.edf: status=downloaded, http_status=200, bytes=2209922 (expected=2209922, match=True)
+- [EMG] sub-085_ses-01_task-szMonitoring_run-42_emg.edf: status=downloaded, http_status=200, bytes=2209922 (expected=2209922, match=True)
+- [MOV] sub-085_ses-01_task-szMonitoring_run-42_mov.edf: status=downloaded, http_status=200, bytes=2523290 (expected=2523290, match=True)
+- Total EDF bytes on disk: 10960160 (10.4524 MiB)
+
+2. Per-Modality EDF/EDF+ Header Details
+--------------------------------------
+### EEG — sub-085_ses-01_task-szMonitoring_run-42_eeg.edf
+  - Format: EDF+C (EDF+ Continuous) (reserved='EDF+C')
+  - Version: '0' | Header bytes: 1024
+  - Patient ID: 'x X X x'
+  - Recording ID: 'Startdate 01-JAN-2000 X X SensorDot'
+  - Start Date: '01.01.00' | Start Time: '00.00.00'
+  - Data Records: 3529 | Record Duration: 1.0 s | Nominal Duration (records * rec_dur): 3529.0 s
+  - File Size Check: actual=4017026 B, header_expected=4017026 B, match=True
+  - Number of Signals: 3
+    * Signal 0: label='BTEright SD', fs=256.0 Hz, samples/record=256, total_samples=903424, dim='uV', phys=[-774, 743], dig=[-32768, 32767], prefilter=''
+    * Signal 1: label='CROSStop SD', fs=256.0 Hz, samples/record=256, total_samples=903424, dim='uV', phys=[-1413, 1017], dig=[-32768, 32767], prefilter=''
+    * Signal 2: label='EDF Annotations', fs=57.0 Hz, samples/record=57, total_samples=201153, dim='', phys=[-1, 1], dig=[-32768, 32767], prefilter=''
+  - EDF+ TAL Summary: records_parsed=3529, first_record_onset_s=0.0, last_record_onset_s=3528.0, discontinuity_count=0, annotation_entries=0
+
+### ECG — sub-085_ses-01_task-szMonitoring_run-42_ecg.edf
+  - Format: EDF+C (EDF+ Continuous) (reserved='EDF+C')
+  - Version: '0' | Header bytes: 768
+  - Patient ID: 'x X X x'
+  - Recording ID: 'Startdate 01-JAN-2000 X X SensorDot'
+  - Start Date: '01.01.00' | Start Time: '00.00.00'
+  - Data Records: 3529 | Record Duration: 1.0 s | Nominal Duration (records * rec_dur): 3529.0 s
+  - File Size Check: actual=2209922 B, header_expected=2209922 B, match=True
+  - Number of Signals: 2
+    * Signal 0: label='ECG SD', fs=256.0 Hz, samples/record=256, total_samples=903424, dim='uV', phys=[-1082, 851], dig=[-32768, 32767], prefilter=''
+    * Signal 1: label='EDF Annotations', fs=57.0 Hz, samples/record=57, total_samples=201153, dim='', phys=[-1, 1], dig=[-32768, 32767], prefilter=''
+  - EDF+ TAL Summary: records_parsed=3529, first_record_onset_s=0.0, last_record_onset_s=3528.0, discontinuity_count=0, annotation_entries=0
+
+### EMG — sub-085_ses-01_task-szMonitoring_run-42_emg.edf
+  - Format: EDF+C (EDF+ Continuous) (reserved='EDF+C')
+  - Version: '0' | Header bytes: 768
+  - Patient ID: 'x X X x'
+  - Recording ID: 'Startdate 01-JAN-2000 X X SensorDot'
+  - Start Date: '01.01.00' | Start Time: '00.00.00'
+  - Data Records: 3529 | Record Duration: 1.0 s | Nominal Duration (records * rec_dur): 3529.0 s
+  - File Size Check: actual=2209922 B, header_expected=2209922 B, match=True
+  - Number of Signals: 2
+    * Signal 0: label='EMG SD', fs=256.0 Hz, samples/record=256, total_samples=903424, dim='uV', phys=[-2226, 3047], dig=[-32768, 32767], prefilter=''
+    * Signal 1: label='EDF Annotations', fs=57.0 Hz, samples/record=57, total_samples=201153, dim='', phys=[-1, 1], dig=[-32768, 32767], prefilter=''
+  - EDF+ TAL Summary: records_parsed=3529, first_record_onset_s=0.0, last_record_onset_s=3528.0, discontinuity_count=0, annotation_entries=0
+
+### MOV — sub-085_ses-01_task-szMonitoring_run-42_mov.edf
+  - Format: EDF+C (EDF+ Continuous) (reserved='EDF+C')
+  - Version: '0' | Header bytes: 3584
+  - Patient ID: 'X X X X'
+  - Recording ID: 'Startdate 20-FEB-2025 X X X'
+  - Start Date: '20.02.25' | Start Time: '18.28.48'
+  - Data Records: 3529 | Record Duration: 1.0 s | Nominal Duration (records * rec_dur): 3529.0 s
+  - File Size Check: actual=2523290 B, header_expected=2523290 B, match=True
+  - Number of Signals: 13
+    * Signal 0: label='EEG SD ACC X', fs=25.0 Hz, samples/record=25, total_samples=88225, dim='g', phys=[-1, 1], dig=[-32768, 32767], prefilter=''
+    * Signal 1: label='EEG SD ACC Y', fs=25.0 Hz, samples/record=25, total_samples=88225, dim='g', phys=[-1, 1], dig=[-32768, 32767], prefilter=''
+    * Signal 2: label='EEG SD ACC Z', fs=25.0 Hz, samples/record=25, total_samples=88225, dim='g', phys=[-0.181, 0.161], dig=[-32768, 32767], prefilter=''
+    * Signal 3: label='EEG SD GYR A', fs=25.0 Hz, samples/record=25, total_samples=88225, dim='g', phys=[-1, 1], dig=[-32768, 32767], prefilter=''
+    * Signal 4: label='EEG SD GYR B', fs=25.0 Hz, samples/record=25, total_samples=88225, dim='g', phys=[-1, 1], dig=[-32768, 32767], prefilter=''
+    * Signal 5: label='EEG SD GYR C', fs=25.0 Hz, samples/record=25, total_samples=88225, dim='g', phys=[-1, 1], dig=[-32768, 32767], prefilter=''
+    * Signal 6: label='ECGEMG SD ACC X', fs=25.0 Hz, samples/record=25, total_samples=88225, dim='g', phys=[-1, 1], dig=[-32768, 32767], prefilter=''
+    * Signal 7: label='ECGEMG SD ACC Y', fs=25.0 Hz, samples/record=25, total_samples=88225, dim='g', phys=[-1, 1], dig=[-32768, 32767], prefilter=''
+    * Signal 8: label='ECGEMG SD ACC Z', fs=25.0 Hz, samples/record=25, total_samples=88225, dim='g', phys=[-0.213, 0.221], dig=[-32768, 32767], prefilter=''
+    * Signal 9: label='ECGEMG SD GYR A', fs=25.0 Hz, samples/record=25, total_samples=88225, dim='g', phys=[-1, 1], dig=[-32768, 32767], prefilter=''
+    * Signal 10: label='ECGEMG SD GYR B', fs=25.0 Hz, samples/record=25, total_samples=88225, dim='g', phys=[-1, 1], dig=[-32768, 32767], prefilter=''
+    * Signal 11: label='ECGEMG SD GYR C', fs=25.0 Hz, samples/record=25, total_samples=88225, dim='g', phys=[-1, 1], dig=[-32768, 32767], prefilter=''
+    * Signal 12: label='EDF Annotations', fs=57.0 Hz, samples/record=57, total_samples=201153, dim='', phys=[-1, 1], dig=[-32768, 32767], prefilter=''
+  - EDF+ TAL Summary: records_parsed=3529, first_record_onset_s=0.0, last_record_onset_s=3528.0, discontinuity_count=0, annotation_entries=0
+
+3. Cross-Modality Header Comparison
+-----------------------------------
+- Start Dates by Modality: {'eeg': '01.01.00', 'ecg': '01.01.00', 'emg': '01.01.00', 'mov': '20.02.25'}
+- Start Times by Modality: {'eeg': '00.00.00', 'ecg': '00.00.00', 'emg': '00.00.00', 'mov': '18.28.48'}
+- Recording IDs by Modality: {'eeg': 'Startdate 01-JAN-2000 X X SensorDot', 'ecg': 'Startdate 01-JAN-2000 X X SensorDot', 'emg': 'Startdate 01-JAN-2000 X X SensorDot', 'mov': 'Startdate 20-FEB-2025 X X X'}
+- Formats by Modality: {'eeg': 'EDF+C (EDF+ Continuous)', 'ecg': 'EDF+C (EDF+ Continuous)', 'emg': 'EDF+C (EDF+ Continuous)', 'mov': 'EDF+C (EDF+ Continuous)'}
+- Number of Data Records by Modality: {'eeg': 3529, 'ecg': 3529, 'emg': 3529, 'mov': 3529}
+- Data Record Duration (s) by Modality: {'eeg': 1.0, 'ecg': 1.0, 'emg': 1.0, 'mov': 1.0}
+- Nominal Data Duration (s) by Modality: {'eeg': 3529.0, 'ecg': 3529.0, 'emg': 3529.0, 'mov': 3529.0}
+- EDF+ TAL First-Record Onsets (s): {'eeg': 0.0, 'ecg': 0.0, 'emg': 0.0, 'mov': 0.0}
+- EDF+ TAL Discontinuity Counts: {'eeg': 0, 'ecg': 0, 'emg': 0, 'mov': 0}
+
+4. Task 3 Investigation Conclusions (No Synchronisation Claimed)
+----------------------------------------------------------------
+- Start-Time Consistency: INCONSISTENT / DE-IDENTIFIED. EEG, ECG, and EMG
+  headers use placeholder date/time ('01.01.00' / '00.00.00'), whereas MOV uses
+  '20.02.25' / '18.28.48' ('Startdate 20-FEB-2025 X X X'). Header timestamps
+  therefore cannot establish temporal alignment.
+- Duration & Sample-Count Consistency: CONSISTENT at the file-container level.
+  All 4 EDF files contain exactly 3,529 1.0-second data records (3,529.0 s),
+  903,424 samples/channel at 256 Hz (EEG, ECG, EMG) and 88,225 samples/channel
+  at 25 Hz (MOV), matching file sizes byte-for-byte.
+- Format & Discontinuity Finding: All 4 EDF files declare 'EDF+C' (EDF+
+  Continuous) with 0 TAL timestamp discontinuities (record onsets 0.0..3528.0 s
+  in 1.0 s steps) and 0 embedded TAL text annotations, contrasting with
+  RecordingType = 'discontinuous' in the BIDS JSON sidecars. (Whether flatline/
+  zero-filled gaps exist inside sample arrays remains uninspected.)
+- Explicit Synchronisation Evidence: NONE in headers. Sample-level temporal
+  alignment cannot be claimed from headers alone and requires empirical
+  signal-level verification (e.g., around onset=748.0 s, duration=72.0 s).

@@ -1,0 +1,11 @@
+scenario_id,description,normalization_mode,expected_baseline_status,expected_traj_delta_status,expected_slope_status,computed_slope_per_min,computed_spearman_rho,computed_t_stat_ret_s,expected_event_observed,expected_censor_time_s,expected_persistence_status
+SYN_01_rapid_return,Stable baseline + rapid return at 30-60s (persists 30-60 & 60-120),ARITHMETIC_DIFF,BASELINE_STABLE_LOW_VAR_FLOORED,ELIGIBLE,ELIGIBLE,-0.0267,-0.9,45.0,1,300.0,EVENT_RETURN_CONFIRMED
+SYN_02_slow_gradual_return,Slow linear return crossing tolerance at 120-180 & 180-300,ARITHMETIC_DIFF,BASELINE_STABLE_LOW_VAR_FLOORED,ELIGIBLE,ELIGIBLE,-0.1907,-1.0,150.0,1,300.0,EVENT_RETURN_CONFIRMED
+SYN_03_non_monotonic_rebound,"Early suppression, late surge rebound, secondary return",LOG10_RATIO,BASELINE_STABLE,ELIGIBLE,ELIGIBLE,0.0795,0.1,nan,0,300.0,RIGHT_CENSORED_AT_300S
+SYN_04_no_return_300s,Persistent elevation through 300 s -> right-censored at 300 s,ARITHMETIC_DIFF,BASELINE_STABLE_LOW_VAR_FLOORED,ELIGIBLE,ELIGIBLE,-0.04,-1.0,nan,0,300.0,RIGHT_CENSORED_AT_300S
+SYN_05_missing_middle_bin,Missing 60-120s bin breaks 2-bin persistence adjacency across gap,ARITHMETIC_DIFF,BASELINE_STABLE_LOW_VAR_FLOORED,ELIGIBLE,ELIGIBLE,-0.0482,-0.6325,150.0,1,300.0,EVENT_RETURN_CONFIRMED
+SYN_06_right_censored_49s,"Truncated 49s observation -> slope DISALLOWED, censored at 49s",ARITHMETIC_DIFF,BASELINE_STABLE_LOW_VAR_FLOORED,ELIGIBLE,RIGHT_CENSORED,nan,nan,nan,0,49.0,RIGHT_CENSORED_TRUNCATED
+SYN_07_unstable_baseline,Wild preictal sub-epoch agitation (IQR=0.45 > 0.25) -> INELIGIBLE,ARITHMETIC_DIFF,BASELINE_UNSTABLE,INVALID_SIGNAL,INVALID_SIGNAL,nan,nan,nan,0,300.0,BASELINE_UNSTABLE
+SYN_08_insufficient_baseline_cov,Only 2/4 valid 15s preictal sub-epochs -> BASELINE_INSUFFICIENT,ARITHMETIC_DIFF,BASELINE_INSUFFICIENT,INSUFFICIENT_DURATION,INSUFFICIENT_DURATION,nan,nan,nan,0,300.0,INSUFFICIENT_BASELINE
+SYN_09_very_low_baseline_var,Constant baseline SD_sub=0.0005 < eps_sd=0.02 -> safely floored,ARITHMETIC_DIFF,BASELINE_STABLE_LOW_VAR_FLOORED,ELIGIBLE,ELIGIBLE,-0.0124,-0.9747,45.0,1,300.0,EVENT_RETURN_CONFIRMED
+SYN_10_noisy_envelope_recovery,Gaussian measurement noise (+/-0.03) inside k_tol*IQR envelope,ARITHMETIC_DIFF,BASELINE_STABLE,ELIGIBLE,ELIGIBLE,-0.0798,-0.9,90.0,1,300.0,EVENT_RETURN_CONFIRMED

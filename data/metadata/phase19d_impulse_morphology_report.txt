@@ -1,0 +1,92 @@
+NeuroPulse-AI — Phase 19D Impulse Morphology, Periodicity & Cross-Axis Report
+==============================================================================
+
+1. Case 1 — Common Impulse Morphology Across 6 Target Recordings
+----------------------------------------------------------------
+  * sub-015/run-04 EEG SD ACC X     span=[-1.0,1.0] | >=0.05g:15987 (1samp= 99.91%) | >=0.10g:11860 | >=3kLSB:12518 | >25%:    0 | med_res=0.1530g twd0=83.6% med_ratio=0.244 2samp_sum_ratio=1.000 (99.1% within 15% of 1.0x)
+  * sub-015/run-04 EEG SD ACC Y     span=[-1.0,1.0] | >=0.05g: 5918 (1samp= 99.70%) | >=0.10g: 2840 | >=3kLSB: 3201 | >25%:    0 | med_res=0.0970g twd0=89.9% med_ratio=0.185 2samp_sum_ratio=1.000 (97.3% within 15% of 1.0x)
+  * sub-015/run-04 EEG SD ACC Z     span=[-0.803,0.268] | >=0.05g:17805 (1samp= 99.97%) | >=0.10g:14467 | >=3kLSB:17862 | >25%: 5469 | med_res=0.1910g twd0=78.7% med_ratio=0.267 2samp_sum_ratio=1.000 (99.8% within 15% of 1.0x)
+  * sub-015/run-04 ECGEMG SD ACC X  span=[-1.0,1.0] | >=0.05g:  209 (1samp= 95.22%) | >=0.10g:   18 | >=3kLSB:   30 | >25%:    0 | med_res=0.0600g twd0=4.5% med_ratio=1.125 2samp_sum_ratio=2.291 (6.5% within 15% of 1.0x)
+  * sub-015/run-04 ECGEMG SD ACC Y  span=[-1.0,1.0] | >=0.05g:  106 (1samp= 95.28%) | >=0.10g:    5 | >=3kLSB:   11 | >25%:    0 | med_res=0.0590g twd0=15.8% med_ratio=1.324 2samp_sum_ratio=2.593 (5.0% within 15% of 1.0x)
+  * sub-015/run-04 ECGEMG SD ACC Z  span=[-0.749,0.416] | >=0.05g:   70 (1samp= 95.71%) | >=0.10g:    4 | >=3kLSB:   56 | >25%:    0 | med_res=0.0600g twd0=4.5% med_ratio=1.166 2samp_sum_ratio=2.270 (3.0% within 15% of 1.0x)
+  * sub-017/run-01 EEG SD ACC X     span=[-2.0,2.0] | >=0.05g: 5821 (1samp= 98.47%) | >=0.10g: 4533 | >=3kLSB: 3171 | >25%:    0 | med_res=0.2030g twd0=71.3% med_ratio=0.303 2samp_sum_ratio=1.000 (91.1% within 15% of 1.0x)
+  * sub-017/run-01 EEG SD ACC Y     span=[-1.0,4.0] | >=0.05g: 1661 (1samp= 94.16%) | >=0.10g:  407 | >=3kLSB:  103 | >25%:    1 | med_res=0.0680g twd0=70.0% med_ratio=0.157 2samp_sum_ratio=1.007 (65.9% within 15% of 1.0x)
+  * sub-017/run-01 EEG SD ACC Z     span=[-1.468,2.195] | >=0.05g: 3065 (1samp= 96.90%) | >=0.10g: 1760 | >=3kLSB: 1123 | >25%:    2 | med_res=0.1140g twd0=77.0% med_ratio=0.234 2samp_sum_ratio=1.000 (87.0% within 15% of 1.0x)
+  * sub-017/run-01 ECGEMG SD ACC X  span=[-2.0,2.0] | >=0.05g: 8574 (1samp= 96.56%) | >=0.10g: 6094 | >=3kLSB: 3899 | >25%:    0 | med_res=0.1660g twd0=64.8% med_ratio=0.342 2samp_sum_ratio=1.000 (81.5% within 15% of 1.0x)
+  * sub-017/run-01 ECGEMG SD ACC Y  span=[-4.0,2.0] | >=0.05g: 4906 (1samp= 96.53%) | >=0.10g: 1378 | >=3kLSB:   99 | >25%:    0 | med_res=0.0790g twd0=81.4% med_ratio=0.203 2samp_sum_ratio=1.001 (80.6% within 15% of 1.0x)
+  * sub-017/run-01 ECGEMG SD ACC Z  span=[-1.27,2.422] | >=0.05g: 7945 (1samp= 98.12%) | >=0.10g: 5756 | >=3kLSB: 3630 | >25%:    2 | med_res=0.1570g twd0=73.0% med_ratio=0.295 2samp_sum_ratio=1.000 (89.6% within 15% of 1.0x)
+  * sub-027/run-07 ECGEMG SD ACC X  span=[-1.0,1.0] | >=0.05g:  317 (1samp=100.00%) | >=0.10g:   49 | >=3kLSB:   68 | >25%:    0 | med_res=0.0730g twd0=98.7% med_ratio=0.123 2samp_sum_ratio=1.000 (98.4% within 15% of 1.0x)
+  * sub-027/run-07 ECGEMG SD ACC Y  span=[-1.0,1.0] | >=0.05g:  173 (1samp= 98.27%) | >=0.10g:   67 | >=3kLSB:   77 | >25%:    0 | med_res=0.0845g twd0=94.1% med_ratio=0.176 2samp_sum_ratio=1.000 (97.1% within 15% of 1.0x)
+  * sub-027/run-07 ECGEMG SD ACC Z  span=[-0.22,0.176] | >=0.05g:  491 (1samp=100.00%) | >=0.10g:  194 | >=3kLSB:  826 | >25%:  197 | med_res=0.0920g twd0=99.4% med_ratio=0.179 2samp_sum_ratio=1.000 (99.8% within 15% of 1.0x)
+  * sub-019/run-07 EEG SD ACC X     span=[-1.0,1.0] | >=0.05g:  115 (1samp=100.00%) | >=0.10g:   36 | >=3kLSB:   48 | >25%:    0 | med_res=0.0830g twd0=91.3% med_ratio=0.176 2samp_sum_ratio=1.000 (91.3% within 15% of 1.0x)
+  * sub-019/run-07 EEG SD ACC Y     span=[-1.0,1.0] | >=0.05g:   53 (1samp=100.00%) | >=0.10g:    6 | >=3kLSB:    9 | >25%:    0 | med_res=0.0670g twd0=84.9% med_ratio=0.171 2samp_sum_ratio=1.000 (83.0% within 15% of 1.0x)
+  * sub-019/run-07 EEG SD ACC Z     span=[-0.244,0.261] | >=0.05g:   99 (1samp= 98.99%) | >=0.10g:   25 | >=3kLSB:  212 | >25%:    7 | med_res=0.0800g twd0=90.8% med_ratio=0.154 2samp_sum_ratio=1.000 (87.8% within 15% of 1.0x)
+  * sub-019/run-07 ECGEMG SD ACC Z  span=[-0.245,0.153] | >=0.05g:  184 (1samp=100.00%) | >=0.10g:   88 | >=3kLSB:  405 | >25%:   90 | med_res=0.0980g twd0=95.1% med_ratio=0.228 2samp_sum_ratio=1.000 (96.7% within 15% of 1.0x)
+  * sub-069/run-33 EEG SD ACC X     span=[-1.0,1.0] | >=0.05g:  142 (1samp=100.00%) | >=0.10g:   49 | >=3kLSB:   65 | >25%:    0 | med_res=0.0885g twd0=97.2% med_ratio=0.140 2samp_sum_ratio=1.000 (99.3% within 15% of 1.0x)
+  * sub-069/run-33 EEG SD ACC Z     span=[-0.272,0.097] | >=0.05g:   86 (1samp= 98.84%) | >=0.10g:   19 | >=3kLSB:  412 | >25%:   23 | med_res=0.0720g twd0=75.3% med_ratio=0.171 2samp_sum_ratio=1.000 (75.3% within 15% of 1.0x)
+  * sub-069/run-33 ECGEMG SD ACC X  span=[-1.0,1.0] | >=0.05g:  113 (1samp= 99.12%) | >=0.10g:   19 | >=3kLSB:   30 | >25%:    0 | med_res=0.0775g twd0=59.8% med_ratio=0.381 2samp_sum_ratio=1.003 (50.9% within 15% of 1.0x)
+  * sub-069/run-33 ECGEMG SD ACC Z  span=[-0.251,0.222] | >=0.05g:  186 (1samp= 86.02%) | >=0.10g:   36 | >=3kLSB:  670 | >25%:   18 | med_res=0.0650g twd0=55.6% med_ratio=0.445 2samp_sum_ratio=1.248 (46.2% within 15% of 1.0x)
+  * sub-080/run-15 EEG SD ACC X     span=[-1.0,1.0] | >=0.05g:  120 (1samp=100.00%) | >=0.10g:   60 | >=3kLSB:   71 | >25%:    0 | med_res=0.0995g twd0=97.5% med_ratio=0.191 2samp_sum_ratio=1.000 (100.0% within 15% of 1.0x)
+  * sub-080/run-15 ECGEMG SD ACC X  span=[-1.0,1.0] | >=0.05g:   89 (1samp= 94.38%) | >=0.10g:    8 | >=3kLSB:   15 | >25%:    0 | med_res=0.0670g twd0=53.6% med_ratio=0.269 2samp_sum_ratio=1.000 (53.6% within 15% of 1.0x)
+  * sub-080/run-15 ECGEMG SD ACC Z  span=[-0.294,0.147] | >=0.05g:   55 (1samp=100.00%) | >=0.10g:   19 | >=3kLSB:  148 | >25%:   12 | med_res=0.0800g twd0=96.4% med_ratio=0.225 2samp_sum_ratio=1.000 (90.9% within 15% of 1.0x)
+
+Key Case 1 Structural Observation:
+  - Across primary AND secondary cases alike (sub-015, sub-017, sub-027, sub-019, sub-069, sub-080), genuine
+    impulses are 75-100% strictly 1-sample (40 ms) excursions moving TOWARD 0.000 g (74-100% toward 0 g,
+    median |excursion| / |baseline| = 0.09-0.37), rather than jumps to ±rail or a fixed arbitrary non-zero digital constant.
+  - Moreover, the sum across the excursion sample and its adjacent neighbor (pre or post) preserves ~1.00x of baseline
+    (median 2-sample sum ratio ~0.95-1.08), showing that one 40 ms sample's baseline amplitude is attenuated/partitioned
+    across 1-2 adjacent samples before immediate recovery on sample i+1.
+
+2. Case 2 — Periodicity Comparison Across Target Recordings (25 Hz Grid)
+------------------------------------------------------------------------
+  * sub-015/run-04 EEG SD ACC X     ev=15987 | top1=82 (3.28s, 54.2%) | top2=91 (3.64s, 42.5%) | comb=96.7% alt=True (88.0%) | mod25%=0.1% | Q1..Q4(/hr)=[728.52,729.11,868.71,843.72]
+  * sub-015/run-04 EEG SD ACC Y     ev= 5918 | top1=82 (3.28s, 49.9%) | top2=91 (3.64s, 39.1%) | comb=89.0% alt=True (88.0%) | mod25%=0.1% | Q1..Q4(/hr)=[134.44,122.15,376.16,540.74]
+  * sub-015/run-04 EEG SD ACC Z     ev=17805 | top1=82 (3.28s, 55.0%) | top2=91 (3.64s, 43.7%) | comb=98.7% alt=True (88.7%) | mod25%=0.0% | Q1..Q4(/hr)=[929.19,922.25,847.69,831.43]
+  * sub-015/run-04 ECGEMG SD ACC X  ev=  209 | top1=2 (0.08s, 13.0%) | top2=3 (0.12s, 5.3%) | comb=18.3% alt=False (20.0%) | mod25%=1.4% | Q1..Q4(/hr)=[11.1,5.55,7.34,17.45]
+  * sub-015/run-04 ECGEMG SD ACC Y  ev=  106 | top1=2 (0.08s, 9.5%) | top2=3 (0.12s, 3.8%) | comb=13.3% alt=False (0.0%) | mod25%=3.8% | Q1..Q4(/hr)=[4.76,3.57,3.57,9.12]
+  * sub-015/run-04 ECGEMG SD ACC Z  ev=   70 | top1=2 (0.08s, 4.3%) | top2=4 (0.16s, 2.9%) | comb=7.2% alt=False (0.0%) | mod25%=0.0% | Q1..Q4(/hr)=[3.77,3.57,3.17,3.37]
+  * sub-017/run-01 EEG SD ACC X     ev= 5821 | top1=91 (3.64s, 62.4%) | top2=73 (2.92s, 23.7%) | comb=86.1% alt=False (55.2%) | mod25%=0.3% | Q1..Q4(/hr)=[860.98,863.59,922.43,1158.43]
+  * sub-017/run-01 EEG SD ACC Y     ev= 1661 | top1=91 (3.64s, 34.9%) | top2=73 (2.92s, 13.4%) | comb=48.3% alt=False (55.8%) | mod25%=0.5% | Q1..Q4(/hr)=[169.97,259.54,136.63,519.73]
+  * sub-017/run-01 EEG SD ACC Z     ev= 3065 | top1=91 (3.64s, 56.5%) | top2=73 (2.92s, 21.7%) | comb=78.2% alt=False (55.2%) | mod25%=0.2% | Q1..Q4(/hr)=[541.95,402.05,434.74,624.98]
+  * sub-017/run-01 ECGEMG SD ACC X  ev= 8574 | top1=55 (2.2s, 39.1%) | top2=73 (2.92s, 34.5%) | comb=73.6% alt=True (94.2%) | mod25%=0.3% | Q1..Q4(/hr)=[1383.32,1108.75,1280.03,1833.1]
+  * sub-017/run-01 ECGEMG SD ACC Y  ev= 4906 | top1=55 (2.2s, 37.4%) | top2=73 (2.92s, 32.8%) | comb=70.1% alt=True (93.7%) | mod25%=0.4% | Q1..Q4(/hr)=[585.1,724.35,767.49,1130.32]
+  * sub-017/run-01 ECGEMG SD ACC Z  ev= 7945 | top1=55 (2.2s, 45.0%) | top2=73 (2.92s, 39.7%) | comb=84.7% alt=True (94.1%) | mod25%=0.3% | Q1..Q4(/hr)=[1204.19,1218.58,1208.12,1563.1]
+  * sub-027/run-07 ECGEMG SD ACC X  ev=  317 | top1=475 (19.0s, 71.2%) | top2=5425 (217.0s, 4.8%) | comb=76.0% alt=False (15.9%) | mod25%=89.2% | Q1..Q4(/hr)=[16.94,19.8,11.02,16.94]
+  * sub-027/run-07 ECGEMG SD ACC Y  ev=  173 | top1=475 (19.0s, 74.4%) | top2=7325 (293.0s, 2.9%) | comb=77.3% alt=False (9.3%) | mod25%=86.0% | Q1..Q4(/hr)=[9.39,0.61,15.31,10.0]
+  * sub-027/run-07 ECGEMG SD ACC Z  ev=  491 | top1=475 (19.0s, 74.3%) | top2=5425 (217.0s, 5.7%) | comb=80.0% alt=False (17.3%) | mod25%=94.9% | Q1..Q4(/hr)=[23.88,27.97,23.88,24.5]
+  * sub-019/run-07 EEG SD ACC X     ev=  115 | top1=325 (13.0s, 6.1%) | top2=6375 (255.0s, 4.4%) | comb=10.5% alt=False (0.0%) | mod25%=71.9% | Q1..Q4(/hr)=[6.55,4.73,5.09,4.55]
+  * sub-019/run-07 EEG SD ACC Y     ev=   53 | top1=1825 (73.0s, 3.9%) | top2=2025 (81.0s, 3.9%) | comb=7.7% alt=False (0.0%) | mod25%=67.3% | Q1..Q4(/hr)=[2.0,1.64,1.09,4.91]
+  * sub-019/run-07 EEG SD ACC Z     ev=   99 | top1=325 (13.0s, 8.2%) | top2=4425 (177.0s, 3.1%) | comb=11.2% alt=False (0.0%) | mod25%=68.4% | Q1..Q4(/hr)=[1.64,4.36,5.09,6.91]
+  * sub-019/run-07 ECGEMG SD ACC Z  ev=  184 | top1=1500 (60.0s, 21.9%) | top2=3325 (133.0s, 13.7%) | comb=35.5% alt=False (0.0%) | mod25%=85.2% | Q1..Q4(/hr)=[5.27,9.82,9.82,8.55]
+  * sub-069/run-33 EEG SD ACC X     ev=  142 | top1=675 (27.0s, 49.6%) | top2=2500 (100.0s, 17.0%) | comb=66.7% alt=False (47.3%) | mod25%=87.9% | Q1..Q4(/hr)=[31.53,23.46,25.66,23.46]
+  * sub-069/run-33 EEG SD ACC Y     ev=   47 | top1=675 (27.0s, 47.8%) | top2=2500 (100.0s, 19.6%) | comb=67.4% alt=False (42.1%) | mod25%=82.6% | Q1..Q4(/hr)=[2.2,0.0,15.4,16.86]
+  * sub-069/run-33 EEG SD ACC Z     ev=   86 | top1=675 (27.0s, 34.1%) | top2=3850 (154.0s, 9.4%) | comb=43.5% alt=False (55.0%) | mod25%=62.4% | Q1..Q4(/hr)=[5.13,12.46,16.13,29.33]
+  * sub-069/run-33 ECGEMG SD ACC X  ev=  113 | top1=200 (8.0s, 43.8%) | top2=2 (0.08s, 10.7%) | comb=54.5% alt=False (0.0%) | mod25%=43.8% | Q1..Q4(/hr)=[5.87,22.73,11.73,42.53]
+  * sub-069/run-33 ECGEMG SD ACC Z  ev=  186 | top1=200 (8.0s, 30.3%) | top2=3 (0.12s, 10.3%) | comb=40.5% alt=False (0.0%) | mod25%=35.1% | Q1..Q4(/hr)=[23.46,17.6,19.8,75.52]
+  * sub-080/run-15 EEG SD ACC X     ev=  120 | top1=3275 (131.0s, 30.2%) | top2=200 (8.0s, 26.9%) | comb=57.1% alt=False (73.2%) | mod25%=89.9% | Q1..Q4(/hr)=[24.73,24.05,17.86,15.8]
+  * sub-080/run-15 EEG SD ACC Z     ev=   49 | top1=200 (8.0s, 31.2%) | top2=3275 (131.0s, 20.8%) | comb=52.1% alt=False (60.0%) | mod25%=83.3% | Q1..Q4(/hr)=[6.18,6.87,8.24,12.37]
+  * sub-080/run-15 ECGEMG SD ACC X  ev=   89 | top1=850 (34.0s, 36.4%) | top2=10 (0.4s, 4.5%) | comb=40.9% alt=False (0.0%) | mod25%=43.2% | Q1..Q4(/hr)=[5.5,11.68,42.6,1.37]
+  * sub-080/run-15 ECGEMG SD ACC Z  ev=   55 | top1=850 (34.0s, 63.0%) | top2=16675 (667.0s, 7.4%) | comb=70.4% alt=False (27.6%) | mod25%=87.0% | Q1..Q4(/hr)=[9.62,10.99,14.43,2.75]
+
+Key Case 2 Pattern Grouping (Observed Fact Without Claiming Firmware Mechanism):
+  - Non-integer-second alternating dual-period locks (EEG SD only in sub-015; both devices in sub-017):
+    * sub-015/run-04 EEG SD: alternating 82 / 91 samples (3.28 / 3.64 s; sum=173 samples = 6.92 s) across X, Y, Z.
+    * sub-017/run-01 EEG SD: alternating 91 / 73 samples (3.64 / 2.92 s; sum=164 samples = 6.56 s) across X, Y, Z.
+    * sub-017/run-01 ECGEMG SD: alternating 55 / 73 samples (2.20 / 2.92 s; sum=128 samples = 5.12 s) across X, Y, Z.
+  - Exact integer-second (25*k samples) periodic locks:
+    * sub-027/run-07 ECGEMG SD: 475 samples (19.00 s) across Z (73.9%), X (71.2%), Y (73.1%); 0% on EEG SD.
+    * sub-019/run-07: EEG SD ACC X/Z at 325 (13 s) & multiples; ECGEMG SD ACC Z at 1500 (60 s) & 3325 (133 s) (100% 25-multiples among harmonic intervals).
+    * sub-069/run-33: EEG SD ACC X/Y/Z at 675 samples (27.0 s); ECGEMG SD ACC X/Z mixed 200 samples (8.0 s) + short motion runs.
+    * sub-080/run-15: EEG SD ACC X/Y/Z at 200 (8.0 s) & 3275 (131.0 s); ECGEMG SD ACC X/Z at 850 samples (34.0 s).
+
+3. Case 3 — Cross-Axis & Cross-Device Summary
+---------------------------------------------
+  - Crucially re-evaluating Phase 19C sub-015: inspecting at >=0.05 g proves the 82/91 pattern in sub-015/run-04
+    is NOT confined to EEG SD ACC Z — sibling EEG SD ACC X (16,003 events) and Y (5,939 events) carry the same
+    82/91 cycle on the neck SensorDot (with small axis phase offsets e.g. -3 to +8 samples), whereas chest ECGEMG SD
+    shows zero 82/91 pattern (0.00%). Phase 19C's >25%-span comparison missed X/Y mainly due to wider [-1, 1] g header
+    bounds plus axis-to-axis sample phase shifts.
+  - Across all 6 runs, both SensorDot housings can exhibit periodic attenuation independently OR with distinct periods.
+  - GYR channels show secondary small-count coincidences only during real waking/postictal motion or small GYR noise;
+    their physical dimensions remain unverified ('g').

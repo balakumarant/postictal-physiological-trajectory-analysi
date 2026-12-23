@@ -1,0 +1,51 @@
+NeuroPulse-AI Phase 24B — Frozen EEG Secondary Filter Definition
+==================================================================
+
+1. Architecture & Non-Destructive Execution Order
+------------------------------------------------
+- Phase 23 stored EEG arrays remain unmodified (0.5-45.0 Hz zero-phase 4th-order Butterworth,
+  256 Hz, microvolts, conditional pre-LPF 50 Hz notch applied where detector ratio >= 4.0).
+- Secondary low-pass filters are applied STRICTLY IN MEMORY inside each Phase 23 contiguous
+  clean valid segment (zero gap bridging, original EDF sample indices preserved).
+- Target features:
+  * 0.5-40.0 Hz secondary LPF (order_lp=2 forward+backward zero-phase): EEG_HJORTH_ACTIVITY,
+    EEG_HJORTH_MOBILITY, EEG_HJORTH_COMPLEXITY, EEG_AMPLITUDE_IQR.
+  * 0.5-30.0 Hz secondary LPF (order_lp=2 forward+backward zero-phase): EEG_LOW_VOLT_PGES_PROXY,
+    EEG_MONTAGE_RATIO.
+
+2. Edge Trimming & Minimum Contiguous Duration
+----------------------------------------------
+- Additional boundary trim per contiguous clean block after secondary LPF: 0.25 s (64 samples @ 256 Hz each end).
+- Rationale: Phase 23 already trims 0.50 s/end for the 0.50 Hz HPF settling. Secondary 30/40 Hz
+  LPF impulses settle rapidly (<150 ms). Trimming 0.25 s/end reduces a 1000 uV boundary spike
+  from 1000.0000 uV to 7.247536e-13 uV (<1e-6 uV).
+- Minimum raw Phase 23 clean block duration to survive 0.25 s/end trim plus feature support:
+  * Hjorth / Amplitude IQR: >= 3.0 s clean block (>= 2.5 s post-trim; total >= 15 s or 70% bin).
+  * EEG_LOW_VOLT_PGES_PROXY / EEG_MONTAGE_RATIO: >= 5.0 s clean block (>= 4.5 s post-trim for 2 s epochs).
+
+3. Non-PGES Restriction
+-----------------------
+- EEG_LOW_VOLT_PGES_PROXY strictly measures behind-the-ear low-voltage EEG fraction (<10 uV
+  peak-to-peak over complete 2 s non-overlapping 0.5-30 Hz epochs) and MUST NEVER be described or
+  interpreted as confirmed Postictal Generalized EEG Suppression (PGES) due to wearable 2-ch BTE geometry.
+
+4. Independent Cascade Frequency-Response Verification (Synthetic Sinusoid Bank)
+--------------------------------------------------------------------------------
+Freq(Hz) | Cascade40_Meas | Cascade40_Theo | Err40     | Cascade30_Meas | Cascade30_Theo | Err30
+    0.5  |        0.50000 |        0.50000 | 1.99e-14 |        0.50000 |        0.50000 | 1.99e-14
+    1.0  |        0.94118 |        0.94118 | 1.27e-13 |        0.94118 |        0.94118 | 1.27e-13
+    4.0  |        0.99964 |        0.99964 | 1.72e-13 |        0.99945 |        0.99945 | 1.72e-13
+   10.0  |        0.99557 |        0.99557 | 1.71e-13 |        0.98806 |        0.98806 | 1.71e-13
+   20.0  |        0.92863 |        0.92863 | 1.63e-13 |        0.82646 |        0.82646 | 1.63e-13
+   25.0  |        0.83202 |        0.83202 | 1.57e-13 |        0.64243 |        0.64243 | 1.57e-13
+   30.0  |        0.68190 |        0.68190 | 1.51e-13 |        0.43343 |        0.43343 | 1.51e-13
+   35.0  |        0.49772 |        0.49772 | 1.43e-13 |        0.25640 |        0.25640 | 1.43e-13
+   40.0  |        0.31924 |        0.31924 | 1.35e-13 |        0.13623 |        0.13623 | 1.35e-13
+   45.0  |        0.18076 |        0.18076 | 1.26e-13 |        0.06657 |        0.06657 | 1.26e-13
+   50.0  |        0.09204 |        0.09204 | 1.16e-13 |        0.03050 |        0.03050 | 1.16e-13
+   60.0  |        0.01899 |        0.01899 | 9.51e-14 |        0.00559 |        0.00559 | 9.51e-14
+
+Max cascade response error (40 Hz): 0.000000
+Max cascade response error (30 Hz): 0.000000
+Bit-identical determinism check: True
+Short-segment safety check: True

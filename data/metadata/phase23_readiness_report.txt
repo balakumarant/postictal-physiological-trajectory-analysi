@@ -1,0 +1,24 @@
+NeuroPulse-AI — Phase 23 Preprocessing Readiness Audit Report
+=============================================================
+- Pipeline Configuration Version : phase22c_frozen_v1.0
+- Cohort Runs Verified           : 53 / 53 (participants = 37 / 37)
+- Cohort Events Verified         : 55 / 55
+- Phase 20 Channel Eligibility   : 759 / 759 channels readable
+- Raw EDF Files Present          : 201 / 201 (4,785,429,424 bytes = 4.4568 GiB)
+- Expected Byte-Size Matches     : 201 / 201 (run sum mismatches = 0)
+- Historical SHA-256 Matches     : 199 / 199 recorded hashes matched (remaining 2 pre-Phase 23 hashed & byte-verified)
+- Phase 22 Pilot Reference Set   : 152 / 152 files intact + phase22c determinism validated across 7/7 pilot runs
+- Available Disk Free Space      : 280.00 GiB (required >= 20.0 GiB buffer)
+- Readiness Gate Status          : PASS — AUTHORIZED FOR FULL 53-RUN PHASE 23 EXECUTION
+
+Gate Check Breakdown:
+  * runs_count_53                      : True
+  * participants_count_37              : True
+  * events_count_55                    : True
+  * channels_count_759                 : True
+  * edf_files_count_201                : True
+  * manifest_bytes_all_201_match       : True
+  * manifest_sha256_all_199_match      : True
+  * frozen_config_v1_0                 : True
+  * phase22_pilot_152_files_present    : True
+  * sufficient_disk_space              : True

@@ -1,0 +1,1 @@
+{"dataset_id":"on005873","version":"v1.0.0","path":"sub-106/ses-01","kind":"directory","children":[{"kind":"dir","name":"ecg"},{"kind":"dir","name":"eeg"},{"kind":"dir","name":"emg"},{"kind":"dir","name":"mov"}]}

@@ -1,0 +1,60 @@
+NeuroPulse-AI — Phase 20 Consolidated Production QC Summary
+============================================================
+
+1. Source & Cohort Reconciliation
+---------------------------------
+- Total FBTCS Runs Reconciled   : 53 / 53 (exact match to phase14_cohort_screening_inventory.csv; 0 duplicates, 0 missing)
+- Unique Participants            : 37 / 37
+- FBTCS Events Reconciled        : 55 / 55 (51 single-event + 2 two-event runs: sub-046/run-01, sub-110/run-08)
+- Local EDF Files Reconciled     : 201 / 201 (4,785,429,424 bytes = 4.4568 GiB)
+- Manifest vs Disk Mismatches    : 0 | Phase 14 Byte Mismatches: 0
+- Phase 18 Config Version        : 1.1.0 (100% preserved without modification)
+- Structural Integrity           : 53/53 structural_ok=True, 53/53 EDF+C (1.0 s records), 0 TAL discontinuities
+
+2. Recording-Level QC Classifications (n = 53 Runs)
+---------------------------------------------------
+- PASS                : 5 (9.4%)
+- PASS_WITH_MASKS     : 39 (73.6%)
+- REVIEW_REQUIRED     : 9 (17.0%)
+- STRUCTURAL_FAILURE  : 0 (0.0%)
+
+3. Channel-Level QC Classifications (n = 759 Channels)
+------------------------------------------------------
+- PASS                          : 477 (62.8%)
+- PASS_WITH_MASKS               : 268 (35.3%)
+- REVIEW_REQUIRED               : 6 (0.8%)
+- CHANNEL_EXCLUSION_RECOMMENDED : 8 (1.1%)
+
+4. Consolidated Interval-Level Flags (n = 5,372 Records across 759 Channels)
+----------------------------------------------------------------------------
+Note: Individual QC intervals represent localized masked segments and must NOT be treated as independent hardware incidents.
+- HW_RAIL_SATURATION_2588UV [MODERATE]: 4,126
+- HW_RAIL_SATURATION_2588UV [HIGH]: 785
+- EOF_SHORT_PAD_BENIGN [INFO]: 244
+- EOF_PHYSICAL_ZERO_PAD [HIGH]: 136
+- EOF_PHYSICAL_ZERO_PAD [LOW]: 61
+- STUCK_QUANTIZED_CHANNEL [CRITICAL]: 8
+- NEAR_BOUND_PINNING [CRITICAL]: 6
+- MID_RUN_EXACT_FLATLINE [HIGH]: 3
+- NEAR_BOUND_PINNING [MODERATE]: 3
+
+5. Event-Window Usability Reconciliation (n = 2,373 Rows, 55 Events)
+--------------------------------------------------------------------
+- Source Reconciliation Note: Phase 17 phase17_event_window_usability.csv contained 36 stale channel_category entries
+  across 11 MOV channels (sub-046/run-01, sub-049/run-02, sub-085/run-42) still marked PASS_WITH_MASKS prior to Phase 18
+  stationary-MOV EOF refinement (phase18_channel_quality_flags.csv updated them to PASS). All 36 rows were aligned to Phase 18 PASS in phase20_event_window_usability.csv;
+  sample usability (100.00%) and overlap counts (0) were already identical.
+- Preictal 60 s & Ictal Availability : 55 / 55 events (100.00% structurally available).
+- Full 300 s Early-Postictal         : 49 / 55 events (47 / 53 runs) structurally complete.
+- Truncated Early-Postictal (<300 s) : 6 events (all preserved as right-censored without imputation):
+  * sub-025/run-04 (sub-025_ses-01_run-04_ev01): 277.00 s / 300.00 s (92.33%)
+  * sub-093/run-63 (sub-093_ses-01_run-63_ev01): 49.00 s / 300.00 s (16.33%)
+  * sub-115/run-52 (sub-115_ses-01_run-52_ev01): 1.00 s / 300.00 s (0.33%)
+  * sub-116/run-24 (sub-116_ses-01_run-24_ev01): 297.00 s / 300.00 s (99.00%)
+  * sub-121/run-80 (sub-121_ses-01_run-80_ev01): 299.00 s / 300.00 s (99.67%)
+  * sub-125/run-37 (sub-125_ses-01_run-37_ev01): 10.00 s / 300.00 s (3.33%)
+
+6. Full-Cohort Experimental ACC R3 Summary (n = 288 ACC Channels across 50 MOV Runs)
+-----------------------------------------------------------------------------------
+- Morphology confidence breakdown: {'MODERATE_SPARSE_ATTENUATION': 107, 'LOW_MIXED_ACTIVE_MOTION': 29, 'HIGH_PERIODIC_ATTENUATION_MORPHOLOGY': 99, 'NONE_ZERO_R3_HITS': 47, 'LOW_CONFOUNDED_QUANTIZED_ACCZ_EXCLUDED': 6}
+- Experimental R3 remains UNMASKED in production QC; see phase20_acc_anomaly_cohort_summary.csv.

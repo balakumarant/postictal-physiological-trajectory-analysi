@@ -1,0 +1,38 @@
+NeuroPulse-AI Phase 25A — Frozen Within-Event Normalization Specification
+==========================================================================
+
+1. Zero Cross-Participant / Cohort-Wide Normalization
+-----------------------------------------------------
+- Every normalization constant (F_pre_loc, F_pre_mean, SD_pre_sub, eps_floor) is derived
+  strictly within (event_id, source_channel/device_group) so CV validation folds never leak.
+
+2. Approved Normalization Modes by Feature Scale
+------------------------------------------------
+A) Arithmetic Difference: Delta_abs(w_k) = F(w_k) - F_pre_loc
+   * Features: EEG_REL_DELTA/THETA/ALPHA/BETA, EEG_SPECTRAL_ENTROPY, EEG_MONTAGE_INTERCH_RATIO,
+     ECG_MEAN_MEDIAN_HR, ECG_RR_MEAN_STD, EMG_ZCR_HZ, EMG_MEDIAN_FREQ_HZ,
+     ACC_AXIS_MEAN_STD_G, ACC_VM_MEAN_STD_G, ACC_VM2_MEAN_STD_G, ACC_IMMOBILITY_FRACTION.
+   * Direction preserved linearly; zero division risk = ZERO.
+B) Base-10 Log Ratio: Delta_log10(w_k) = log10((max(F(w_k), 0) + eps_pos) / (max(F_pre_loc, 0) + eps_pos))
+   * Features: Strictly positive skewed amplitude/power/variability metrics supported at >=15s
+     (EMG_RMS/MEDIAN_ABS/IEMG/WL/VAR, ACC_DYNAMIC_ENMO_G, ACC_HP_DYN_VAR_G2).
+   * Note: ECG_HRV_RMSSD (<30 s subepoch) and EEG_HJORTH_*/AMP_IQR_UV (post-trim <15 s) are
+     INELIGIBLE under the frozen 4x15s pre_60s baseline method.
+   * Explicitly blocks log(<=0) and /0 via fixed scale-appropriate eps_pos floors (e.g. 1e-3 uV^2,
+     1e-2 uV, 1e-4 g, 1e-6 g^2). NEVER applied to signed or 0-1 bounded fractions.
+C) Baseline-Standardized Sensitivity: Z_delta(w_k) = (F(w_k) - F_pre_mean) / max(SD_pre_sub, eps_sd)
+   * Secondary scale-free check; floored by modality-specific eps_sd (e.g. 0.02 bounded ratio,
+     1.0 bpm HR, 0.5 uV EMG, 0.005 g ACC) to prevent denominator collapse on stationary baselines.
+
+3. Synthetic Verification Outputs
+---------------------------------
+- SYN_01_rapid_return (ARITHMETIC_DIFF): baseline=BASELINE_STABLE_LOW_VAR_FLOORED, delta_st=ELIGIBLE, slope=-0.0267 (ELIGIBLE), t_ret=45.0s (ev=1, censor=300.0s, EVENT_RETURN_CONFIRMED)
+- SYN_02_slow_gradual_return (ARITHMETIC_DIFF): baseline=BASELINE_STABLE_LOW_VAR_FLOORED, delta_st=ELIGIBLE, slope=-0.1907 (ELIGIBLE), t_ret=150.0s (ev=1, censor=300.0s, EVENT_RETURN_CONFIRMED)
+- SYN_03_non_monotonic_rebound (LOG10_RATIO): baseline=BASELINE_STABLE, delta_st=ELIGIBLE, slope=0.0795 (ELIGIBLE), t_ret=nans (ev=0, censor=300.0s, RIGHT_CENSORED_AT_300S)
+- SYN_04_no_return_300s (ARITHMETIC_DIFF): baseline=BASELINE_STABLE_LOW_VAR_FLOORED, delta_st=ELIGIBLE, slope=-0.04 (ELIGIBLE), t_ret=nans (ev=0, censor=300.0s, RIGHT_CENSORED_AT_300S)
+- SYN_05_missing_middle_bin (ARITHMETIC_DIFF): baseline=BASELINE_STABLE_LOW_VAR_FLOORED, delta_st=ELIGIBLE, slope=-0.0482 (ELIGIBLE), t_ret=150.0s (ev=1, censor=300.0s, EVENT_RETURN_CONFIRMED)
+- SYN_06_right_censored_49s (ARITHMETIC_DIFF): baseline=BASELINE_STABLE_LOW_VAR_FLOORED, delta_st=ELIGIBLE, slope=nan (RIGHT_CENSORED), t_ret=nans (ev=0, censor=49.0s, RIGHT_CENSORED_TRUNCATED)
+- SYN_07_unstable_baseline (ARITHMETIC_DIFF): baseline=BASELINE_UNSTABLE, delta_st=INVALID_SIGNAL, slope=nan (INVALID_SIGNAL), t_ret=nans (ev=0, censor=300.0s, BASELINE_UNSTABLE)
+- SYN_08_insufficient_baseline_cov (ARITHMETIC_DIFF): baseline=BASELINE_INSUFFICIENT, delta_st=INSUFFICIENT_DURATION, slope=nan (INSUFFICIENT_DURATION), t_ret=nans (ev=0, censor=300.0s, INSUFFICIENT_BASELINE)
+- SYN_09_very_low_baseline_var (ARITHMETIC_DIFF): baseline=BASELINE_STABLE_LOW_VAR_FLOORED, delta_st=ELIGIBLE, slope=-0.0124 (ELIGIBLE), t_ret=45.0s (ev=1, censor=300.0s, EVENT_RETURN_CONFIRMED)
+- SYN_10_noisy_envelope_recovery (ARITHMETIC_DIFF): baseline=BASELINE_STABLE, delta_st=ELIGIBLE, slope=-0.0798 (ELIGIBLE), t_ret=90.0s (ev=1, censor=300.0s, EVENT_RETURN_CONFIRMED)

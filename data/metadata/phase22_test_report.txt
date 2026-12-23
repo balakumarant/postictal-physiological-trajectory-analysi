@@ -1,0 +1,22 @@
+NeuroPulse-AI — Phase 22 Test Execution Report
+===============================================
+
+Command Executed:
+`.venv\Scripts\python.exe -m pytest -v tests\test_qc_pipeline.py tests\test_phase20_consolidation.py tests\test_phase22_preprocessing.py`
+
+Summary Result:
+- **Collected:** `15` tests (`8` Phase 18 QC regression + `2` Phase 20 consolidation integrity + `5` Phase 22 preprocessing infrastructure)
+- **Passed:** **`15 / 15` (`100.0%`)** in **`4.54 s`**
+- **Failed / Skipped:** `0` / `0`
+
+Test Inventory & Verified Assertions:
+1. [tests/test_qc_pipeline.py](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/tests/test_qc_pipeline.py) (`8/8` PASSED):
+   - Validates unchanged EDF/EDF+ header/payload validation, `HW_RAIL_SATURATION_2588UV`, `NEAR_BOUND_PINNING`, `STUCK_QUANTIZED_CHANNEL`, stationary MOV exemption, staggered device termination, and multi-event window accounting.
+2. [tests/test_phase20_consolidation.py](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/tests/test_phase20_consolidation.py) (`2/2` PASSED):
+   - Validates full `53`-run / `37`-participant / `55`-event / `759`-channel / `288`-ACC-row accounting, all `8` channel exclusions, all `6` right-censored postictal truncations, and unchanged `phase18_qc_configuration.json` v1.1.0.
+3. [tests/test_phase22_preprocessing.py](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/tests/test_phase22_preprocessing.py) (`5/5` PASSED):
+   - `test_mask_application_no_gap_bridging_and_sample_indices`: Verifies disjoint contiguous segmentation across masks, exact `[start_sample, end_sample)` sample indices after `0.5 s` boundary trim, and `cross_device_sync_status == UNVERIFIED`.
+   - `test_emg_min_duration_edge_trim_and_conditional_notch`: Verifies rejection of `< 3.0 s` EMG blocks, `0.5 s` boundary trimming, `notch_applied = False` on clean broadband sEMG, `notch_applied = True` when `50 Hz` line interference `>= 4.0x` is present, and deterministic bit-exact repeatability.
+   - `test_ecg_no_bridging_and_guard_metadata`: Verifies disjoint ECG segment preservation across flatline gaps with `no_rr_gap_bridging = True` and `r_peaks_computed = False`.
+   - `test_acc_exclusions_vm2_vm3_separation_r3_and_gyr_safeguards`: Verifies defective ACC axis exclusions, `[2, N]` `VM2` vs `[3, N]` `VM3` array separation, read-only R3 index preservation with intact raw sample values, and raw `int16` uncalibrated/unfiltered GYR preservation (excluding defective `GYR B`).
+   - `test_real_cohort_manifest_raw_immutability_and_representative_coverage`: Audits all `76` manifest rows across all `7` processed cohort runs (`sub-085/42`, `sub-093/63`, `sub-125/37`, `sub-124/47`, `sub-070/12`, `sub-116/27`, `sub-121/64`), confirming `UNVERIFIED` sync, `data/processed/phase22/` isolation, exact `VM2`/`VM3` separation, `GYR B` exclusion, `sub-070/run-12` R3 preservation, periodic Hann Welch config metadata, and exact raw EDF SHA-256 immutability.

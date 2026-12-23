@@ -1,0 +1,68 @@
+NeuroPulse-AI — Phase 19 Batch 3 Validation & Comparison Report
+====================================================================
+
+1. Scope & Cumulative Cohort Status
+-----------------------------------
+- Dataset: SeizeIT2 (NEMAR on005873 v1.0.0)
+- Target Event: FBTCS (`sz_foc_f2b`)
+- Cohort Progress Reconciliation:
+  * Total unique FBTCS recording runs: 53 across 37 participants (55 FBTCS events).
+  * Screened prior to Batch 3: 25 runs (89 EDFs: 15 pre-Phase 19 + 5 Batch 1 + 5 Batch 2).
+  * Added in Phase 19 Batch 3: 5 previously uninspected runs across 5 unrepresented participants (20 EDFs, 853,156,920 bytes / 813.6338 MiB).
+  * Cumulative screened after Batch 3: **30/53 runs (109 EDF files locally under `data/raw/`)**, leaving **23 uninspected runs** pending review.
+
+2. Selected Batch 3 Runs & Controlled Download Verification
+---------------------------------------------------------
+All 20 expected EDFs passed inventory/availability/sidecar reconciliation, pre-download HTTP 200 `HEAD` size verification, byte-exact streaming downloads (no overwrites, 0 failures), and SHA-256 verification:
+1. sub-015 / ses-01 / run-04 (`Batch03_4Mod_12Mov_Short30sSeiz`): 4 EDFs (`eeg|ecg|emg|mov`, 16 ch), 225,421,728 B (214.98 MiB), onset=52473.00 s, dur=30.00 s (shortest FBTCS in remaining pool), rec=72621.00 s (20,118.00 s postictal, asleep, left temporal).
+2. sub-016 / ses-01 / run-03 (`Batch03_4Mod_12Mov_Prolonged301s`): 4 EDFs (`eeg|ecg|emg|mov`, 16 ch), 259,351,552 B (247.34 MiB), onset=3076.00 s, dur=301.00 s (prolonged 5-min seizure), rec=83552.00 s (80,175.00 s / 22.27 h postictal, awake, left temporal).
+3. sub-031 / ses-01 / run-03 (`Batch03_4Mod_9MovCh_Asleep`): 4 EDFs (`eeg|ecg|emg|mov`, 13 ch — 9 MOV ch, no `EEG SD GYR`), 196,800,856 B (187.68 MiB), onset=56454.00 s, dur=78.00 s, rec=66620.00 s (10,088.00 s postictal, asleep, left).
+4. sub-059 / ses-01 / run-02 (`Batch03_4Mod_12Mov_Bilateral`): 4 EDFs (`eeg|ecg|emg|mov`, 16 ch), 160,576,064 B (153.14 MiB), onset=27825.00 s, dur=59.00 s, rec=51730.00 s (23,846.00 s postictal, asleep, bilateral).
+5. sub-083 / ses-01 / run-32 (`Batch03_4Mod_12Mov_CompactNight`): 4 EDFs (`eeg|ecg|emg|mov`, 16 ch), 11,006,720 B (10.50 MiB), onset=2970.00 s, dur=87.00 s, rec=3544.00 s (487.00 s postictal, asleep, unlateralized).
+
+3. Automated Structural & Signal-Quality Summary (Unchanged Phase 18 Config v1.1.0)
+------------------------------------------------------------------------------------
+- Structural Integrity: 20/20 EDF files structurally valid (`structural_ok=True`), 0 NaN/Inf samples, 0 TAL discontinuities (`EDF+C`), 1-second data records, 256 Hz electrophysiology, 25 Hz MOV, and matching recording durations across modalities within every run.
+- Recurring Cohort Metadata Patterns Confirmed:
+  * EDF+C vs BIDS `RecordingType = discontinuous` mismatch observed in 20/20 EDFs (5/5 runs).
+  * Header clock mismatch between electrophysiology (`01.01.00 00.00.00`) and MOV (`20.02.25 16.33.36` .. `18.22.27`) recurred across all 5 runs (`UNVERIFIED` cross-modal sync; `duration_match=True` does not establish sample-level synchronisation).
+  * GYR `physical_dimension = g` recurred in all 5 MOV runs (`[-1.0, 1.0]` in `sub-083`, `[-2.0, 2.0]`/`[-2.0, 1.0]` in `sub-031`/`059`/`015`, up to `[-4.0, 4.0]` in `sub-016`).
+  * EEG channel layouts varied cleanly: `BTEright SD + CROSStop SD` (`sub-015`), bilateral `BTEleft SD + BTEright SD` (`sub-016`), and `BTEleft SD + CROSStop SD` (`sub-031`, `sub-059`, `sub-083`).
+
+- Recording-Level Categories (n = 5 runs):
+  * PASS: 0 | REVIEW_REQUIRED: 0 | STRUCTURAL_FAILURE: 0.
+  * PASS_WITH_MASKS (5):
+    - `sub-015/ses-01/run-04`: 0 PASS, 16 PASS_WITH_MASKS (0 rail bursts; 3.68-4.28 s coordinated EOF physical-zero pad across all 16 ch -> `EOF_PHYSICAL_ZERO_PAD LOW`).
+    - `sub-016/ses-01/run-03`: 0 PASS, 16 PASS_WITH_MASKS (0 rail bursts; staggered multi-device EOF zero pad — neck `eeg_sd` stops `10.96-11.40 s` before EOF [`HIGH`] vs chest `ecgemg_sd` `3.70-4.88 s` before EOF [`LOW`], ~7.3 s stagger!).
+    - `sub-031/ses-01/run-03`: 9 PASS (all 9 MOV channels), 4 PASS_WITH_MASKS (electrophysiology: `BTEleft SD` 10 rail blocks / 34.64 s, `CROSStop SD` 14 blocks / 68.46 s, `ECG SD` 1 block / 57.21 s, and **`EMG SD` 1,809 blocks / 5,381.68 s / 8.08%**; benign `0.80-1.20 s` EOF zero pad).
+    - `sub-059/ses-01/run-02`: 0 PASS, 16 PASS_WITH_MASKS (`CROSStop SD` 2 rail blocks / 118.68 s, `ECG SD` 1 block / 87.84 s, `EMG SD` 30 blocks / 175.09 s; staggered EOF zero pad — neck `eeg_sd` `10.12-10.68 s` before EOF vs chest `ecgemg_sd` `8.01-8.40 s` before EOF [`HIGH`]).
+    - `sub-083/ses-01/run-32`: 8 PASS (all 8 neck `eeg_sd` channels cleanly classified as `EOF_SHORT_PAD_BENIGN INFO` at `2.20-2.24 s`), 8 PASS_WITH_MASKS (all 8 chest `ecgemg_sd` channels stopped `2.88-2.97 s` before EOF -> `EOF_PHYSICAL_ZERO_PAD LOW`; zero rail bursts across the run!).
+
+- Channel-Level Categories (n = 77 channels):
+  * PASS: 17 | PASS_WITH_MASKS: 60 | REVIEW_REQUIRED: 0 | CHANNEL_EXCLUSION_RECOMMENDED: 0 | STRUCTURAL_FAILURE: 0.
+- Interval Flags Total: 1,944 (`HW_RAIL_SATURATION_2588UV`: 1,656 MODERATE + 211 HIGH; `EOF_PHYSICAL_ZERO_PAD`: 32 LOW + 24 HIGH; `EOF_SHORT_PAD_BENIGN`: 21 INFO). Zero mid-run non-rail exact flatlines (`MID_RUN_EXACT_FLATLINE = 0`), zero near-bound pinning (`NEAR_BOUND_PINNING = 0`), zero `DEFECTIVE_PHYS_BOUNDS`, and zero `STUCK_QUANTIZED_CHANNEL`.
+
+4. Comparison with Phase 18 / 19A / 19B & Newly Observed Phenomena
+------------------------------------------------------------------
+1. **Staggered Dual-Device Termination Cleanly Preserved (`sub-016`, `sub-059`, `sub-083`):**
+   - Notice `eof_multi_channel_aligned = False` in all 5 Batch 3 runs, and specifically in `sub-083/run-32` neck `eeg_sd` stops at `2.22 s` (`< 2.5 s` -> `EOF_SHORT_PAD_BENIGN`, `PASS`) while chest `ecgemg_sd` stops at `2.97 s` (`> 2.5 s` -> `EOF_PHYSICAL_ZERO_PAD LOW`, `PASS_WITH_MASKS`). In `sub-016/run-03`, `eeg_sd` stops `~11.0-11.4 s` early vs `3.7-4.9 s` for `ecgemg_sd` (~7.3 s stagger). No false MOV stationary EOF positives occurred across all 52 MOV channels.
+2. **High-Frequency Near-Threshold EMG Rail Bursts in `sub-031/run-03` (`8.08%`, `< 10.0%` Review Threshold):**
+   - Observed: `emg:EMG SD` has `1,809` rail-saturation bursts totaling `5,381.68 s` (`8.0782%` of the 18.51 h run) and `74,645` abrupt jumps, landing just below the `10.0%` `channel_review_min_rail_pct` threshold (`PASS_WITH_MASKS`). Event windows also show localized EMG rail bursts (`preictal_60s` = `83.76%`, `ictal` = `83.13%`, `early_postictal_300s` = `95.05%` usable). Masking isolates those exact intervals while keeping all other 12 channels `100.00%` usable across event windows.
+3. **Previously Unseen Single-Sample Impulsive ACC Z Spikes in `sub-015/run-04 mov:EEG SD ACC Z`:**
+   - Observed: Channel telemetry surfaced `abrupt_jumps_gt25pct = 16,181` on `EEG SD ACC Z` (compared to `1` on `EEG SD ACC X` and `1` on `Y`!). Direct sample inspection confirmed isolated single-sample impulsive jumps (e.g., indices `[27, 28]`, `[109, 110]`: `-0.459 g -> -0.024 g -> -0.478 g` in 40 ms, `~8,089` spike pairs = `~0.45%` of recording) during otherwise normal stationary sleep. Because `1`-sample spikes (< 1.0 s) do not trigger Phase 18's interval masks, this remains logged as telemetry rather than an interval mask — worth flagging as an unresolved MOV impulse-spike artifact prior to feature extraction!
+4. **`const_1s_records_physio` vs `MID_RUN_EXACT_FLATLINE = 0` Verification:**
+   - `sub-016/run-03` (`3-11` constant 1 s records) and `sub-059/run-02` (`10-149` constant 1 s records) reflect trailing `8-11 s` EOF zero-pads and in-rail (`±2588 uV`) saturation plateaus cleanly exempted from `MID_RUN_EXACT_FLATLINE`, with 0 mid-run non-rail pauses.
+5. **Event-Window Usability (`n = 231` channel-window pairs):**
+   - `228/231` (`98.70%`) pairs achieved `100.00%` usable coverage across `preictal_60s`, `ictal`, and `early_postictal_300s`, with all `5` runs covering >487 s of postictal time (zero postictal truncation). Only `sub-031/run-03 emg:EMG SD` required masking (`83.76%` preictal, `83.13%` ictal, `95.05%` early postictal).
+
+5. Automated Regression Tests (Task 5)
+--------------------------------------
+- Executed `.venv\Scripts\python.exe -m pytest -v tests\test_qc_pipeline.py` against unchanged Phase 18 code & config:
+  * **8/8 tests passed in 0.78 s** (`0` failures, `0` skipped).
+
+6. Unresolved Issues & Hold After Batch 3
+-----------------------------------------
+- `sub-015/ses-01/run-04 mov:EEG SD ACC Z`: single-sample impulsive spike artifact (`16,181` >25% jumps / ~8,089 1-sample excursions) is not masked by `>= 1.0 s` interval detectors and should be reviewed during preprocessing design.
+- `sub-031/ses-01/run-03 emg:EMG SD`: `8.08%` (`1,809` blocks) near-threshold rail saturation cuts through preictal/ictal/postictal windows (`83.13%–95.05%` usable); retained as `PASS_WITH_MASKS` per unaltered `10.0%` Phase 18 threshold.
+- Cross-device sample-level synchronisation remains `UNVERIFIED` across all 5 runs (`duration_match=True` with `01.01.00` vs `20.02.25` header clocks).
+- All 109 local EDF files (89 prior + 20 Batch 3) remain unmodified. Stopped after Batch 3 awaiting review before screening the remaining 23 uninspected runs.

@@ -1,0 +1,46 @@
+NeuroPulse-AI — Phase 21 Validation Report: Physiological Feature Specification & Research Protocol
+====================================================================================================
+
+1. Validation Objective & Protocol Discipline
+---------------------------------------------
+Phase 21 establishes the pre-implementation mathematical feature specification, temporal windowing architecture, experimental ACC R3 sensitivity plan, peer-reviewed literature justification matrix, and small-sample statistical design for characterizing post-FBTCS physiological recovery in SeizeIT2 (`53` runs, `37` participants, `55` events, `759` channels).
+
+Strict Compliance Confirmed:
+- Zero feature extraction code implemented (`implementation_status = not implemented` across `35/35` specified features).
+- Zero signal filtering, resampling, temporal graph construction, or ML training executed.
+- All Phase 18 QC thresholds (`v1.1.0`) and Phase 20 eligibility matrices preserved without alteration.
+- Cross-device synchronization (`EEG`/`ECG`/`EMG` vs `MOV`) remains **`UNVERIFIED`** cohort-wide (`53/53` runs).
+- Original `201` EDF files under `data/raw/` (`4,785,429,424` bytes / `4.4568 GiB`) remain untouched.
+
+2. Summary of Specified Feature Framework (`35` Features, `17` Columns)
+-----------------------------------------------------------------------
+Documented in [phase21_feature_specification_matrix.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase21_feature_specification_matrix.csv) and [phase21_feature_methodology_report.txt](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase21_feature_methodology_report.txt):
+
+- **By Modality (`35` rows):**
+  * `eeg` (`11` features): `EEG_REL_DELTA`, `EEG_REL_THETA`, `EEG_REL_ALPHA`, `EEG_REL_BETA`, `EEG_SPECTRAL_ENTROPY` (Welch 4 s Hann PSD capped at `0.5–30 Hz`), `EEG_HJORTH_ACTIVITY`, `EEG_HJORTH_MOBILITY`, `EEG_HJORTH_COMPLEXITY` (contiguous unmasked blocks only), `EEG_AMP_IQR_UV` (`secondary`), `EEG_LOW_VOLT_PGES_PROXY` (`exploratory`, wearable `<10 uV` non-equivalence caution), and `EEG_MONTAGE_INTERCH_RATIO` (`exploratory`, stratified across the `26` `BTEleft+CROSStop`, `16` `BTEright+CROSStop`, and `11` `BTEleft+BTEright` runs).
+  * `ecg` (`6` features): `ECG_MEAN_MEDIAN_HR`, `ECG_RR_MEAN_STD`, `ECG_SQI_CONFIDENCE`, `ECG_HRV_RMSSD` (`primary` in `>=60 s` bins; `secondary` ultra-short in `30 s` bins), `ECG_HRV_SDNN` (`secondary` in `>=120–300 s`, disallowed in `30 s`), and `ECG_HRV_FREQ_HF_LF` (`exploratory` in `180–300 s`/`>=180 s` stationary bins only; disallowed in `30 s`/`60 s`/ictal/truncated runs `<180 s`).
+  * `emg` (`8` features): `EMG_RMS_AMP_UV`, `EMG_MEDIAN_ABS_UV`, `EMG_IEMG_RATE_UV_S`, `EMG_WAVEFORM_LENGTH_RATE`, `EMG_ZCR_HZ` (hysteresis-gated), `EMG_RAIL_SATURATION_FRACTION` (`primary` QC covariate), `EMG_VAR_UV2` (`secondary`), and `EMG_MEDIAN_FREQ_HZ` (`secondary`, bounded by `128 Hz` Nyquist at `256 Hz`). All ±2587.95 µV saturated intervals strictly excluded before computation.
+  * `acc` (`5` calibrated features): `ACC_AXIS_MEAN_STD_G` (`280/288` calibrated axes), `ACC_VM_MEAN_STD_G` & `ACC_DYNAMIC_ENMO_G` (strictly intact 3-axis groups: `45` neck / `43` chest runs), `ACC_HP_DYN_VAR_G2` (`2- or 3-axis compatible`, all `50` MOV runs), and `ACC_IMMOBILITY_FRACTION` (`secondary`). Strictly excludes `6` stuck `ACC Z` channels (`sub-125/21`, `125/37`, `068/05`) and `2` unscaled `ACC X` (`sub-093/63`, `096/30`).
+  * `acc_r3_diagnostic` (`1` feature): `ACC_R3_DENSITY_AND_DELTA` (`exploratory`, read-only parallel sensitivity audit without modifying raw signals or active convulsive segments).
+  * `mov_gyr` (`1` feature): `GYR_RELATIVE_VARIANCE_EXCLUDED_PHYS` (`exploratory` dimensionless only; calibrated physical angular velocity remains **INELIGIBLE** due to unverified header unit `g` across `267/267` GYR channels).
+  * `trajectory` (`3` features): `TRAJ_DELTA_PREICTAL_BASELINE` (`primary`, binwise delta preserving non-monotonic trajectories), `TRAJ_POSTICTAL_SLOPE` (`secondary`, robust Theil-Sen slope over `>=3` valid bins), and `TRAJ_TIME_TO_BASELINE_CENSORED` (`exploratory`, right-censored at `min(300 s, postictal_available_s)`).
+- **By Priority Tier:** `23` `primary`, `6` `secondary`, `6` `exploratory`.
+
+3. Windowing & Right-Censoring Verification
+--------------------------------------------
+Documented in [phase21_windowing_strategy.txt](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase21_windowing_strategy.txt):
+- Preserves exact Phase 20 macro windows (`preictal_60s`, variable `ictal` `30.0–661.0 s`, `early_postictal_300s`) and evaluates non-overlapping early postictal trajectory sub-bins (`0–30`, `30–60`, `60–120`, `120–180`, `180–300 s`).
+- Retains all **`49 / 55`** full `300 s` events in Tier-1 complete-case recovery analysis and all **`6` postictal-truncated events** (`sub-115/run-52` `1.00 s`, `sub-125/run-37` `10.00 s`, `sub-093/run-63` `49.00 s`, `sub-025/run-04` `277.00 s`, `sub-116/run-24` `297.00 s`, `sub-121/run-80` `299.00 s`) as explicit right-censored Tier-2 observations with zero missing-tail imputation.
+
+4. Literature Verification (`22` Peer-Reviewed References)
+---------------------------------------------------------
+Documented in [phase21_literature_evidence_matrix.csv](file:///c:/Users/LENOVO/Downloads/NeuroPulse-AI/data/metadata/phase21_literature_evidence_matrix.csv):
+- All `22` references (covering `SeizeIT2`/wearable BTE EEG, PGES/slowing recovery, Hjorth 1970, Inouye 1991, Welch 1967, Task Force 1996, Shaffer & Ginsberg 2017, Munoz 2015 ultra-short HRV, Jeppesen 2015/2020, Arbune 2020, Bateman 2008 hypoxemia context, Hudgins 1993, Conradsen 2011, Beniczky 2013/2014/2016, van Hees 2013 ENMO, Bruno 2020 postictal ACC silence, and Benjamini & Hochberg 1995 FDR) were verified with real PMIDs/DOIs via literature search.
+- Cross-check confirmed `0` orphan citation keys, `0` empty CSV cells, uniform `17`-column structure across all `35` feature rows, and uniform `implementation_status = not implemented`.
+
+5. Automated Pipeline & Structural Verification
+-----------------------------------------------
+- CSV Schema & Reference Resolution Audit: Confirmed `35/35` uniform rows (`17` cols), `0` missing fields, `0` orphan `ref_id` links across `22` verified citations, and `35/35` `not implemented`.
+- Regression & Consolidation Suite (`.venv\Scripts\python.exe -m pytest -v tests\test_qc_pipeline.py tests\test_phase20_consolidation.py`): **`10 / 10` passed in `2.24 s`** (`8/8` QC regression + `2/2` Phase 20 cohort consolidation/integrity checks).
+
+Stopping at Phase 21 completion. Ready for user review before Phase 22 (non-destructive preprocessing, mask/censoring export, or extraction implementation).

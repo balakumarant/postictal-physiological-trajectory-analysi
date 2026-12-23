@@ -1,0 +1,15 @@
+NeuroPulse-AI Phase 24D — Cohort Feature Integrity & Governance Verification
+============================================================================
+- Total extracted feature rows: 27288
+- Implemented features represented: 34/34 (missing=[])
+- Deferred TRAJ_* features extracted: 0 (expected 0)
+- Eligible non-finite anomalies: 0 (expected 0)
+- Ineligible missing-reason / non-NaN anomalies: 0 (expected 0)
+- Prohibited VM2 immobility leakage: 0 (expected 0)
+- Prohibited GYR physical-unit conversions: 0 (expected 0)
+- Unverified cross-device sync violations: 0 (expected 0)
+- Immutable Raw EDFs (`data/raw/`): 201/201
+- Immutable Phase 22 pilot files: 152/152
+- Immutable Phase 23 bundles/files: 567 / 1134/1134
+- Immutable Phase 20 eligibility files: 11/11
+- Overall Integrity Status: PASSED

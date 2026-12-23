@@ -1,0 +1,53 @@
+NeuroPulse-AI — Phase 20 Cohort Measurement, Calibration & Synchronisation Limitations
+===================================================================================
+
+1. Purpose & Evidence Discipline
+--------------------------------
+This document catalogs every verified structural, timing, calibration, and modality limitation across the full 53-run SeizeIT2 FBTCS cohort (NEMAR `on005873` v1.0.0; 37 participants; 55 FBTCS events; 201 EDF files). Verified observations from EDF headers, BIDS JSON sidecars, and Phase 10–20 signal inspections are separated from unverified hypotheses.
+
+2. EDF+C vs BIDS `RecordingType: discontinuous` Discrepancy (Verified)
+--------------------------------------------------------------------
+- **Verified Observation:** All `201 / 201` local EDF files across all `53 / 53` runs declare **`EDF+C` (`EDF+ Continuous`)** in header reserved bytes with uniform `1.0 s` data-record durations and `0` detected TAL timestamp discontinuities. Conversely, corresponding BIDS JSON sidecar metadata declares **`RecordingType: discontinuous`** across the cohort.
+- **Confirmed Signal Reality:** Direct signal-level inspection (Phases 10–19B) proved that `EDF+C` headers and zero TAL jumps do **not** guarantee continuous physiological acquisition:
+  * Multiple recordings contain abrupt record-aligned physical-zero tails (`EOF_PHYSICAL_ZERO_PAD`, 197 intervals cohort-wide, e.g., `sub-070/run-12` ~36.5 s and `run-14` ~37.9–43.8 s).
+  * `sub-098/run-03` exhibits abrupt record-aligned mid-recording constant plateaus on `ECG SD` (2 events) and `EMG SD` (1 event).
+  * `244` short physical-zero EDF padding segments (`< 2.5 s`, `EOF_SHORT_PAD_BENIGN`) occur at record-block ends.
+- **Unverified:** Whether undocumented mid-recording packet drops or seamless stitches occur elsewhere without leaving constant plateaus or TAL gaps cannot be disproven solely from EDF+C headers.
+
+3. Electrophysiology vs MOV Header Clocks & Cross-Device Synchronisation (Verified)
+---------------------------------------------------------------------------------
+- **Verified Observation:** Across all `50 / 50` MOV-equipped runs, electrophysiology EDF headers (`eeg`, `ecg`, `emg`) carry anonymized placeholder clocks **`01.01.00 00.00.00`**, whereas paired wearable `mov` EDF headers carry non-placeholder dates (`20.02.25 16:47:03` through `19:33:xx`). Across the remaining `3 / 53` runs without MOV (`sub-121/run-64`, `run-76`, `run-80`), `eeg`/`ecg`/`emg` all show uniform `01.01.00 00.00.00`.
+- **Verified Staggered Termination:** In runs with dual-device EOF padding (e.g., `sub-070/run-14`, `sub-070/run-12`, `sub-116/run-27`), `eeg_sd` (`EEG + EEG SD MOV`) and `ecgemg_sd` (`ECG/EMG + ECGEMG SD MOV`) can cease valid sampling `0.1 s` to `~5.9 s` apart before the end of the shared EDF duration.
+- **Cohort Synchronisation Status:** **UNVERIFIED across all `53 / 53` runs.** Matching nominal EDF durations (`53 / 53` runs) do **not** establish sample-level cross-device alignment, shared oscillator lock, or identical zero-time reference (`Phase 11` showed variable, signal-activity-dependent cross-correlations rather than a proved universal constant sample offset).
+
+4. Gyroscope (`GYR`) Physical-Unit Uncertainty (Verified)
+---------------------------------------------------------
+- **Verified Observation:** All **`267 / 267` `GYR` channels (`100%`)** across the 50 MOV-equipped runs declare **`physical_dimension = g`** with header bounds mostly `[-1.0, 1.0]` (`265` non-defective channels + `2` defective `[-1.0, 0.0]` channels). No BIDS sidecar supplies an independent angular-velocity calibration factor (`deg/s` or `rad/s`).
+- **Implication:** Calibrated physical interpretation of gyroscope magnitudes/integrals is **not defensible**. Without hardware datasheet/LSB confirmation, non-excluded GYR channels are constrained to dimensionless or intra-channel relative kinematics.
+
+5. Defective Accelerometer (`ACC`) Physical Scaling & Quantized Channel Faults (Verified)
+-----------------------------------------------------------------------------------------
+- **Stuck/Quantized Dual `ACC Z` Fault (`6` channels / `3` runs):** `sub-125/run-21`, `sub-125/run-37`, and `sub-068/run-05` show `[-32.768, 32.767] g` (`[-32.768, 22.0] g` on `sub-125/run-21` `EEG SD ACC Z`), `1.000 g` digital-to-physical quantization steps (`~66–67` unique digital values), severe near-bound pinning (`48%–97%`), and corrupted variance (`CHANNEL_EXCLUSION_RECOMMENDED`). Notably, `sub-068/run-06` is healthy on `ACC Z`, proving the fault can be run-specific.
+- **Defective Physical Maximum `0.0` on `EEG SD ACC X` (`2` channels / `2` runs):** `sub-093/run-63` (`156` unique digital values) and `sub-096/run-30` (`184` unique digital values) declare `phys_min = -1.0, phys_max = 0.0 g`, producing inverted/offset mapped gravity values (`~-0.4 g` at rest). Raw digital dynamics remain intact, but physical `g` scaling is invalid and calibration must **not** be guessed from sibling axes (`REVIEW_REQUIRED`).
+- **Defective Physical Maximum `0.0` + Stuck/Quantized `EEG SD GYR B` (`2` channels / `2` runs):** `sub-124/run-47` and `sub-125/run-21` (`CHANNEL_EXCLUSION_RECOMMENDED`).
+
+6. Hardware Amplifier Rail Saturation & Non-Uniform Sensor Availability (Verified)
+---------------------------------------------------------------------------------
+- **SensorDot Amplifier Rail Saturation (`4,911` intervals cohort-wide):** Electrophysiology channels (`256 Hz` `uV`) exhibit clipping/saturation near empirically observed **±2587.95 µV** (`HW_RAIL_SATURATION_2588UV`), affecting `268` `PASS_WITH_MASKS` channels and contributing to `REVIEW_REQUIRED` flags on `sub-110/run-08` (`BTEleft SD`) and `sub-064/run-01` (`EMG SD`, `23.58%`). Valid non-rail segments remain clean when masked rather than interpolated.
+- **Missing Modalities across Subsets:** `4 / 53` runs lack ECG & EMG (`sub-049/run-02`, `sub-054/run-04`, `sub-058/run-02`, `sub-115/run-12`); `3 / 53` runs lack MOV (`sub-121/run-64`, `run-76`, `run-80`); `11 / 50` MOV runs have 6 or 9 MOV channels rather than all 12 (`EEG SD` GYR absent in `7` chest-GYR runs; chest GYR absent in `3` EEG-only runs; all 6 GYR absent in `sub-098/run-03`).
+- **EEG Montage Heterogeneity (`106` EEG channels):** `37` `BTEleft SD`, `42` `CROSStop SD`, and `27` `BTEright SD` pairs vary by participant/lateralization and must not be pooled assuming fixed spatial geometry without channel-label awareness.
+
+7. Absent Cardiorespiratory Modalities & Postictal Right-Censoring (Verified)
+-----------------------------------------------------------------------------
+- **Missing Cardiorespiratory Sensors:** **SpO2 (pulse oximetry) and dedicated respiratory effort/airflow/RIP belts are absent** across the entire SeizeIT2 `on005873` dataset. Any hypoxemia/apnea hypothesis requires indirect surrogates or cannot be directly measured from this cohort.
+- **Postictal Window Truncation (`6 / 55` events):** Six recordings end prior to `300.00 s` post-seizure offset (`sub-115/run-52`: `1.00 s`; `sub-125/run-37`: `10.00 s`; `sub-093/run-63`: `49.00 s`; `sub-025/run-04`: `277.00 s`; `sub-116/run-24`: `297.00 s`; `sub-121/run-80`: `299.00 s`). Unavailable tails are unobserved right-censored data and must **never** be zero-padded or imputed.
+
+8. Periodic 1-Sample ACC Attenuation Ticks (`R3`) — Unresolved Phenomenon
+-------------------------------------------------------------------------
+- **Verified Signal Morphology:** Experimental read-only diagnostic `R3` across all `288` ACC channels (`50` MOV runs) identified `96,403` candidate attenuation excursions (`99` channels / `36` MOV runs showing `HIGH_PERIODIC_ATTENUATION_MORPHOLOGY`), where isolated 1-sample (`40 ms`) dips attenuate sharply toward `0.0 g` (median ratio `~0.10–0.35`, adjacent 2-sample sum `~1.000`). Both `25*k` integer-second periods (`200`, `675`, `2925/2725`, `4475/3225` samples) and non-integer-second periods (`sub-015`: `82/91`; `sub-017`: `91/73` & `55/73`; `sub-016`: `127/109` & `559/595`; `sub-115/run-49`: `2926/3126`) exist.
+- **Unresolved Status:** Root mechanism (firmware, BLE packet handling, decimation, or sensor buffering) is **NOT established**. Active ictal movement (`29` channels flagged `LOW_MIXED_ACTIVE_MOTION`) and quantized `ACC Z` faults confound naive R3 filtering; R3 remains strictly unmasked in production QC.
+
+9. Metadata & Annotation Limitations (Verified)
+-----------------------------------------------
+- Several runs (`sub-115`, `sub-023`, etc.) carry `un` (unspecified) lateralization, localization, or vigilance in `events.tsv`.
+- `events.tsv` timestamps are relative to EDF nominal start rather than absolute wall-clock UTC (`dateTime` placeholders such as `2000-01-01 00:00:00`), and 2 runs (`sub-046/run-01`, `sub-110/run-08`) contain 2 FBTCS events within one recording whose analysis windows overlap/interact.

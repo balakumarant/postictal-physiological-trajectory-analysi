@@ -1,0 +1,194 @@
+NeuroPulse-AI — SeizeIT2 Dataset-Level Metadata & Annotation Report
+======================================================================
+
+1. Retrieved Files & Endpoints
+------------------------------
+- Repository: NEMAR
+- Dataset ID: on005873
+- Version: v1.0.0
+- Base URL: https://data.nemar.org/on005873/v1.0.0/
+- Files retrieved (HTTP 200, preserved verbatim):
+  1. data/metadata/dataset_description.json (1,709 bytes)
+  2. data/metadata/participants.tsv (1,395 bytes)
+  3. data/metadata/events.json (12,454 bytes)
+
+2. dataset_description.json Findings
+------------------------------------
+- Name: SeizeIT2
+- BIDSVersion: 1.8.0
+- HEDVersion: score_1.1.0
+- DatasetType: raw
+- Version: 1.0.0
+- License: CC0
+- DatasetDOI: 10.82901/nemar.on005873
+- Dataset Description field: Not present in dataset_description.json (no "Description" key).
+- HowToAcknowledge: "" (present, empty string)
+- Authors (13):
+  - Miguel Bhagubai
+  - Christos Chatzichristos
+  - Lauren Swinnen
+  - Jaiver Macea
+  - Jingwei Zhang
+  - Lieven Lagae
+  - Katrien Jansen
+  - Andreas Schulze-Bonhage
+  - Francisco Sales
+  - Benno Mahler
+  - Yvonne Weber
+  - Wim Van Paesschen
+  - Maarten De Vos  (note: trailing spaces in source JSON)
+- Acknowledgements:
+  Credits clinicians involved in data gathering and researchers (Thomas Strypsteen,
+  Maarten Vanmarcke, Anna Martens) for shared code development/validation; cites
+  EU H2020-OTHER-EIT-HEALTH (19263), BOF KU Leuven (C24/18/097), FWO (1SB5922N,
+  G0D8321N), Flemish Government AI Research Program, and Leuven.AI affiliation.
+- EthicsApprovals:
+  - UZ Leuven ethics committee (S67350 - amendment 1)
+  - UZ Leuven ethics committee (S63631)
+- ReferencesAndLinks:
+  - https://github.com/biomedepi/seizeit2
+- SourceDatasets:
+  - DOI: doi:10.18112/openneuro.ds005873.v1.1.0
+
+3. participants.tsv Findings (Parsed via Python csv module)
+-----------------------------------------------------------
+- Column names (2): participant_id, sex
+- Number of participant records: 125
+- Participant identifiers: sub-001 through sub-125 (125 unique, continuous sequence)
+- Available participant attributes:
+  - sex: 2 distinct values — "m" (63), "f" (62)
+  - No age, clinical history, epilepsy subtype, medication, or seizure-count
+    attributes are included in participants.tsv.
+- Missing values per column:
+  - participant_id: 0 missing
+  - sex: 0 missing
+
+4. events.json Findings (Event Annotation Schema)
+-------------------------------------------------
+Note: events.json defines the BIDS event schema and label vocabulary only;
+it does NOT represent actual observed seizure or event counts in recordings.
+
+Top-level event annotation keys (9):
+1. onset
+   - Description: Start time of the event relative to the beginning of the recording in seconds.
+   - Type: object
+   - Units: seconds
+2. duration
+   - Description: Duration of the event in seconds.
+   - Type: object
+   - Units: seconds
+3. eventType
+   - Description: Description of the event
+   - Type: object
+   - Levels: 75 defined labels (2 non-seizure: bckg, impd; 73 seizure: sz*)
+4. lateralization
+   - Description: Cerebral hemisphere of the source of the seizure
+   - Type: object
+   - Levels (4): left, right, bi, un
+5. localization
+   - Description: Cerebral lobe of the source of the seizure (if the seizure is focal)
+   - Type: object
+   - Levels (19): front, front_temp, front_cen, front_cen_temp, front_cen_par,
+     temp, temp_occ, temp_par, temp_par_occ, cen, cen_par, cen_temp,
+     cen_temp_par, occ, occ_par, par, par_temp, ins, un
+6. vigilance
+   - Description: State of the patient (awake or asleep) during seizure
+   - Type: object
+   - Levels (3): awake, asleep, un
+7. confidence
+   - Description: Confidence of the event label in the range 0-1. The value can be provided by the humand annotator or an automated machine learning annotator
+   - HED: Statistical-uncertainty/#
+8. dateTime
+   - Description: Start date-time of the recording
+   - HED: Creation-date/#
+9. recordingDuration
+   - Description: Duration of the recording in seconds
+   - HED: Recording/#
+   (Note: Units key not explicitly present; description specifies seconds.)
+
+Target Event Verification (`sz_foc_f2b`):
+- Defined: YES, explicitly defined in `eventType.Levels`.
+- Exact definition: "Focal onset seizure that propagates to a bilateral tonic–clonic seizure"
+
+All eventType.Levels Definitions (75 total):
+- Non-seizure (2):
+  - bckg: Refers to an epoch of data that does not contain an epileptic seizure.
+  - impd: Refers to an epoch of data that was recorded during an impedance control check (likely to be artifactual)
+- Unspecified / general seizure (1):
+  - sz: Referring to a seizure type that cannot be described by the ILAE 2017 classification either because of inadequate information or unusual clinical features.
+- Focal-to-bilateral tonic-clonic (1):
+  - sz_foc_f2b: Focal onset seizure that propagates to a bilateral tonic–clonic seizure
+- Focal seizures (48, excluding sz_foc_f2b):
+  - sz_foc: Focal seizure with unknown or unreported awareness
+  - sz_foc_a: Focal aware seizure
+  - sz_foc_a_m: Focal aware motor seizure
+  - sz_foc_a_m_automatisms: Focal aware motor seizure with automatisms (more or less coordinated, purposeless, repetitive motor activity)
+  - sz_foc_a_m_atonic: Focal aware motor seizure with atonic activity (focal loss of tone)
+  - sz_foc_a_m_clonic: Focal aware motor seizure with clonic activity (focal rhythmic jerking)
+  - sz_foc_a_m_spasms: Focal aware motor seizure with spasms
+  - sz_foc_a_m_hyperkinetic: Focal aware motor seizure with hyperkinetic activity (pedaling, thrashing)
+  - sz_foc_a_m_myoclonic: Focal aware motor seizure with myoclonic activity (irregular, brief focal jerking)
+  - sz_foc_a_m_tonic: Focal aware motor seizure with tonic activity (sustained focal stiffening)
+  - sz_foc_a_nm: Focal aware non-motor seizure
+  - sz_foc_a_nm_autonomic: Focal aware non-motor seizure with autonomic effects such as gastrointestinal sensations, a sense of heat or cold, flushing, piloerection (goosebumps), palpitations, sexual arousal, respiratory changes, or other autonomic effects
+  - sz_foc_a_nm_behavior: Focal aware non-motor seizure with behavior arrest involving cessation of movement and unresponsiveness as the predominant aspect of the entire seizure.
+  - sz_foc_a_nm_cognitive: Focal aware non-motor seizure with cognitive disfunction such as deficits in language, thinking or associated higher cortical functions
+  - sz_foc_a_nm_emotional: Focal aware non-motor seizure with emotional arrest
+  - sz_foc_a_nm_sensory: Focal aware non-motor seizure with somatosensory, olfactory, visual, auditory, gustatory, hot–cold sense, or vestibular sensations
+  - sz_foc_a_um: Focal aware seizure with unknown or unreported motor clinical features
+  - sz_foc_ia: Focal impaired-awareness seizure
+  - sz_foc_ia_m: Focal impaired-awareness motor seizure
+  - sz_foc_ia_m_automatisms: Focal impaired-awareness motor seizure with automatisms (more or less coordinated, purposeless, repetitive motor activity)
+  - sz_foc_ia_m_atonic: Focal impaired-awareness motor seizure with atonic activity (focal loss of tone)
+  - sz_foc_ia_m_clonic: Focal impaired-awareness motor seizure with clonic activity (focal rhythmic jerking)
+  - sz_foc_ia_m_spasms: Focal impaired-awareness motor seizure with spasms
+  - sz_foc_ia_m_hyperkinetic: Focal impaired-awareness motor seizure with hyperkinetic activity (pedaling, thrashing)
+  - sz_foc_ia_m_myoclonic: Focal impaired-awareness motor seizure with myoclonic activity (irregular, brief focal jerking)
+  - sz_foc_ia_m_tonic: Focal impaired-awareness motor seizure with tonic activity (sustained focal stiffening)
+  - sz_foc_ia_nm: Focal impaired-awareness non-motor seizure
+  - sz_foc_ia_nm_autonomic: Focal impaired-awareness non-motor seizure with autonomic effects such as gastrointestinal sensations, a sense of heat or cold, flushing, piloerection (goosebumps), palpitations, sexual arousal, respiratory changes, or other autonomic effects
+  - sz_foc_ia_nm_behavior: Focal impaired-awareness non-motor seizure with behavior arrest involving cessation of movement and unresponsiveness as the predominant aspect of the entire seizure.
+  - sz_foc_ia_nm_cognitive: Focal impaired-awareness non-motor seizure with cognitive disfunction such as deficits in language, thinking or associated higher cortical functions
+  - sz_foc_ia_nm_emotional: Focal impaired-awareness non-motor seizure with emotional arrest
+  - sz_foc_ia_nm_sensory: Focal impaired-awareness non-motor seizure with somatosensory, olfactory, visual, auditory, gustatory, hot–cold sense, or vestibular sensations
+  - sz_foc_ia_um: Focal impaired-awareness seizure with unknown or unreported motor clinical features
+  - sz_foc_ua_m: Focal unknown-awareness motor seizure
+  - sz_foc_ua_m_automatisms: Focal unknown-awareness motor seizure with automatisms (more or less coordinated, purposeless, repetitive motor activity)
+  - sz_foc_ua_m_atonic: Focal unknown-awareness motor seizure with atonic activity (focal loss of tone)
+  - sz_foc_ua_m_clonic: Focal unknown-awareness motor seizure with clonic activity (focal rhythmic jerking)
+  - sz_foc_ua_m_spasms: Focal unknown-awareness motor seizure with spasms
+  - sz_foc_ua_m_hyperkinetic: Focal unknown-awareness motor seizure with hyperkinetic activity (pedaling, thrashing)
+  - sz_foc_ua_m_myoclonic: Focal unknown-awareness motor seizure with myoclonic activity (irregular, brief focal jerking)
+  - sz_foc_ua_m_tonic: Focal unknown-awareness motor seizure with tonic activity (sustained focal stiffening)
+  - sz_foc_ua_nm: Focal unknown-awareness non-motor seizure
+  - sz_foc_ua_nm_autonomic: Focal unknown-awareness non-motor seizure with autonomic effects such as gastrointestinal sensations, a sense of heat or cold, flushing, piloerection (goosebumps), palpitations, sexual arousal, respiratory changes, or other autonomic effects
+  - sz_foc_ua_nm_behavior: Focal unknown-awareness non-motor seizure with behavior arrest involving cessation of movement and unresponsiveness as the predominant aspect of the entire seizure.
+  - sz_foc_ua_nm_cognitive: Focal unknown-awareness non-motor seizure with cognitive disfunction such as deficits in language, thinking or associated higher cortical functions
+  - sz_foc_ua_nm_emotional: Focal unknown-awareness non-motor seizure with emotional arrest
+  - sz_foc_ua_nm_sensory: Focal unknown-awareness non-motor seizure with somatosensory, olfactory, visual, auditory, gustatory, hot–cold sense, or vestibular sensations
+  - sz_foc_ua_um: Focal unknown-awareness seizure with unknown or unreported motor clinical features
+- Generalized seizures (14):
+  - sz_gen: Generalized seizure
+  - sz_gen_m: Generalized seizure with motor activity
+  - sz_gen_m_tonicClonic: Generalized tonic-clonic seizure
+  - sz_gen_m_clonic: Generalized clonic seizure (begin, progress, and end with sustained rhythmic jerking of limbs on both sides of the body and often head, neck, face, and trunk)
+  - sz_gen_m_tonic: Generalized tonic seizure (bilateral limb stiffening or elevation, often with neck stiffening). The classification presumes that the tonic activity is not followed by clonic movements.
+  - sz_gen_m_myoTC: Generalized myoclonic–tonic–clonic seizure (begin with a few myoclonic jerks followed by tonic–clonic activity)
+  - sz_gen_m_myoAtonic: Generalized myoclonic–atonic seizure (brief jerking of limbs or trunk, followed by a limp drop)
+  - sz_gen_m_atonic: Generalized atonic seizure
+  - sz_gen_m_spasms: Generalized seizure with spasms
+  - sz_gen_nm: Generalized seizure with no motor activity (varieties of absence seizures)
+  - sz_gen_nm_typical: Typical absence seizure
+  - sz_gen_nm_atypical: Atypical absence seizure (associated with changes in tone that are more pronounced than in typical absence or the onset or cessation is not abrupt)
+  - sz_gen_nm_myoclonic: Myoclonic absence seizure (rhythmic three-per-second myoclonic movements)
+  - sz_gen_nm_eyelidMyio: Absence seizure with eyelid myoclonia (myoclonic jerks of the eyelids and upward deviation of the eyes, often precipitated by closing the eyes or by light)
+- Unknown-onset seizures (9):
+  - sz_uo: Seizure with unknown or unreported onset
+  - sz_uo_m: Motor seizure with unknown or unreported onset
+  - sz_uo_m_myoclonic: Myoclonic (irregular, brief focal jerking) seizure with unknown or unreported onset
+  - sz_uo_m_tonicClonic: Tonic-clonic seizure with unknown or unreported onset
+  - sz_uo_m_tonicMyio: Tonic-myoclonic seizure with unknown or unreported onset
+  - sz_uo_m_hyperkinetic: Motor seizure with unknown or unreported onset with hyperkinetic activity (pedaling, thrashing)
+  - sz_uo_m_spasms: Seizure with unknown or unreported onset with spasms
+  - sz_uo_nm: Non-motor seizure with unknown or unreported onset
+  - sz_uo_nm_behavior: Non-motor seizure with behavioural activity and unknown or unreported onset

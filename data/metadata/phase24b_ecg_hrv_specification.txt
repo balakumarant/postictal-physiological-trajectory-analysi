@@ -1,0 +1,43 @@
+NeuroPulse-AI Phase 24B — Frozen ECG HRV Outlier Filter & Exploratory LF/HF Specification
+==========================================================================================
+
+1. Frozen 5-Beat Local Median NN Outlier Rule
+---------------------------------------------
+- Operating only on plausible intervals RR[k] in [0.30, 2.00] s inside contiguous
+  unmasked segments (zero gap bridging).
+- Local reference = median of up to 4 neighboring plausible intervals within +/-2 positions (excluding k).
+- Acceptance tolerance: |RR[k] - median_4| / median_4 <= 0.20 (20% threshold).
+- Consecutive pair rule for RMSSD: ONLY strictly adjacent accepted NN pairs (valid[k] AND valid[k+1])
+  within the same unmasked block contribute to RMSSD = sqrt(mean((NN[k+1] - NN[k])^2)).
+
+2. Strictly Exploratory ECG_LF_HF_RATIO Rules
+---------------------------------------------
+- Resampling: pure-NumPy natural cubic spline onto 4.0 Hz uniform grid across NN midpoint times.
+- Detrending: ordinary least-squares linear trend removal across the uniform 4.0 Hz tachogram.
+- Spectral estimation: 120 s (480 samples @ 4 Hz) periodic Hann Welch PSD, 50% overlap (df = 0.00833 Hz);
+  LF = [0.04, 0.15] Hz, HF = [0.15, 0.40] Hz.
+- Gap & rejection caps: NO internal gap > 2.5 s; rejected beat fraction <= 5%.
+- Heart-rate stationarity gate: |OLS HR slope| <= 2.0 bpm/min AND
+  max 60 s bin mean HR range <= 5.0 bpm (non-stationary recovery ramps excluded!).
+- Two-tier duration reporting: Conventional reference = >= 300 s uninterrupted clean
+  observation (EXPLORATORY_300S_CONVENTIONAL); Exploratory sensitivity = [180, 299.9] s
+  (EXPLORATORY_180_299S_SENSITIVITY); STRICTLY DISALLOWED below 180.0 s.
+- Sympathovagal caveat: MUST NEVER be interpreted as a direct measure of autonomic sympathovagal balance.
+
+3. Reconciliation of Phase 24A Discrepancy (post_180_300=0 vs post_000_300_pooled=47)
+-----------------------------------------------------------------------------------
+- Phase 24A post_180_300 structural candidates: 0 (window length is 120 s < 180 s floor).
+- Phase 24A post_000_300_pooled structural candidates: 47 events.
+  * Clean ECG duration >= 299.0 s (full 300 s conventional candidates): 40 events.
+  * Clean ECG duration in [180.0, 299.0) s (exploratory sensitivity only): 7 events.
+  * Observed clean ECG duration range across the 47 candidates: min=276.38 s, median=300.00 s, max=300.00 s.
+  * Note: Phase 24B adds the 2.5 s uninterrupted-gap cap, <=5% rejection cap, and HR stationarity
+    gate, which will further gate actual extracted cohort values during Phase 25 without relaxing rules.
+
+4. Synthetic LF/HF Verification
+-------------------------------
+- 300s stationary: {'eligible': True, 'tier': 'EXPLORATORY_300S_CONVENTIONAL', 'p_lf_ms2': 506.099, 'p_hf_ms2': 154.696, 'lf_hf_ratio': 3.2716, 'hr_slope_bpm_per_min': 0.055, 'hr_60s_range_bpm': 0.047, 'sympathovagal_interpretation_prohibited': True}
+- 220s stationary: {'eligible': True, 'tier': 'EXPLORATORY_180_299S_SENSITIVITY', 'p_lf_ms2': 506.099, 'p_hf_ms2': 154.696, 'lf_hf_ratio': 3.2716, 'hr_slope_bpm_per_min': 0.108, 'hr_60s_range_bpm': 0.003, 'sympathovagal_interpretation_prohibited': True}
+- 120s short window: {'eligible': False, 'reason': 'DISALLOWED_DURATION_OR_BEATS', 'lf_hf_ratio': nan}
+- 300s -4.0 bpm/min decelerating ramp: {'eligible': False, 'reason': 'NON_STATIONARY_HR_TREND', 'hr_slope_bpm_per_min': -3.991, 'hr_60s_range_bpm': 16.138, 'lf_hf_ratio': nan}
+- 300s with 3.0s internal gap: {'eligible': False, 'reason': 'GAP_GT_2.5S_NO_BRIDGING', 'lf_hf_ratio': nan}

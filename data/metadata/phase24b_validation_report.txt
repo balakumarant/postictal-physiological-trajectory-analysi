@@ -1,0 +1,72 @@
+NeuroPulse-AI Phase 24B — Feature Definition and Mathematical Specification Freeze Report
+===========================================================================================
+Date: 2026-12-12
+Status: FROZEN & VALIDATED ON SYNTHETIC SIGNALS (Phase 25 readiness achieved; ZERO cohort features extracted)
+
+1. Summary of Frozen Technical Specifications
+---------------------------------------------
+1) EEG Secondary In-Memory Filters (`data/metadata/phase24b_eeg_filter_definition.txt`):
+   - Non-destructive in-memory zero-phase 2nd-order forward+backward Butterworth LPFs applied strictly
+     within contiguous Phase 23 valid segments (0.5-45.0 Hz baseline, 256 Hz, uV, zero gap bridging):
+     * 40.0 Hz LPF + 0.25 s/end (64 samp) trim: EEG_HJORTH_ACTIVITY, EEG_HJORTH_MOBILITY,
+       EEG_HJORTH_COMPLEXITY, EEG_AMPLITUDE_IQR (minimum block >= 3.0 s).
+     * 30.0 Hz LPF + 0.25 s/end (64 samp) trim: EEG_LOW_VOLT_PGES_PROXY, EEG_MONTAGE_RATIO
+       (minimum block >= 5.0 s).
+   - Closed-form discrete bilinear cascade agreement across 0.5-60.0 Hz: max error = 0.000000 (both 40 Hz & 30 Hz).
+   - Step transient decay after 0.25 s trim: 7.25e-13 uV (from 1000 uV boundary spike).
+   - Strictly enforces non-PGES labeling on behind-the-ear EEG_LOW_VOLT_PGES_PROXY (<10 uV 2 s p2p fraction).
+
+2) ECG QRS & RR Detection (`data/metadata/phase24b_ecg_qrs_rr_specification.txt`):
+   - Pan-Tompkins-style detector operating inside contiguous Phase 23 ECG blocks (>= 2.00 s):
+     5-15 Hz bandpass -> 5-pt derivative -> squaring -> 150 ms zero-phase MWI -> greedy strict-local
+     peak NMS (200 ms refractory period) -> adaptive thresholds + 1.66x searchback -> +/-75 ms R refinement
+     -> 0.25 s boundary mask exclusion -> [0.30, 2.00] s plausible RR filter.
+   - Passed 8/8 synthetic benchmark conditions (regular 75 bpm, RSA variable HR, premature beat rejection,
+     missed beat 2.0 s gap rejection, biphasic double-peak deduplication, 45 uV noise + 250 uV drift,
+     1.6 s short block safety, and two masked segments with zero gap bridging).
+
+3) ECG Signal Quality Index (`data/metadata/phase24b_ecg_sqi_specification.txt`):
+   - SQI_composite = 0.40 * C_clean_coverage + 0.40 * C_nn_acceptance + 0.20 * C_qrs_consistency.
+   - Pass gate: SQI_composite >= 0.70 AND C_clean_coverage >= 0.70 AND C_nn_acceptance >= 0.80 AND C_qrs_consistency >= 0.50.
+   - Governance: clinical_diagnostic_confidence = False ALWAYS (beat-extraction quality only).
+   - Verified 5/5 synthetic profiles (clean=1.0 pass; half-masked=0.8083 fail; noisy RR=0.8743 fail;
+     clipping/erratic amplitude IQR=0.7886 fail; flatline/zero beats=0.0 fail).
+
+4) ECG HRV Outlier Rule & Exploratory LF/HF (`data/metadata/phase24b_ecg_hrv_specification.txt`):
+   - 5-beat local median NN filter (+/-2 neighbors, <= 20% tolerance); RMSSD strictly restricts to
+     adjacent valid pairs (no bridging across rejected beats or masked gaps).
+   - Exploratory ECG_LF_HF_RATIO: 4.0 Hz natural cubic spline -> OLS linear detrend -> 120 s (480 samp)
+     periodic Hann Welch PSD (LF 0.04-0.15 Hz, HF 0.15-0.40 Hz), gated by:
+     * Zero internal gap > 2.5 s; <= 5% rejected beats;
+     * HR stationarity: |slope| <= 2.0 bpm/min AND 60 s bin mean HR range <= 5.0 bpm.
+   - Duration split: >= 300.0 s (EXPLORATORY_300S_CONVENTIONAL) vs 180.0-299.9 s (EXPLORATORY_180_299S_SENSITIVITY);
+     DISALLOWED < 180.0 s; sympathovagal interpretation strictly prohibited.
+   - Phase 24A reconciliation (`phase24a_event_window_eligibility.csv`):
+     * post_180_300 = 0 eligible (120 s < 180 s floor).
+     * post_000_300_pooled = 47 structural candidates (40 with clean ECG >= 299.0 s; 7 in 276.38-298.99 s;
+       pending Phase 25 gap/rejection/stationarity runtime gating).
+
+5) EMG Quiet Floor & Spectral Gating (`data/metadata/phase24b_emg_quiet_floor_specification.txt`):
+   - SensorDot 20-120 Hz clean quiet floor spans 4.235-4.955 uV 1-s baseline RMS (~4.3 uV thermal noise).
+   - EMG_ZCR_HZ uses symmetric Schmitt-trigger hysteresis at +/-12.0 uV (~2.8x thermal RMS): suppresses
+     4.3 uV thermal noise to 0.35 Hz while recovering 25 Hz (24.975 Hz) and 60 Hz (59.95 Hz) sinusoidal bursts.
+   - EMG_MEDIAN_FREQ_HZ gated by >= 6.0 uV RMS floor (~1.4x thermal baseline): thermal noise returns NaN
+     with status BELOW_THERMAL_RMS_FLOOR_6.0UV; active bursts recover 25.0 Hz / 60.0 Hz / 79.84 Hz accurately.
+
+6) ACC Immobility Dimensional Policy (`data/metadata/phase24b_acc_immobility_specification.txt`):
+   - ACC_IMMOBILITY_FRACTION strictly restricted to calibrated 3-axis VM3_ELIGIBLE_3AXIS units
+     (1-s epoch ENMO < 0.020 g). Verified 1.0 (upright), 1.0 (tilted), 0.5 (half active).
+   - Planar VM2_ELIGIBLE_2AXIS units strictly return eligible=False, NaN, EXCLUDED_FROM_ACC_IMMOBILITY_FRACTION.
+   - Neck (EEG SD) and chest (ECGEMG SD) accelerometers remain strictly separated.
+
+2. Frozen Feature Matrix & Immutability Status
+----------------------------------------------
+- `data/metadata/phase24b_frozen_feature_specification_matrix.csv`: 37 rows total
+  * 34 FROZEN_READY (all synthetic validations passed; `implementation_status = not implemented`).
+  * 3 DEFERRED_RECOVERY_TRAJECTORY (TRAJ_* postictal trajectory features; `implementation_status = not implemented`).
+- Source & Intermediate Datasets Preserved Unchanged:
+  * Raw EDF files (`data/raw/`): 201 files untouched.
+  * Phase 20 eligibility files (`data/metadata/phase20_*`): 11 files untouched.
+  * Phase 22 pilot bundles (`data/processed/phase22/`): 152 files untouched.
+  * Phase 23 full-cohort bundles (`data/processed/phase23/`): 1,134 files untouched.
+  * `data/features/`: does NOT exist (0 cohort features extracted).

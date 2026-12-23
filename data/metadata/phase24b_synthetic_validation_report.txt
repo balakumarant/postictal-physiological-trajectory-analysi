@@ -1,0 +1,10 @@
+NeuroPulse-AI Phase 24B — Comprehensive Synthetic Validation Report
+====================================================================
+
+Task 1 — EEG Secondary Filters (40 Hz / 30 Hz): max_err_40=0.000000, max_err_30=0.000000, step_after_0.25s_trim=7.25e-13 uV, deterministic=True
+Task 2 — ECG QRS Suite (8/8 conditions): all_passed=True
+Task 3 — ECG SQI (5 profiles, clinical_diagnostic_confidence=False always): clean_pass=True, masked_fail=True, noisy_fail=True, flat_fail=True
+Task 4 — ECG LF/HF Exploratory Suite: 300s_tier=EXPLORATORY_300S_CONVENTIONAL, 220s_tier=EXPLORATORY_180_299S_SENSITIVITY, 120s_rej=DISALLOWED_DURATION_OR_BEATS, nonstat_rej=NON_STATIONARY_HR_TREND, gap_rej=GAP_GT_2.5S_NO_BRIDGING
+Task 5 — EMG Quiet Floor: thermal_zcr=0.35 Hz (mf=BELOW_THERMAL_RMS_FLOOR_6.0UV), 25Hz_zcr=24.975 Hz (mf=25.0), 60Hz_zcr=59.95 Hz
+Task 6 — ACC Immobility: upright=1.0, tilted=1.0, half=0.5, vm2_excluded=EXCLUDED_FROM_ACC_IMMOBILITY_FRACTION
+Task 7 — Frozen Matrix: 37 features (34 FROZEN_READY, 3 DEFERRED; 37/37 not implemented)
